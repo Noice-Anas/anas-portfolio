@@ -541,26 +541,14 @@ html[lang="ar"] .article-title, html[lang="ar"] .pd-title { line-height: 1.4; }
 .notes-anim .note:not(.is-in) > * { opacity: 0; transform: translateY(4px); }
 .note.is-instant::before, .note.is-instant::after, .note.is-instant > * { transition: none; }
 
-/* Block reveal (script.js blockReveal): blocks below the fold wipe and rise
-   in as they scroll into view; blocks on screen at load never move. */
-/* Not an opacity fade: a panel-coloured curtain (::before, pointer-events
-   none) slides off the block while it rises. Text keeps its full colour and
-   stays clickable at every frame, so neither contrast checks nor a quick tap
-   ever meet a half-faded block. Timeline rows use both pseudo-elements for
-   their line and dot, so they only rise (.reveal-plain). */
-.notes-anim .reveal { position: relative; transition: transform 700ms var(--ease-out); }
+/* Block reveal (script.js blockReveal): blocks below the fold rise in as they
+   scroll into view; blocks on screen at load never move. Rise only: no
+   opacity fade (axe flags text mid-fade) and no cover layer. A panel-coloured
+   curtain used to slide off each block, but mid-slide it read as a translucent
+   sheet sweeping down the page while scrolling, so it was removed (2026-12-01).
+   Text keeps its full colour and stays clickable at every frame. */
+.notes-anim .reveal { transition: transform 700ms var(--ease-out); }
 .notes-anim .reveal:not(.is-in) { transform: translateY(24px); }
-.notes-anim .reveal:not(.reveal-plain)::before {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  z-index: 3;
-  background: var(--surface);
-  pointer-events: none;
-  transform-origin: 50% 100%;
-  transition: transform 700ms var(--ease-in-out), opacity 700ms var(--ease-out);
-}
-.notes-anim .reveal.is-in:not(.reveal-plain)::before { transform: scaleY(0); opacity: 0; }
 
 /* Lift on hover: cards and tiles answer the pointer. */
 @media (hover: hover) {
@@ -705,6 +693,16 @@ html[lang="ar"] .article-title, html[lang="ar"] .pd-title { line-height: 1.4; }
 .card:has(.project-title a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
 .card-foot { font-size: var(--t-label); color: var(--ink-2); display: flex; align-items: center; gap: 6px; margin-block-start: var(--s-1); }
 .card-foot .icon { font-size: 13px; }
+
+/* Archive: projects that are no longer online, listed below the grid without thumbnails */
+.archive { gap: var(--s-3); padding-block-start: var(--s-5); border-block-start: 1px solid var(--line); }
+.archive .sub-h { margin-block-end: 0; }
+.archive-intro { color: var(--ink-2); max-width: 40rem; }
+.archive-list { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+.archive-item { position: relative; display: grid; gap: var(--s-1); padding: var(--s-4); border: 1px solid var(--line-strong); border-radius: var(--r); }
+.archive-item .project-title a::after { content: ""; position: absolute; inset: 0; }
+.archive-item .project-title a:focus-visible { outline: 0; }
+.archive-item:has(.project-title a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 
 /*-----------------------------------*\

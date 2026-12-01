@@ -562,7 +562,6 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
     const top = block.getBoundingClientRect().top;
     if (top < window.innerHeight && block.offsetParent !== null) return;
     block.classList.add('reveal');
-    if (block.matches('.timeline-item')) block.classList.add('reveal-plain');
     observer.observe(block);
   }
 })();
