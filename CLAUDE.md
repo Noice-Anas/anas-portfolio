@@ -417,14 +417,30 @@ Arabic. The suite aborts `cloud.umami.is`, so it does **not** catch
 the analytics trap above. `@axe-core/playwright` and `lighthouse` are dev-only
 deps; nothing here ships.
 
-Two tests hard-code project counts: the skills-filter test expects **16** cards
+Two tests hard-code project counts: the skills-filter test expects **15** cards
 after clearing the filter, and **2** for the Swift filter. Adding a project, or
-a `data-technologies` entry such as "Swift", means updating those numbers. The
+a `data-technologies` entry such as "Swift", means updating those numbers. Cards
+moved to the **Archive** (below) are not filter items, so archiving one lowers
+the first number. The
 old "Home project returns to home; language changes preserve the originating
 entry" test was removed on 2026-11-09 at the owner's request: its scroll-restore
 check failed about 1 run in 15 under the two parallel workers, with or without
 code changes. Returning from a project to the home page, after an AR/EN switch
 on the project page, is no longer covered by a test.
+
+## Archive: projects that are no longer online (2026-12-01)
+
+- When a project's live site goes down for good, its card leaves the filtered
+  grid and becomes an `li.archive-item` in `section.archive` at the foot of the
+  Projects view (`archive.*` keys). Same meta, title link and "My part" line as a
+  card, no thumbnail, and an `archive.offline` foot instead of the domain. Its
+  case study stays at the same URL; drop the dead Live link from `.pd-links` and
+  say "no longer online" in its Status fact. MyVenue (Replit app removed) was the
+  first one. Archive items carry no `data-filter-item`, so filters ignore them.
+- Checking for dead links and stale screenshots: compare each live site with its
+  `project-*.webp` and the case-study copy. On 2026-12-01 this found drift that
+  no local repo showed (Sfere's public page, the Raycast store name, 4service
+  being Arabic only).
 
 ## Portfolio-pricing page (`/portfolio-pricing/`)
 
@@ -621,11 +637,14 @@ on the project page, is no longer covered by a test.
   script adds only when JS runs and motion is allowed; reduced motion kills all):
   - **Block reveal** (`blockReveal()` in `script.js`): panel blocks (featured rows,
     offer tiles, cards, facts, sections, gallery figures, timeline rows, contact
-    cards, FAQ) rise in as they scroll into view, under a **panel-coloured curtain**
-    (`.reveal::before`, `pointer-events: none`) that slides away. It is deliberately
-    **not an opacity fade**: axe flags text held at opacity 0 or mid-fade, and a
-    `clip-path` wipe made links unclickable mid-reveal (Playwright then re-scrolled
-    and broke the scroll-return test). **Blocks on screen at load never move**:
+    cards, FAQ) rise 24px into place as they scroll into view: a transform only,
+    nothing covers them. It is deliberately **not an opacity fade**: axe flags text
+    held at opacity 0 or mid-fade, and a `clip-path` wipe made links unclickable
+    mid-reveal (Playwright then re-scrolled and broke the scroll-return test). A
+    panel-coloured **curtain** (`.reveal::before`) that shrank and faded off each
+    block was **removed on 2026-12-01**: mid-slide it read as a translucent sheet
+    sweeping down the page while scrolling. Don't bring a cover layer back.
+    **Blocks on screen at load never move**:
     every route is its own document, so a load animation replays on every tab
     click, and since it can only start after `document.fonts.ready` it painted the
     page, snapped it down and slid it back (the old `.reveal-rise`, removed as the
