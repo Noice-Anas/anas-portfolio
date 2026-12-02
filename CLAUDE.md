@@ -378,8 +378,29 @@ Source of truth for the look: `ignored/branding-research/brand-review.html` and
 
 ## Analytics — and the `data-track-event` rule
 
-Umami is the only third-party request on the site (same `data-website-id`
-everywhere, so all pages roll up into one property). Tagging is split in two, and
+Two third-party services: **Umami** (events, cookieless) and **Microsoft
+Clarity** (session recordings + heatmaps, added 2026-12-01, project
+`zm8492dfu5`). Both sit on every page: the `index.html` template (so every
+generated route, EN and AR), `/working-with-me/`, `/portfolio-pricing/` and
+`404.html`.
+
+- **Clarity loads late on purpose.** Each page has the official snippet with one
+  change: the `clarity.ms/tag` script is injected only after `load` plus
+  `requestIdleCallback` (3s timeout), so it never competes with fonts and images,
+  and the home page's regional redirect (which leaves before `load`) never opens
+  a session. Clarity does not touch clicks, so the Umami trap below does not
+  apply to it. Unlike Umami it **sets cookies**; turn cookies off in the Clarity
+  project settings if a cookie-free site matters.
+- **In `index.html` the snippet must stay ABOVE `<link rel="stylesheet">`.** An
+  inline script after a stylesheet makes the parser wait for the CSS, which
+  delays `script.js`. That broke the "Skills link…" test (its Escape keypress
+  landed before the project page's handler existed) and slowed every page.
+  The standalone pages already have it above their stylesheet; `404.html` has
+  only inline CSS.
+- To change the project, replace `zm8492dfu5` in all four files.
+
+Umami uses one `data-website-id` everywhere, so all pages roll up into one
+property. Umami tagging is split in two, and
 **the split is load-bearing — do not "tidy" it back into one attribute**:
 
 - **`data-umami-event` — only on links that open a new tab, and on `<button>`s.**
@@ -413,15 +434,16 @@ trap, **no-JS crawlability of every EN and AR route**, layout overflow at
 completeness check, plus the regional language start. Test browsers are
 pinned to `Europe/London` / `en-GB` in `playwright.config.cjs`: this Mac is
 in `Asia/Riyadh`, which would otherwise send every test that opens `/` to
-Arabic. The suite aborts `cloud.umami.is`, so it does **not** catch
+Arabic. The suite aborts `cloud.umami.is` and `*.clarity.ms` (add a new
+tracker's host to both `route(...abort)` lines), so it does **not** catch
 the analytics trap above. `@axe-core/playwright` and `lighthouse` are dev-only
 deps; nothing here ships.
 
-Two tests hard-code project counts: the skills-filter test expects **15** cards
+Two tests hard-code project counts: the skills-filter test expects **18** cards
 after clearing the filter, and **2** for the Swift filter. Adding a project, or
 a `data-technologies` entry such as "Swift", means updating those numbers. Cards
 moved to the **Archive** (below) are not filter items, so archiving one lowers
-the first number. The
+the first number; **More work** items (below) are not filter items either. The
 old "Home project returns to home; language changes preserve the originating
 entry" test was removed on 2026-11-09 at the owner's request: its scroll-restore
 check failed about 1 run in 15 under the two parallel workers, with or without
@@ -437,10 +459,30 @@ on the project page, is no longer covered by a test.
   case study stays at the same URL; drop the dead Live link from `.pd-links` and
   say "no longer online" in its Status fact. MyVenue (Replit app removed) was the
   first one. Archive items carry no `data-filter-item`, so filters ignore them.
+  The archive is **collapsed by default** (2026-12-01): a native
+  `details.archive-disc` whose `<summary>` holds the "Archive" `<h2>` (with a
+  vermilion chevron that mirrors in RTL); the intro and list show only when a
+  visitor opens it. The summary carries `data-track-event="archive-toggle"`.
 - Checking for dead links and stale screenshots: compare each live site with its
   `project-*.webp` and the case-study copy. On 2026-12-01 this found drift that
   no local repo showed (Sfere's public page, the Raycast store name, 4service
   being Arabic only).
+
+## More work: small projects without a case study (2026-12-01)
+
+- The Projects view has a third block between the filtered grid and the Archive:
+  `section.more-work` (`more.*` keys), always open. Each `li.more-item` is the
+  archive tile plus a one-line description: meta, `<h3>` title, description,
+  "My part" line, foot. Only an item with a public live link makes its title an
+  `<a target="_blank">` (stretched over the tile, so it uses `data-umami-event=
+  "more-work-link"`); private tools have a plain title and a foot of
+  `more.private` ("behind a sign-in") or `more.privaterepo`. No thumbnail, no
+  route, no `data-filter-item`, so filters and the test counts ignore them.
+- **Promote, don't duplicate:** when one grows into a case study, delete its
+  `more-item` and add a card + route like any project.
+- Chosen by the owner on 2026-12-01: Sfere Store (store.sfere.io), Noice Route
+  (never name the destination, no link: it is a private, signed-in tool), Phone
+  Remote and Agent Terminal Alerts.
 
 ## Portfolio-pricing page (`/portfolio-pricing/`)
 
@@ -750,7 +792,8 @@ on the project page, is no longer covered by a test.
 - Keep the **shipped site** dependency-free. All deps are dev-only and never
   served: `node-html-parser` (the build), `@playwright/test` + `@axe-core/
   playwright` + `lighthouse` (the test suite). **All fonts and icons are self-hosted — no CDN, no external origins**
-  (the only third-party request is Umami analytics). See **Fonts & icons** below
+  (the only third-party requests are Umami and Microsoft Clarity, see
+  **Analytics**). See **Fonts & icons** below
   before adding either.
 
 ## Status
@@ -758,7 +801,7 @@ on the project page, is no longer covered by a test.
 Content, images and links are real and the deploy URL is final (GitHub Pages,
 above). The profile photo (`my-avatar.webp`), project thumbnails and app
 screenshots (`project-*.webp`, `mykarage-*`, `jamaatna-*`, `saleh-*`,
-`turathiyat-*`, `kidsstory-*`, `howamesh-*`, `alnajim-*`, `seedance-*`, `4service-mobile.webp`) and the social-share card
+`turathiyat-*`, `kidsstory-*`, `howamesh-*`, `alnajim-*`, `seedance-*`, `wanas-*`, `ibraheem-*`, `sferecli-*`, `4service-mobile.webp`) and the social-share card
 (`og-image.jpg`, 1200×630) are all real image assets;
 **one exception:** `project-telegram-bots.webp` is a mock-up with sample data
 (the bots have no UI and their real chats hold personal finances), labelled as
@@ -770,6 +813,18 @@ older `jamaatna-dashboard/invitation/create/guests/checkin.webp` (captioned
 from jamaatna.net. The Sfere case study covers **only the dashboard** and lists features only, with
 **no client internals** (no former name, no architecture details, no bug stories),
 by the owner's choice. Its image is the public sfere.io page, since the app needs a sign-in.
+**Sfere CLI & MCP** (`/projects/sfere-cli/`, added 2026-12-01) is a separate case
+study held to the same rule: only what the public npm package shows. Never name
+the upstream project the CLI was forked from (the Limit note credits "an
+open-source project"), the sign-in server, staging hosts or the cloud setup. Its two
+images (`project-sfere-cli.webp`, `sferecli-tools.webp`) are built from the real
+output of `sfere --help` and the MCP `tools/list` call (tool names and titles), set in
+a terminal frame; the prompt lines and the read-only column are composed, and the
+captions say so. Re-render them if the command list or tool count (14) changes. The
+hosted MCP is described as "in testing" until it is live for customers. The
+**Wanas Tea** admin screenshots (`wanas-admin*.webp`) come from its local
+`netlify dev --offline`, never the live admin. **Ibraheem Al-Halabi** is a personal
+site like Saleh/Alnajim (`ibraheem-*`).
 the `.svg` siblings (`my-avatar.svg`, `og-image.svg`) are fallbacks/sources. All
 photographic screenshots are **WebP** (re-encoded from the original PNGs with
 `cwebp` — ~96% smaller); if you regenerate one, keep the `.webp` extension so the

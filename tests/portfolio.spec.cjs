@@ -5,7 +5,7 @@ const routes = require('../assets/js/routes');
 const dicts = require('../assets/js/i18n-data');
 const fs = require('node:fs');
 
-test.beforeEach(async ({ page }) => { await page.route('https://cloud.umami.is/**', route => route.abort()); });
+test.beforeEach(async ({ page }) => { await page.route('https://cloud.umami.is/**', route => route.abort()); await page.route('https://*.clarity.ms/**', route => route.abort()); });
 const active = page => page.locator('article.active');
 async function settle(page) { await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(100); }
 async function openAtPosition(page, selector) {
@@ -52,7 +52,7 @@ test('Skills link to matching work and the filter survives a project visit', asy
   await expect(active(page)).toHaveAttribute('data-page', 'projects');
   await expect(page.locator('.project-item.active')).toHaveCount(2);
   await page.locator('[data-tech-clear]').click();
-  await expect(page.locator('.project-item.active')).toHaveCount(15);
+  await expect(page.locator('.project-item.active')).toHaveCount(18);
   await expect(page).not.toHaveURL(/tech=/);
 });
 
@@ -201,6 +201,7 @@ test('The home page starts in Arabic for the region, without overriding explicit
   const open = async (options, script) => {
     const context = await browser.newContext({ baseURL: 'http://127.0.0.1:8765', ...options });
     await context.route('https://cloud.umami.is/**', route => route.abort());
+    await context.route('https://*.clarity.ms/**', route => route.abort());
     const page = await context.newPage();
     if (script) await page.addInitScript(script);
     return { context, page };

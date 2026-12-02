@@ -102,6 +102,29 @@
     })();
   </script>
 
+  <!-- Microsoft Clarity (session recordings + heatmaps; project zm8492dfu5).
+       The official snippet, except the tag is injected only after the page has
+       loaded and the browser is idle, so it never competes with fonts and images
+       for the first paint, and a page that redirects before load (the regional
+       language start) never opens a session. It sits ABOVE the stylesheet on
+       purpose: an inline script after a <link rel="stylesheet"> makes the parser
+       wait for the CSS, which delays script.js and its handlers. -->
+  <script>
+    (function (c, l, a, r, i) {
+      c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+      function inject() {
+        var t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
+        var y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+      }
+      function whenIdle() {
+        if ('requestIdleCallback' in c) c.requestIdleCallback(inject, { timeout: 3000 });
+        else setTimeout(inject, 1500);
+      }
+      if (l.readyState === 'complete') whenIdle();
+      else c.addEventListener('load', whenIdle, { once: true });
+    })(window, document, 'clarity', 'script', 'zm8492dfu5');
+  </script>
+
   <!-- all styling; fonts (IBM Plex Sans Arabic) are self-hosted via @font-face -->
   <link rel="stylesheet" href="./assets/css/style.css">
 
@@ -471,6 +494,16 @@
               </div>
             </li>
 
+            <li class="project-item card active" data-filter-item data-category="fullstack" data-technologies="[&quot;JavaScript&quot;,&quot;TypeScript&quot;,&quot;Netlify Functions&quot;,&quot;Netlify Blobs&quot;,&quot;SortableJS&quot;,&quot;QR&quot;,&quot;RTL&quot;,&quot;Google Analytics&quot;,&quot;Netlify&quot;]">
+              <figure class="thumb"><img width="1280" height="800" src="./assets/images/project-wanas.webp" alt="Wanas Tea menu in Arabic: the arched logo, opening hours and rating, call, directions and share buttons, search and the section chips" loading="lazy" data-i18n-alt="image.163"></figure>
+              <div class="card-body">
+                <p class="meta" data-i18n="cat.wanas">Fullstack · Client · 2026</p>
+                <h3 class="project-title"><a href="projects/wanas-tea/" data-project-open="project-wanas" data-track-event="project-open" data-track-event-project="Wanas Tea" data-i18n="title.wanas">Wanas Tea</a></h3>
+                <p class="part" data-i18n="part.wanas">Designed and built the menu and the owner’s admin.</p>
+                <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg>wanas-tea.netlify.app</p>
+              </div>
+            </li>
+
             <li class="project-item card active" data-filter-item data-category="web" data-technologies="[&quot;Vue&quot;,&quot;Quasar&quot;,&quot;Tailwind CSS&quot;,&quot;JavaScript&quot;,&quot;OpenAPI&quot;,&quot;Vitest&quot;,&quot;Playwright&quot;,&quot;SonarCloud&quot;,&quot;Firebase Hosting&quot;]">
               <figure class="thumb"><img width="1280" height="800" src="./assets/images/project-sfere.webp" alt="Sfere's public website: your audience is scattered everywhere, we bring it into one picture" loading="lazy" data-i18n-alt="image.70"></figure>
               <div class="card-body">
@@ -478,6 +511,16 @@
                 <h3 class="project-title"><a href="projects/sfere/" data-project-open="project-sfere" data-track-event="project-open" data-track-event-project="Sfere">Sfere</a></h3>
                 <p class="part" data-i18n="part.sfere">Built core dashboard screens and the UI kit, with a team.</p>
                 <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg>sfere.io</p>
+              </div>
+            </li>
+
+            <li class="project-item card active" data-filter-item data-category="tools" data-technologies="[&quot;TypeScript&quot;,&quot;Node.js&quot;,&quot;MCP&quot;,&quot;OAuth2&quot;,&quot;Zod&quot;,&quot;Docker&quot;,&quot;npm&quot;,&quot;GitHub Actions&quot;]">
+              <figure class="thumb"><img width="1280" height="800" src="./assets/images/project-sfere-cli.webp" alt="The real output of sfere --help in a terminal window: login, whoami, accounts, init, build, test, deploy, config and mcp" loading="lazy" data-i18n-alt="image.161"></figure>
+              <div class="card-body">
+                <p class="meta" data-i18n="cat.sferecli">CLI and MCP server · Client · 2026</p>
+                <h3 class="project-title"><a href="projects/sfere-cli/" data-project-open="project-sferecli" data-track-event="project-open" data-track-event-project="Sfere CLI and MCP" data-i18n="title.sferecli">Sfere CLI &amp; MCP</a></h3>
+                <p class="part" data-i18n="part.sferecli">Wrote the MCP server and reworked the CLI it ships in.</p>
+                <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg>@sfere.io/cli</p>
               </div>
             </li>
 
@@ -528,6 +571,16 @@
                 <h3 class="project-title"><a href="projects/saleh/" data-project-open="project-saleh" data-track-event="project-open" data-track-event-project="Salih Bawarith">Salih Bawarith</a></h3>
                 <p class="part" data-i18n="part.saleh">Designed and built it. A “roast curve” career timeline.</p>
                 <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg>salihbawarith.com</p>
+              </div>
+            </li>
+
+            <li class="project-item card active" data-filter-item data-category="web" data-technologies="[&quot;HTML&quot;,&quot;CSS&quot;,&quot;JavaScript&quot;,&quot;Python&quot;,&quot;Pillow&quot;,&quot;RTL&quot;,&quot;Bilingual&quot;,&quot;Netlify&quot;]">
+              <figure class="thumb"><img width="1280" height="800" src="./assets/images/project-ibraheem.webp" alt="Ibraheem Al-Halabi portfolio in Arabic: his name and title above a wheel of his works" loading="lazy" data-i18n-alt="image.169"></figure>
+              <div class="card-body">
+                <p class="meta" data-i18n="cat.ibraheem">Web · Personal brand · 2026</p>
+                <h3 class="project-title"><a href="projects/ibraheem/" data-project-open="project-ibraheem" data-track-event="project-open" data-track-event-project="Ibraheem Al-Halabi" data-i18n="title.ibraheem">Ibraheem Al-Halabi</a></h3>
+                <p class="part" data-i18n="part.ibraheem">Designed and built it, and curated his works archive.</p>
+                <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg>ibraheem-alhalabi-portfolio.netlify.app</p>
               </div>
             </li>
 
@@ -585,8 +638,46 @@
 
         </section>
 
+        <!-- More work: smaller projects without a case study. Not filter items. -->
+        <section class="view-sec more-work" aria-labelledby="projects-more">
+          <h2 class="sub-h" id="projects-more" data-i18n="more.title">More work</h2>
+          <p class="more-intro" data-i18n="more.intro">Smaller things I built, without a full case study.</p>
+          <ul class="more-list">
+            <li class="more-item">
+              <p class="meta" data-i18n="more.store.meta">Sfere · Pitch demo · 2026</p>
+              <h3 class="project-title"><a href="https://store.sfere.io/" target="_blank" rel="noopener" data-umami-event="more-work-link" data-umami-event-project="Sfere Store">Sfere Store</a></h3>
+              <p data-i18n="more.store.desc">A phone shop with the customer data platform on screen beside it: the visitor’s identity, events, segments and destinations update live as you shop.</p>
+              <p class="part" data-i18n="more.store.part">Built it for Sfere’s sales demos.</p>
+              <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg>store.sfere.io</p>
+            </li>
+            <li class="more-item">
+              <p class="meta" data-i18n="more.route.meta">Web app · Personal · 2026</p>
+              <h3 class="project-title">Noice Route</h3>
+              <p data-i18n="more.route.desc">Live-traffic routes to work and my other saved places, on my own map, with my own shortcuts as stops, because Google Maps sometimes picks the slower route.</p>
+              <p class="part" data-i18n="more.route.part">My own. Built it and host it.</p>
+              <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-location-outline"></use></svg><span data-i18n="more.private">Private, behind a sign-in</span></p>
+            </li>
+            <li class="more-item">
+              <p class="meta" data-i18n="more.remote.meta">macOS · Swift · 2026</p>
+              <h3 class="project-title">Phone Remote</h3>
+              <p data-i18n="more.remote.desc">My phone becomes a remote for my Mac over home Wi-Fi: touchpad, keyboard, my own buttons and a live screen preview, with nothing to install on the phone.</p>
+              <p class="part" data-i18n="more.remote.part">My own. A Swift menu-bar app and a web page.</p>
+              <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-git-branch-outline"></use></svg><span data-i18n="more.privaterepo">Private repo</span></p>
+            </li>
+            <li class="more-item">
+              <p class="meta" data-i18n="more.alerts.meta">Claude Code · Shell · 2026</p>
+              <h3 class="project-title">Agent Terminal Alerts</h3>
+              <p data-i18n="more.alerts.desc">Mac notifications for Claude Code that name the project and the reason it stopped, and open the exact terminal tab when clicked.</p>
+              <p class="part" data-i18n="more.alerts.part">My own. Hooks and a small VS Code extension.</p>
+              <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-git-branch-outline"></use></svg><span data-i18n="more.privaterepo">Private repo</span></p>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Collapsed by default: offline projects open only on request. -->
         <section class="view-sec archive" aria-labelledby="projects-archive">
-          <h2 class="sub-h" id="projects-archive" data-i18n="archive.title">Archive</h2>
+          <details class="archive-disc">
+          <summary data-track-event="archive-toggle"><h2 class="sub-h" id="projects-archive" data-i18n="archive.title">Archive</h2></summary>
           <p class="archive-intro" data-i18n="archive.intro">Projects that are no longer online. Their case studies stay here, so the work can still be read.</p>
           <ul class="archive-list">
             <li class="archive-item">
@@ -596,6 +687,7 @@
               <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-eye-outline"></use></svg><span data-i18n="archive.offline">No longer online</span></p>
             </li>
           </ul>
+          </details>
         </section>
 
       </article>
@@ -1559,6 +1651,206 @@
         </section>
       </article>
 
+
+
+      <!-- Detail · Sfere CLI and MCP server (client; public npm facts only) -->
+      <article class="project-detail" data-page="project-sferecli" data-parent="projects" aria-labelledby="pd-sferecli-title" id="project-sferecli">
+        <a class="pd-back" data-project-back data-track-event="project-back" href="projects/"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-back-outline"></use></svg><span data-i18n="pd.back">Back to projects</span></a>
+        <header class="pd-head">
+          <p class="meta" data-i18n="cat.sferecli">CLI and MCP server · Client · 2026</p>
+          <h1 class="pd-title" id="pd-sferecli-title" data-pd-title tabindex="-1" data-i18n="title.sferecli">Sfere CLI &amp; MCP</h1>
+          <p class="pd-answer" data-i18n="pd.sferecli.answer">Sfere is a customer data platform, and this is how people reach it from a terminal or from an AI tool. The CLI, published on npm as @sfere.io/cli, signs in through the browser, builds, tests and deploys event functions, and manages sources, destinations and pipes. Inside it, sfere mcp is an MCP server that lets Claude work in the same account, with the same role, as the person who signed in.</p>
+          <ul class="pd-chips" aria-label="Technologies used" data-i18n-aria="pd.tech">
+            <li class="pd-chip">TypeScript</li><li class="pd-chip">Node.js</li><li class="pd-chip">MCP</li><li class="pd-chip">OAuth2</li><li class="pd-chip">Zod</li><li class="pd-chip">Docker</li><li class="pd-chip">npm</li><li class="pd-chip">GitHub Actions</li><li class="pd-chip">pnpm</li>
+          </ul>
+          <div class="pd-links">
+            <a href="https://www.npmjs.com/package/@sfere.io/cli" target="_blank" rel="noopener" data-umami-event="project-link" data-umami-event-project="Sfere CLI and MCP" data-umami-event-kind="npm"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg><span>@sfere.io/cli on npm</span></a>
+          </div>
+        </header>
+        <dl class="facts">
+          <div><dt data-i18n="fact.part">My part</dt><dd data-i18n="pd.sferecli.fpart">MCP server, CLI rework, releases</dd></div>
+          <div><dt data-i18n="fact.when">When</dt><dd data-i18n="pd.sferecli.fwhen">Nov 2026</dd></div>
+          <div><dt data-i18n="fact.tools">MCP tools</dt><dd>14</dd></div>
+          <div><dt data-i18n="fact.status">Status</dt><dd data-i18n="pd.sferecli.fstatus">Published on npm</dd></div>
+        </dl>
+        <figure class="pd-hero"><img width="1280" height="800" src="./assets/images/project-sfere-cli.webp" alt="The real output of sfere --help in a terminal window: login, whoami, accounts, init, build, test, deploy, config and mcp" loading="lazy" data-i18n-alt="image.161"></figure>
+        <section class="pd-section">
+          <h2 class="pd-section-title" data-i18n="pd.overview">Overview</h2>
+          <div class="ann">
+            <p data-i18n="pd.sferecli.overview">The CLI started from an open-source command line under the MIT licence, which I forked and reworked for Sfere: sign-in through the browser instead of an API key, every call through Sfere’s own API, and no workspace to pick, because the API scopes each call to the signed-in account. The MCP server is new. It runs on a shared core I split out of the CLI, so the terminal and the AI tool use the same sessions, API client and checks.</p>
+            <p class="note"><span class="note-label" data-i18n="note.limit">Limit</span><span data-i18n="pd.sferecli.n.overview">The command line is a fork of an open-source project, credited in its licence. The MCP server and the shared core are my own work.</span></p>
+          </div>
+        </section>
+        <section class="pd-section">
+          <h2 class="pd-section-title" data-i18n="pd.role">My role</h2>
+          <div class="ann">
+            <p data-i18n="pd.sferecli.role">I did the fork and the rework, split the core out, wrote the MCP server and its data tools, built the hosted version for Claude’s connectors, now in testing, and set up the releases. The dashboard is a separate case study.</p>
+            <p class="note"><span class="note-label" data-i18n="note.decision">Decision</span><span data-i18n="pd.sferecli.n.role">Releases publish from a version tag through npm trusted publishing, so no npm token is stored anywhere.</span></p>
+          </div>
+        </section>
+        <section class="pd-section">
+          <h2 class="pd-section-title" data-i18n="pd.features">What shipped</h2>
+          <div class="ann">
+            <ul class="pd-feature-list">
+              <li data-i18n="pd.sferecli.f1">Sign-in from any terminal: the CLI prints a link and a code, you approve in a browser, and the session is kept in a file only you can read and revoked on logout. CI gets a refresh token instead.</li>
+              <li data-i18n="pd.sferecli.f2">Functions as a project: sfere init, build, test and deploy, where deploying the same slug updates the function instead of creating a second one.</li>
+              <li data-i18n="pd.sferecli.f3">Sources, destinations, pipes, functions, connectors and alert channels, listed, read, created, updated, tested and deleted from the command line.</li>
+              <li data-i18n="pd.sferecli.f4">sfere mcp: 14 tools for Claude and other MCP clients, covering the account, its configuration, delivery health, and test-running or deploying a function.</li>
+              <li data-i18n="pd.sferecli.f5">Data tools that answer questions about the account’s own events with counts, funnels and retention. Sfere builds and runs every query, so no model writes SQL, and the answers are totals, never individual events.</li>
+              <li data-i18n="pd.sferecli.f6">A hosted version over HTTPS for Claude’s custom connectors, now in testing: the person signs in on Sfere’s own page, every request is checked against the sign-in server’s keys, and nothing is kept between requests.</li>
+            </ul>
+            <p class="note"><span class="note-label" data-i18n="note.decision">Decision</span><span data-i18n="pd.sferecli.n.features">Tools that change something are marked as such, so the AI client asks the person before it runs them.</span></p>
+          </div>
+        </section>
+        <section class="pd-section">
+          <h2 class="pd-section-title" data-i18n="pd.highlights">Worth a closer look</h2>
+          <div class="ann">
+            <p data-i18n="pd.sferecli.highlight">What a tool returns is read by the model, so the server treats every answer as something that could leak. Passwords, tokens, keys and secret link parameters come back as [redacted], delivery logs are cut down to counts and error text, and the data tools never describe, break down or filter by identifiers, personal data or links.</p>
+            <p class="note"><span class="note-label" data-i18n="note.limit">Limit</span><span data-i18n="pd.sferecli.n.hl">The secret filter works on field names. A secret stored under an unusual name, or typed into a function’s code, is not caught, and the docs say so.</span></p>
+          </div>
+        </section>
+        <section class="pd-section">
+          <h2 class="pd-section-title" data-i18n="pd.screens">Screens</h2>
+          <div class="pd-gallery">
+            <figure><img width="1280" height="800" src="./assets/images/sferecli-tools.webp" alt="The tools sfere mcp lists, set in a terminal window: 14 tools, each marked read only or asks first" loading="lazy" data-i18n-alt="image.162"><figcaption data-i18n="pd.sferecli.s.tools">The server’s real tool list: the 14 tools sfere mcp offers, and which are marked read only. Set in a terminal frame</figcaption></figure>
+          </div>
+        </section>
+      </article>
+
+      <!-- Detail · Wanas Tea (client, digital menu + owner admin) -->
+      <article class="project-detail" data-page="project-wanas" data-parent="projects" aria-labelledby="pd-wanas-title" id="project-wanas">
+        <a class="pd-back" data-project-back data-track-event="project-back" href="projects/"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-back-outline"></use></svg><span data-i18n="pd.back">Back to projects</span></a>
+        <header class="pd-head">
+          <p class="meta" data-i18n="cat.wanas">Fullstack · Client · 2026</p>
+          <h1 class="pd-title" id="pd-wanas-title" data-pd-title tabindex="-1" data-i18n="title.wanas">Wanas Tea</h1>
+          <p class="pd-answer" data-i18n="pd.wanas.answer">Wanas Tea is a tea house in western Riyadh. I built its digital menu, Arabic first with an English toggle, and an admin panel where the owner changes items, prices, photos and sizes, previews the change as customers will see it, and saves it live. Every save is kept, so any recent version can be previewed and restored.</p>
+          <ul class="pd-chips" aria-label="Technologies used" data-i18n-aria="pd.tech">
+            <li class="pd-chip">JavaScript</li><li class="pd-chip">TypeScript</li><li class="pd-chip">Netlify Functions</li><li class="pd-chip">Netlify Blobs</li><li class="pd-chip">SortableJS</li><li class="pd-chip">QR</li><li class="pd-chip">RTL</li><li class="pd-chip">Google Analytics</li>
+          </ul>
+          <div class="pd-links">
+            <a href="https://wanas-tea.netlify.app/" target="_blank" rel="noopener" data-umami-event="project-link" data-umami-event-project="Wanas Tea" data-umami-event-kind="live"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg><span>wanas-tea.netlify.app</span></a>
+          </div>
+        </header>
+        <dl class="facts">
+          <div><dt data-i18n="fact.part">My part</dt><dd data-i18n="pd.wanas.fpart">Design, build and admin</dd></div>
+          <div><dt data-i18n="fact.when">When</dt><dd data-i18n="pd.wanas.fwhen">Nov 2026</dd></div>
+          <div><dt data-i18n="fact.items">Menu items</dt><dd data-i18n="pd.wanas.fitems">57, from the owner’s plan</dd></div>
+          <div><dt data-i18n="fact.status">Status</dt><dd data-i18n="fact.live">Live</dd></div>
+        </dl>
+        <figure class="pd-hero"><img width="1280" height="800" src="./assets/images/project-wanas.webp" alt="Wanas Tea menu in Arabic: the arched logo, opening hours and rating, call, directions and share buttons, search and the section chips" loading="lazy" data-i18n-alt="image.163"></figure>
+        <section class="pd-section">
+          <h2 class="pd-section-title" data-i18n="pd.overview">Overview</h2>
+          <div class="ann">
+            <p data-i18n="pd.wanas.overview">The menu is exactly the owner’s printed plan: 57 items with their prices as written, and the 17 items circled on it held back as coming soon. Customers open it from a QR code, find an item by search or by section, pick a size, and build an order to show the staff. The colours, the arch and the font come from the shop’s sign and printed menu.</p>
+            <p class="note"><span class="note-label" data-i18n="note.decision">Decision</span><span data-i18n="pd.wanas.n.overview">Coming-soon items are removed on the server, so they never reach the public menu data. They are not just hidden on screen.</span></p>
+          </div>
+        </section>
+        <section class="pd-section">
+          <h2 class="pd-section-title" data-i18n="pd.role">My role</h2>
+          <div class="ann">
+            <p data-i18n="pd.wanas.role">I designed and built both sides: the customer menu, the admin panel, the serverless functions behind them, and the deployment. No framework and no build step: plain pages, with Netlify Functions and Blobs for the data and the photos.</p>
+            <p class="note"><span class="note-label" data-i18n="note.constraint">Constraint</span><span data-i18n="pd.wanas.n.role">The shop has no delivery app and orders do not reach a till, so placing an order shows a receipt with a code to hand to the staff.</span></p>
+          </div>
+        </section>
+        <section class="pd-section">
+          <h2 class="pd-section-title" data-i18n="pd.features">What shipped</h2>
+          <div class="ann">
+            <ul class="pd-feature-list">
+              <li data-i18n="pd.wanas.f1">Arabic by default with an English toggle; text the owner fills in only one language falls back to the other.</li>
+              <li data-i18n="pd.wanas.f2">A most-ordered rail at the top, search, sections, sizes, sold-out items greyed out, and suggestions on the order screen: drinks suggest food and sweets.</li>
+              <li data-i18n="pd.wanas.f3">“Open now” worked out in Riyadh time, including closing after midnight, plus call, directions, share and a “rate us on Google Maps” card.</li>
+              <li data-i18n="pd.wanas.f4">An admin with drag-and-drop ordering that works on touch, one-tap visible, coming soon or sold out, bulk price changes, and photos resized in the browser before upload.</li>
+              <li data-i18n="pd.wanas.f5">Undo and redo for every edit, a live preview drawer that runs the real menu with the unsaved changes, and a bin that keeps deleted items for 30 days.</li>
+              <li data-i18n="pd.wanas.f6">QR codes with their own campaign tags, and analytics events for views, the order, and review clicks, kept out of preview and local testing.</li>
+            </ul>
+            <p class="note"><span class="note-label" data-i18n="note.decision">Decision</span><span data-i18n="pd.wanas.n.features">Every save and load is cleaned on the server: types, lengths, links and ids. A bad save cannot take the public menu down.</span></p>
+          </div>
+        </section>
+        <section class="pd-section">
+          <h2 class="pd-section-title" data-i18n="pd.highlights">Worth a closer look</h2>
+          <div class="ann">
+            <p data-i18n="pd.wanas.highlight">The owner edits the live menu, so mistakes have to be cheap. Every save stores a full version with a written summary of what it changed: items added or removed, price and status changes, reorders. History shows the last 30 saves without loading each one, any of them can be previewed and restored, and restoring leaves the QR codes that are already printed alone.</p>
+            <p class="note"><span class="note-label" data-i18n="note.limit">Limit</span><span data-i18n="pd.wanas.n.hl">Admin sign-in is one shared password with a signed 12-hour token, limited to 10 tries a minute. Enough for one owner, not for staff accounts.</span></p>
+          </div>
+        </section>
+        <section class="pd-section">
+          <h2 class="pd-section-title" data-i18n="pd.screens">Screens</h2>
+          <div class="pd-gallery">
+            <figure><img width="414" height="896" src="./assets/images/wanas-menu-mobile.webp" alt="Wanas Tea menu on a phone: tea and teapot rows with their sizes, prices and an add button" loading="lazy" data-i18n-alt="image.164"><figcaption data-i18n="pd.wanas.s.menu">The menu on a phone: sizes and prices on each row, and one tap to add</figcaption></figure>
+            <figure><img width="414" height="896" src="./assets/images/wanas-item-mobile.webp" alt="Wanas Tea item screen: Wanas Tea with two sizes, a quantity stepper and the add button" loading="lazy" data-i18n-alt="image.165"><figcaption data-i18n="pd.wanas.s.item">An item: pick a size and a quantity, then back to the menu</figcaption></figure>
+            <figure><img width="414" height="896" src="./assets/images/wanas-cart-mobile.webp" alt="Wanas Tea order screen: two drinks, suggestions that go with them, the total and the send button" loading="lazy" data-i18n-alt="image.166"><figcaption data-i18n="pd.wanas.s.cart">The order: quantities, suggestions that go with it, and the total</figcaption></figure>
+            <figure><img width="1280" height="800" src="./assets/images/wanas-admin.webp" alt="Wanas Tea admin: item counts, search, and the tea section with a visible, coming soon and sold out switch on every row" loading="lazy" data-i18n-alt="image.167"><figcaption data-i18n="pd.wanas.s.admin">The admin: 57 items, the coming-soon count, and a status switch on every row</figcaption></figure>
+            <figure><img width="1280" height="800" src="./assets/images/wanas-admin-history.webp" alt="Wanas Tea admin history: saved versions with what each one changed, and preview and restore buttons" loading="lazy" data-i18n-alt="image.168"><figcaption data-i18n="pd.wanas.s.history">History: every save with what it changed, ready to preview or restore</figcaption></figure>
+          </div>
+        </section>
+      </article>
+
+      <!-- Detail · Ibraheem Al-Halabi (resume and portfolio site) -->
+      <article class="project-detail" data-page="project-ibraheem" data-parent="projects" aria-labelledby="pd-ibraheem-title" id="project-ibraheem">
+        <a class="pd-back" data-project-back data-track-event="project-back" href="projects/"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-back-outline"></use></svg><span data-i18n="pd.back">Back to projects</span></a>
+        <header class="pd-head">
+          <p class="meta" data-i18n="cat.ibraheem">Web · Personal brand · 2026</p>
+          <h1 class="pd-title" id="pd-ibraheem-title" data-pd-title tabindex="-1" data-i18n="title.ibraheem">Ibraheem Al-Halabi</h1>
+          <p class="pd-answer" data-i18n="pd.ibraheem.answer">A bilingual resume and portfolio for Ibraheem Al-Halabi, a graphic designer and print supervisor in Riyadh. Arabic is the default and English is a toggle. The site shows 74 of his works, chosen from his Instagram, his CVs and his work reel, in a design taken from a print shop.</p>
+          <ul class="pd-chips" aria-label="Technologies used" data-i18n-aria="pd.tech">
+            <li class="pd-chip">HTML</li><li class="pd-chip">CSS</li><li class="pd-chip">JavaScript</li><li class="pd-chip">Python</li><li class="pd-chip">Pillow</li><li class="pd-chip">RTL</li><li class="pd-chip">Bilingual</li><li class="pd-chip">Netlify</li>
+          </ul>
+          <div class="pd-links">
+            <a href="https://ibraheem-alhalabi-portfolio.netlify.app/" target="_blank" rel="noopener" data-umami-event="project-link" data-umami-event-project="Ibraheem Al-Halabi" data-umami-event-kind="live"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg><span>ibraheem-alhalabi-portfolio.netlify.app</span></a>
+          </div>
+        </header>
+        <dl class="facts">
+          <div><dt data-i18n="fact.part">My part</dt><dd data-i18n="pd.ibraheem.fpart">Design, build and curation</dd></div>
+          <div><dt data-i18n="fact.when">When</dt><dd data-i18n="pd.ibraheem.fwhen">Oct 2026</dd></div>
+          <div><dt data-i18n="fact.works">Works</dt><dd data-i18n="pd.ibraheem.fworks">74 curated</dd></div>
+          <div><dt data-i18n="fact.status">Status</dt><dd data-i18n="fact.live">Live</dd></div>
+        </dl>
+        <figure class="pd-hero"><img width="1280" height="800" src="./assets/images/project-ibraheem.webp" alt="Ibraheem Al-Halabi portfolio in Arabic: his name and title above a wheel of his works" loading="lazy" data-i18n-alt="image.169"></figure>
+        <section class="pd-section">
+          <h2 class="pd-section-title" data-i18n="pd.overview">Overview</h2>
+          <div class="ann">
+            <p data-i18n="pd.ibraheem.overview">His work was spread across an Instagram account of 256 posts, two CVs and a video reel, and many of those posts were not his work: lesson slides, textbook scans and paintings by other artists. I sorted it into one archive of his own pieces, each with a category, a year, and a title and note in both languages, and built the site around it.</p>
+            <p class="note"><span class="note-label" data-i18n="note.decision">Decision</span><span data-i18n="pd.ibraheem.n.overview">Facts come only from his CVs and LinkedIn. Birth year, nationality and marital status stay off the page.</span></p>
+          </div>
+        </section>
+        <section class="pd-section">
+          <h2 class="pd-section-title" data-i18n="pd.role">My role</h2>
+          <div class="ann">
+            <p data-i18n="pd.ibraheem.role">I did all of it: the curation, the design, the bilingual copy, the works pipeline, the downloadable CV and the deployment. Plain HTML, CSS and JavaScript with no build step; a Python script turns the curated list into resized images and the data file the page reads.</p>
+            <p class="note"><span class="note-label" data-i18n="note.decision">Decision</span><span data-i18n="pd.ibraheem.n.role">The page also works when opened straight from disk, with no server at all.</span></p>
+          </div>
+        </section>
+        <section class="pd-section">
+          <h2 class="pd-section-title" data-i18n="pd.features">What shipped</h2>
+          <div class="ann">
+            <ul class="pd-feature-list">
+              <li data-i18n="pd.ibraheem.f1">A print-shop design: paper and ink, the four process colours as the brand, magenta as the only accent, and square corners everywhere.</li>
+              <li data-i18n="pd.ibraheem.f2">A works wheel under the headline: 40 cards that turn one step every few seconds, pause when touched, and can be dragged, swiped or scrolled sideways.</li>
+              <li data-i18n="pd.ibraheem.f3">74 works in six categories, with counts on the filters, and a lightbox with the title, year and a note for each piece.</li>
+              <li data-i18n="pd.ibraheem.f4">One curated list as the source: a script copies the originals into folders, writes two WebP sizes of each image, and writes the data file the site reads.</li>
+              <li data-i18n="pd.ibraheem.f5">A two-page Arabic CV in A4, generated from HTML, offered as the download.</li>
+              <li data-i18n="pd.ibraheem.f6">Experience, honours and contact sections in Arabic and English, a dark theme, and every animation switched off under reduced motion.</li>
+            </ul>
+            <p class="note"><span class="note-label" data-i18n="note.decision">Decision</span><span data-i18n="pd.ibraheem.n.features">Wheel images load as their card nears the top, because the browser’s own lazy loading never sees the rotated-away cards.</span></p>
+          </div>
+        </section>
+        <section class="pd-section">
+          <h2 class="pd-section-title" data-i18n="pd.highlights">Worth a closer look</h2>
+          <div class="ann">
+            <p data-i18n="pd.ibraheem.highlight">The curation was most of the work. The Instagram download held 256 posts, and many were teaching material or other artists’ paintings. Each piece I kept got a category, a year, and a title and note in both languages, written into one list. Change that list and one script rebuilds the folders, the images and the page data.</p>
+            <p class="note"><span class="note-label" data-i18n="note.limit">Limit</span><span data-i18n="pd.ibraheem.n.hl">Many posts were not his own work, so the archive is a selection, not a copy of his account.</span></p>
+          </div>
+        </section>
+        <section class="pd-section">
+          <h2 class="pd-section-title" data-i18n="pd.screens">Screens</h2>
+          <div class="pd-gallery">
+            <figure><img width="1280" height="800" src="./assets/images/ibraheem-works.webp" alt="Ibraheem Al-Halabi works section: six category filters with counts above the first row of works" loading="lazy" data-i18n-alt="image.170"><figcaption data-i18n="pd.ibraheem.s.works">The works: 74 pieces, filtered by six categories with their counts</figcaption></figure>
+            <figure><img width="1280" height="800" src="./assets/images/ibraheem-lightbox.webp" alt="Ibraheem Al-Halabi lightbox: a National Day painting with its category, year, title and note" loading="lazy" data-i18n-alt="image.171"><figcaption data-i18n="pd.ibraheem.s.lightbox">A work opened: title, category, year and a note</figcaption></figure>
+            <figure><img width="1280" height="800" src="./assets/images/ibraheem-english.webp" alt="Ibraheem Al-Halabi portfolio in English: the same layout mirrored left to right" loading="lazy" data-i18n-alt="image.172"><figcaption data-i18n="pd.ibraheem.s.english">The English edition, mirrored left to right</figcaption></figure>
+            <figure><img width="414" height="896" src="./assets/images/ibraheem-mobile.webp" alt="Ibraheem Al-Halabi portfolio on a phone: the headline, two buttons and the works wheel" loading="lazy" data-i18n-alt="image.173"><figcaption data-i18n="pd.ibraheem.s.mobile">On a phone: the headline, the actions and the works wheel</figcaption></figure>
+          </div>
+        </section>
+      </article>
 
       <!-- Detail · Easy OCR (open-source contribution to a Raycast extension) -->
       <article class="project-detail" data-page="project-easyocr" data-parent="projects" aria-labelledby="pd-easyocr-title" id="project-easyocr">
