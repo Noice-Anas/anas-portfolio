@@ -696,13 +696,34 @@ html[lang="ar"] .article-title, html[lang="ar"] .pd-title { line-height: 1.4; }
 
 /* Archive: projects that are no longer online, listed below the grid without thumbnails */
 .archive { gap: var(--s-3); padding-block-start: var(--s-5); border-block-start: 1px solid var(--line); }
-.archive .sub-h { margin-block-end: 0; }
+.archive .sub-h { margin-block-end: 0; font-size: inherit; }
+/* collapsed by default: the heading is the toggle, the list opens on request */
+.archive-disc[open] { display: grid; gap: var(--s-3); }
+.archive-disc > summary { cursor: pointer; list-style: none; min-height: 44px; display: flex; align-items: center; gap: var(--s-3); font-size: var(--t-title); border-radius: var(--r-sm); }
+.archive-disc > summary::-webkit-details-marker { display: none; }
+.archive-disc > summary::before { content: ""; width: 8px; height: 8px; border-inline-end: 2px solid var(--accent); border-block-end: 2px solid var(--accent); transform: rotate(-45deg); transition: transform var(--dur-fast) var(--ease-out); flex: none; }
+.archive-disc[open] > summary::before { transform: rotate(45deg); }
+[dir="rtl"] .archive-disc > summary::before { transform: rotate(45deg); }
+[dir="rtl"] .archive-disc[open] > summary::before { transform: rotate(-45deg); }
+.archive-disc > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .archive-intro { color: var(--ink-2); max-width: 40rem; }
 .archive-list { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
 .archive-item { position: relative; display: grid; gap: var(--s-1); padding: var(--s-4); border: 1px solid var(--line-strong); border-radius: var(--r); }
 .archive-item .project-title a::after { content: ""; position: absolute; inset: 0; }
 .archive-item .project-title a:focus-visible { outline: 0; }
 .archive-item:has(.project-title a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* More work: smaller current projects without a case study, always open, above the archive.
+   Same tile as an archive item, plus a one-line description; only items with a live
+   link stretch it over the tile (it opens a new tab). */
+.more-work { gap: var(--s-3); padding-block-start: var(--s-5); border-block-start: 1px solid var(--line); }
+.more-work .sub-h { margin-block-end: 0; font-size: var(--t-title); }
+.more-intro { color: var(--ink-2); max-width: 40rem; }
+.more-list { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+.more-item { position: relative; display: grid; gap: var(--s-1); align-content: start; padding: var(--s-4); border: 1px solid var(--line-strong); border-radius: var(--r); }
+.more-item .project-title a::after { content: ""; position: absolute; inset: 0; }
+.more-item .project-title a:focus-visible { outline: 0; }
+.more-item:has(.project-title a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 
 /*-----------------------------------*\

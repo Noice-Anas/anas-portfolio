@@ -23,7 +23,10 @@
     'project-sfere': 'projects/sfere/',
     'project-easyocr': 'projects/easy-ocr/',
     'project-telegrambots': 'projects/telegram-bots/',
-    'project-seedance': 'projects/seedance-studio/'
+    'project-seedance': 'projects/seedance-studio/',
+    'project-sferecli': 'projects/sfere-cli/',
+    'project-wanas': 'projects/wanas-tea/',
+    'project-ibraheem': 'projects/ibraheem/'
   };
   return Object.fromEntries(Object.entries(paths).map(([page, path]) => [page, {
     en: path,

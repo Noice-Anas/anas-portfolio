@@ -14,6 +14,27 @@
      param for attribution (see the referral-tracking note in the script). -->
 <script defer src="https://cloud.umami.is/script.js" data-website-id="448bd538-6472-4a5f-813b-153f6de8a139"></script>
 
+<!-- Microsoft Clarity (session recordings + heatmaps; project zm8492dfu5).
+     The official snippet, except the tag is injected only after the page has
+     loaded and the browser is idle, so it never competes with fonts and images
+     for the first paint, and a page that redirects before load (the regional
+     language start) never opens a session. -->
+<script>
+  (function (c, l, a, r, i) {
+    c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+    function inject() {
+      var t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
+      var y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+    }
+    function whenIdle() {
+      if ('requestIdleCallback' in c) c.requestIdleCallback(inject, { timeout: 3000 });
+      else setTimeout(inject, 1500);
+    }
+    if (l.readyState === 'complete') whenIdle();
+    else c.addEventListener('load', whenIdle, { once: true });
+  })(window, document, 'clarity', 'script', 'zm8492dfu5');
+</script>
+
 <!-- open graph / social — dedicated raster card (1200x630 JPG, ~94KB). Absolute
      URL on the deploy domain; noindex does NOT block social scrapers. og:url is
      the canonical (no ?ref). Previews cache hard — re-scrape via the Facebook
