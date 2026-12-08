@@ -38,10 +38,15 @@ apex domain
 **`https://noiceanas.com/`** (a `CNAME` file holds the domain; the underlying
 Pages URL `noice-anas.github.io/anas-portfolio` still exists but redirects).
 Canonical, OG, `hreflang`, `sitemap.xml`, `robots.txt`, JSON-LD `Person` schema
-and Umami analytics all point at `noiceanas.com`. Built on the MIT-licensed
-**vCard** template by codewithsadee, populated with real content and, in
-2026-09, **re-branded "Vermilion + Ink"** from the brand review in
-`ignored/branding-research/brand-review.html` (see **Brand system** below).
+and Umami analytics all point at `noiceanas.com`. It started from the
+**vCard** template by codewithsadee as inspiration, but has since been rebuilt
+(the generator, the routes, the i18n engine and, in 2026-09, the
+**"Vermilion + Ink"** brand from `ignored/branding-research/brand-review.html`,
+see **Brand system** below); almost none of the template's code survives. **The
+repo has no licence (owner's decision, 2026-12-08):** the MIT `LICENSE` and the
+template credits were removed, `package.json` says `"license": "UNLICENSED"`
+and the README ends with an "All rights reserved" line. Don't add a licence
+file or template credit back without asking.
 
 Real identity data: GitHub `Noice-Anas`, LinkedIn `anas-al-halabi`, personal-brand
 site `noiceanas.com` — which **is** this portfolio's deploy host (the custom domain
@@ -107,7 +112,7 @@ README) — not part of this repo.
   when present (keep them ≤ 60 chars with the suffix). It finishes by writing
   `sitemap.xml` with the full bilingual `hreflang` matrix. It copies `assets`,
   `working-with-me`, `portfolio-pricing`, `formal`, `ar`, `404.html`, `CNAME`,
-  `.nojekyll`, `robots.txt` and `LICENSE` verbatim — **anything not in that list
+  `.nojekyll` and `robots.txt` verbatim — **anything not in that list
   and not a generated route is NOT deployed.**
 - **Why a build step at all.** The site's Arabic is normally applied by JS at
   runtime (`applyLang('ar')`), so the HTML a crawler downloads is English — Arabic
@@ -939,8 +944,6 @@ the old `MyWebsite` from search. It lives in the git-ignored `ignored/` director
 
 ## Do not
 
-- Do not remove the template attribution or the `LICENSE` (MIT requires the
-  original copyright notice stays).
 - Do not run `git add` or `git commit` without an explicit instruction.
 - Do not hand-edit `index-ar.html` — it is generated. Edit `i18n-data.js` /
   `index.html` and run `npm run build`.

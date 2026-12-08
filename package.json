@@ -2,7 +2,8 @@
   "name": "anas-portfolio",
   "version": "1.0.0",
   "private": true,
-  "description": "Personal portfolio for Anas Alhalabi. Static HTML/CSS/JS; a build step bakes the Arabic dictionary into a static index-ar.html for SEO.",
+  "license": "UNLICENSED",
+  "description": "Personal portfolio for Anas Alhalabi: a statically generated, bilingual (EN/AR) site in plain HTML, CSS and JS.",
   "scripts": {
     "build": "node scripts/build-i18n.js && node scripts/build-site.js",
     "test": "npm run build && playwright test"
