@@ -70,7 +70,7 @@ for (const [page, route] of Object.entries(routes)) {
     cv.setAttribute('download', lang === 'ar' ? 'Anas_Alhalabi_CV_AR.pdf' : 'Anas_Alhalabi_CV.pdf');
     const personID = SITE + '#person';
     const person = { '@type': 'Person', '@id': personID, name: 'Anas Alhalabi', alternateName: ['أنس الحلبي', 'MHD Anas Alhalabi'], url: SITE,
-      image: SITE + 'assets/images/my-avatar.webp', jobTitle: 'Software Engineer & AI Architect', email: 'mailto:anas.alhalabi.official@gmail.com',
+      image: SITE + 'assets/images/my-avatar.webp', jobTitle: 'Forward Deployed Engineer', email: 'mailto:anas.alhalabi.official@gmail.com',
       description: dictionaries.en['meta.description'],
       address: { '@type': 'PostalAddress', addressLocality: 'Riyadh', addressCountry: 'SA' },
       knowsLanguage: ['ar', 'en'], knowsAbout: ['Swift', 'SwiftUI', 'iOS development', 'Next.js', 'TypeScript', 'Node.js', 'PostgreSQL', 'Backend APIs', 'Right-to-left web development', 'AI architecture', 'Claude', 'Claude Code', 'Business process automation', 'Digital transformation'],

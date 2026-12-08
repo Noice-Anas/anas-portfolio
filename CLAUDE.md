@@ -4,11 +4,24 @@ Guidance for AI-assisted work on this repo. Read this before making changes.
 
 ## What this is
 
-A bilingual personal portfolio for **Anas Alhalabi** — a mobile-first
-**freelance Software Engineer & AI Architect** (iOS/iPadOS in Swift/SwiftUI,
-Next.js/TypeScript web, backend APIs, and Claude work backed by the CCA-F
-credential; open to opportunities). **Positioning decision (2026-11-01):** the
-title is "Software engineer & AI architect". "Digital transformation expert" was
+A bilingual personal portfolio for **Anas Alhalabi**, a freelance
+**Forward Deployed Engineer** (AI work backed by the CCA-F credential, iOS and
+Android, Next.js/TypeScript web, backend APIs and MCP servers; open to
+opportunities). **Positioning decision (2026-12-08):** the title is
+"Forward deployed engineer" (sub-line "AI, iOS and Android, web, backend and
+MCP · Riyadh"), replacing the 2026-11-01 "Software engineer & AI architect".
+**Order rule (owner, 2026-12-08): lead with AI, put MCP last, and always name
+iOS and Android together** in every skills/positioning list (sub-line, meta
+descriptions, og-image, alts, Resume entry), in both languages. It matches the CVs
+and LinkedIn, and the projects prove it: the Sfere CLI & MCP case study, the
+Sfere SDKs and dashboard. In Arabic the title stays in **Latin script**
+("Forward Deployed Engineer"), like "Claude Connectors": there is no
+established Arabic term, so ask the owner before inventing a translation. It
+lives in `role`, `meta.*`, `about.p1`, `exp.freelance.*` (EN + AR), the
+JSON-LD `jobTitle` (`index.html` and `build-site.js`), the og-image line, the
+image alts, the `ar/` stub, the vCard `TITLE` (+ QR) and the pricing page's
+`role`. "AI architecture" stays in JSON-LD `knowsAbout` (it describes the
+credential). "Digital transformation expert" was
 considered and rejected as a title (it implies enterprise consulting the
 portfolio does not show, and breaks the no-inflated-titles copy rule); the
 business-outcome angle lives instead in the `svc.digitize` engagement ("Digital transformation,
@@ -851,7 +864,13 @@ photographic screenshots are **WebP** (re-encoded from the original PNGs with
 `<img src>` in `index.html` still resolves. The OG card is the exception below. The Contact tab has an **Add me to
 contacts** vCard button + QR (`assets/anas-alhalabi.vcf`, `contact-qr.svg`) —
 both are generated from one source, so regenerate them together if contact
-details change. Search the code for `TODO` for any remaining spots.
+details change. The QR does **not** hold the whole `.vcf`: it encodes a short
+vCard 3.0 (N, FN, TITLE, ORG, TEL, EMAIL, one URL; CRLF line endings) so it
+stays scannable. Regenerate it with Python `segno` (`error='m'`, `border=3`,
+`dark='#0b0d12'`, `xmldecl=False`, `svgclass=None`; version 11, 67×67) and
+decode the result to check it (OpenCV's `QRCodeDetectorAruco` reads it; the
+plain `QRCodeDetector` does not). The `.vcf` uses CRLF too, so a `sed` on
+`^…$` misses its lines. Search the code for `TODO` for any remaining spots.
 
 **Screenshot privacy (owner's rule, 2026-12-08).** Before adding a screenshot,
 blur: vehicle plates and VINs (also when the plate shows as text in the UI), the
@@ -867,6 +886,13 @@ Social-share card: `og:image` must stay a **raster** JPG/PNG at an absolute URL 
 the deploy domain and under ~300 KB, or WhatsApp/iMessage/Facebook silently show
 no preview. Previews only appear once the page is live at `og:url`, and are cached
 hard — force a re-scrape via the Facebook Sharing Debugger after changes.
+To change it, edit `assets/images/og-image.svg` and re-render it in Playwright
+Chromium with the self-hosted Plex woff2 files declared as
+`'IBM Plex Sans Arabic'` (the SVG's font name) and a `<base>` at
+`assets/images/` for the avatar, screenshot the `<svg>` at 1200×630, then
+`sips -s format jpeg -s formatOptions 90` to the JPG. Check that the subtitle's
+`getBBox()` right edge stays inside the 1096px rule. LinkedIn caches previews
+too: re-add the URL to Featured (or run it through the Post Inspector).
 
 ## Run
 

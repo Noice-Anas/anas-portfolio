@@ -6,7 +6,8 @@
   <rect x="104" y="136" width="3" height="194" fill="#B93618"/>
   <text x="141" y="215" font-family="'IBM Plex Sans Arabic',sans-serif" font-size="92" font-weight="600" letter-spacing="-1.84" fill="#261913">Anas Alhalabi</text>
   <text x="141" y="305" font-family="'IBM Plex Sans Arabic',sans-serif" font-size="62" font-weight="500" fill="#261913">أنس الحلبي</text>
-  <text x="141" y="409" font-family="'IBM Plex Sans Arabic',sans-serif" font-size="32" font-weight="400" fill="#776052">Software engineer · iOS, web and backend · Riyadh</text>
+  <text x="141" y="401" font-family="'IBM Plex Sans Arabic',sans-serif" font-size="32" font-weight="500" fill="#261913">Forward deployed engineer · Riyadh</text>
+  <text x="141" y="447" font-family="'IBM Plex Sans Arabic',sans-serif" font-size="32" font-weight="400" fill="#776052">AI, iOS and Android, web, backend and MCP</text>
   <rect x="104" y="489" width="992" height="1" fill="#DDCBBE"/>
   <text x="104" y="546" font-family="'IBM Plex Sans Arabic',sans-serif" font-size="28" font-weight="600" fill="#261913">noiceanas<tspan fill="#B93618">.</tspan>com</text>
   <rect x="976.5" y="96.5" width="119" height="119" rx="14" fill="#FFFAF5" stroke="#DDCBBE"/>
