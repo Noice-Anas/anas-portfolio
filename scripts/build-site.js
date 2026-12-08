@@ -12,7 +12,7 @@ const SITE = 'https://noiceanas.com/';
 // Start from an empty _site so a renamed or deleted route cannot linger.
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
-for (const file of ['assets', 'working-with-me', 'portfolio-pricing', 'formal', 'ar', '404.html', 'CNAME', '.nojekyll', 'robots.txt', 'LICENSE']) {
+for (const file of ['assets', 'working-with-me', 'portfolio-pricing', 'formal', 'ar', '404.html', 'CNAME', '.nojekyll', 'robots.txt']) {
   fs.cpSync(path.join(ROOT, file), path.join(OUT, file), { recursive: true });
 }
 const escape = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
