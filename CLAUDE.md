@@ -694,8 +694,11 @@ on the project page, is no longer covered by a test.
   the language's PDF: the `.cv-download` link carries `data-cv-en` / `data-cv-ar`, and
   `applyLang` sets its `href` + `download` filename per language (EN →
   `assets/cv/Anas_Alhalabi_CV.pdf`, AR → `assets/cv/Anas_Alhalabi_CV_AR.pdf`). Null-guarded
-  because the formal variant removes the Resume article. Same source PDFs live in
-  `~/Downloads` as `Anas_Alhalabi_CV.pdf` / `Anas_Alhalabi_CV_AR.pdf` — regenerate both together.
+  because the formal variant removes the Resume article. The source PDFs are the
+  **Portfolio** edition from the LinkedIn Expert CV builds (latest:
+  `~/Downloads/Anas_Alhalabi_CVs_2026-12-08/Anas_Alhalabi_CV_Portfolio_EN.pdf` / `_AR.pdf`,
+  not the `Technical` edition); copy them over the two repo files, keeping the repo names,
+  and replace both together.
 - **RTL**: the stylesheet is written with **logical properties** (`inset-inline-*`,
   `padding-inline-*`, `border-inline-start`…), so notes, lead lines, the timeline, the
   wordmark rule and the tab bar mirror by construction. Only genuinely physical
