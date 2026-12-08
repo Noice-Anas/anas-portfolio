@@ -767,6 +767,38 @@ html[lang="ar"] .article-title, html[lang="ar"] .pd-title { line-height: 1.4; }
 }
 .pd-links a:hover { background: var(--wash); }
 .pd-links .icon { font-size: 16px; }
+/* The one filled primary on a case study, for its headline link (Sfere CLI:
+   the Claude directory listing). */
+.pd-links a.is-primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.pd-links a.is-primary:hover { background: var(--accent-press); border-color: var(--accent-press); }
+
+/* Launch flag: a small "now public" chip on a project card and its case study.
+   Ink text on the surface; only the breathing point is vermilion (the same
+   point as the resume's current entries). */
+.launch-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: fit-content;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--t-label);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.launch-flag::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pointPulse 2.4s var(--ease-out) infinite;
+}
+@media (prefers-reduced-motion: reduce) { .launch-flag::before { animation: none; } }
 .pd-note { font-size: var(--t-label); color: var(--ink-2); padding: 4px 10px; border: 1px dashed var(--line-strong); border-radius: var(--r-sm); }
 
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: var(--s-3); }

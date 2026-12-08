@@ -517,6 +517,7 @@
             <li class="project-item card active" data-filter-item data-category="tools" data-technologies="[&quot;TypeScript&quot;,&quot;Node.js&quot;,&quot;MCP&quot;,&quot;OAuth2&quot;,&quot;Zod&quot;,&quot;Docker&quot;,&quot;npm&quot;,&quot;GitHub Actions&quot;]">
               <figure class="thumb"><img width="1280" height="800" src="./assets/images/project-sfere-cli.webp" alt="The real output of sfere --help in a terminal window: login, whoami, accounts, init, build, test, deploy, config and mcp" loading="lazy" data-i18n-alt="image.161"></figure>
               <div class="card-body">
+                <p class="launch-flag" data-i18n="flag.sferecli">Now public in Claude’s directory</p>
                 <p class="meta" data-i18n="cat.sferecli">CLI and MCP server · Client · 2026</p>
                 <h3 class="project-title"><a href="projects/sfere-cli/" data-project-open="project-sferecli" data-track-event="project-open" data-track-event-project="Sfere CLI and MCP" data-i18n="title.sferecli">Sfere CLI &amp; MCP</a></h3>
                 <p class="part" data-i18n="part.sferecli">Wrote the MCP server and reworked the CLI it ships in.</p>
@@ -1657,6 +1658,7 @@
       <article class="project-detail" data-page="project-sferecli" data-parent="projects" aria-labelledby="pd-sferecli-title" id="project-sferecli">
         <a class="pd-back" data-project-back data-track-event="project-back" href="projects/"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-back-outline"></use></svg><span data-i18n="pd.back">Back to projects</span></a>
         <header class="pd-head">
+          <p class="launch-flag" data-i18n="flag.sferecli">Now public in Claude’s directory</p>
           <p class="meta" data-i18n="cat.sferecli">CLI and MCP server · Client · 2026</p>
           <h1 class="pd-title" id="pd-sferecli-title" data-pd-title tabindex="-1" data-i18n="title.sferecli">Sfere CLI &amp; MCP</h1>
           <p class="pd-answer" data-i18n="pd.sferecli.answer">Sfere is a customer data platform, and this is how people reach it from a terminal or from an AI tool. The CLI, published on npm as @sfere.io/cli, signs in through the browser, builds, tests and deploys event functions, and manages sources, destinations and pipes. Inside it, sfere mcp is an MCP server that lets Claude work in the same account, with the same role, as the person who signed in.</p>
@@ -1664,14 +1666,15 @@
             <li class="pd-chip">TypeScript</li><li class="pd-chip">Node.js</li><li class="pd-chip">MCP</li><li class="pd-chip">OAuth2</li><li class="pd-chip">Zod</li><li class="pd-chip">Docker</li><li class="pd-chip">npm</li><li class="pd-chip">GitHub Actions</li><li class="pd-chip">pnpm</li>
           </ul>
           <div class="pd-links">
-            <a href="https://www.npmjs.com/package/@sfere.io/cli" target="_blank" rel="noopener" data-umami-event="project-link" data-umami-event-project="Sfere CLI and MCP" data-umami-event-kind="npm"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg><span>@sfere.io/cli on npm</span></a>
+            <a class="is-primary" href="https://claude.ai/directory/sfere" target="_blank" rel="noopener" data-umami-event="project-link" data-umami-event-project="Sfere CLI and MCP" data-umami-event-kind="claude-directory"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg><span data-i18n="pd.sferecli.dir">Sfere in Claude’s connector directory</span></a>
+            <a href="https://www.npmjs.com/package/@sfere.io/cli" target="_blank" rel="noopener" data-umami-event="project-link" data-umami-event-project="Sfere CLI and MCP" data-umami-event-kind="npm"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg><span dir="ltr">@sfere.io/cli on npm</span></a>
           </div>
         </header>
         <dl class="facts">
           <div><dt data-i18n="fact.part">My part</dt><dd data-i18n="pd.sferecli.fpart">MCP server, CLI rework, releases</dd></div>
           <div><dt data-i18n="fact.when">When</dt><dd data-i18n="pd.sferecli.fwhen">Nov 2026</dd></div>
           <div><dt data-i18n="fact.tools">MCP tools</dt><dd>14</dd></div>
-          <div><dt data-i18n="fact.status">Status</dt><dd data-i18n="pd.sferecli.fstatus">Published on npm</dd></div>
+          <div><dt data-i18n="fact.status">Status</dt><dd data-i18n="pd.sferecli.fstatus">On npm and in Claude’s directory</dd></div>
         </dl>
         <figure class="pd-hero"><img width="1280" height="800" src="./assets/images/project-sfere-cli.webp" alt="The real output of sfere --help in a terminal window: login, whoami, accounts, init, build, test, deploy, config and mcp" loading="lazy" data-i18n-alt="image.161"></figure>
         <section class="pd-section">
@@ -1684,7 +1687,7 @@
         <section class="pd-section">
           <h2 class="pd-section-title" data-i18n="pd.role">My role</h2>
           <div class="ann">
-            <p data-i18n="pd.sferecli.role">I did the fork and the rework, split the core out, wrote the MCP server and its data tools, built the hosted version for Claude’s connectors, now in testing, and set up the releases. The dashboard is a separate case study.</p>
+            <p data-i18n="pd.sferecli.role">I did the fork and the rework, split the core out, wrote the MCP server and its data tools, built the hosted version for Claude’s connectors, now public in Claude’s connector directory, and set up the releases. The dashboard is a separate case study.</p>
             <p class="note"><span class="note-label" data-i18n="note.decision">Decision</span><span data-i18n="pd.sferecli.n.role">Releases publish from a version tag through npm trusted publishing, so no npm token is stored anywhere.</span></p>
           </div>
         </section>
@@ -1697,7 +1700,7 @@
               <li data-i18n="pd.sferecli.f3">Sources, destinations, pipes, functions, connectors and alert channels, listed, read, created, updated, tested and deleted from the command line.</li>
               <li data-i18n="pd.sferecli.f4">sfere mcp: 14 tools for Claude and other MCP clients, covering the account, its configuration, delivery health, and test-running or deploying a function.</li>
               <li data-i18n="pd.sferecli.f5">Data tools that answer questions about the account’s own events with counts, funnels and retention. Sfere builds and runs every query, so no model writes SQL, and the answers are totals, never individual events.</li>
-              <li data-i18n="pd.sferecli.f6">A hosted version over HTTPS for Claude’s custom connectors, now in testing: the person signs in on Sfere’s own page, every request is checked against the sign-in server’s keys, and nothing is kept between requests.</li>
+              <li data-i18n="pd.sferecli.f6">A hosted version over HTTPS, now public in Claude’s connector directory: the person signs in on Sfere’s own page, every request is checked against the sign-in server’s keys, and nothing is kept between requests.</li>
             </ul>
             <p class="note"><span class="note-label" data-i18n="note.decision">Decision</span><span data-i18n="pd.sferecli.n.features">Tools that change something are marked as such, so the AI client asks the person before it runs them.</span></p>
           </div>
