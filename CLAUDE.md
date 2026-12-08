@@ -821,7 +821,11 @@ images (`project-sfere-cli.webp`, `sferecli-tools.webp`) are built from the real
 output of `sfere --help` and the MCP `tools/list` call (tool names and titles), set in
 a terminal frame; the prompt lines and the read-only column are composed, and the
 captions say so. Re-render them if the command list or tool count (14) changes. The
-hosted MCP is described as "in testing" until it is live for customers. The
+hosted MCP went **public in Claude's connector directory** (claude.ai/directory/sfere)
+on 2026-12-08: the case study links it as its filled primary button, and both the card
+and the case study carry a `.launch-flag` chip ("Now public in Claude's directory",
+`flag.sferecli`, a pulsing vermilion point on ink text). Never link or mention the
+separate "Sfere Staging" connector. The
 **Wanas Tea** admin screenshots (`wanas-admin*.webp`) come from its local
 `netlify dev --offline`, never the live admin. **Ibraheem Al-Halabi** is a personal
 site like Saleh/Alnajim (`ibraheem-*`).
