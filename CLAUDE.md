@@ -211,6 +211,21 @@ Source of truth for the look: `ignored/branding-research/brand-review.html` and
   version two", "supported"); a "My part" line on every card. No em/en dashes in
   visible copy (use a colon, comma or full stop), no "senior/staff/lead" title,
   no invented numbers. Arabic is written, not translated.
+- **Technical terms stay in English inside Arabic copy (owner's rule,
+  2026-12-08).** Product and feature names (Claude Connectors, Claude Code,
+  Live Text, Sfere's sources / destinations / pipes / functions) and the
+  terms Arabic developers say in English (API, API key, CLI, MCP server,
+  terminal, frontend, backend, repo, pull request, hooks, skills, prompts,
+  agents, tokens, cache, edge, server-side rendering, framework, bundler,
+  dependencies, environment variables, UI kit, design tokens, components,
+  canonical, sitemap) are written in Latin script, never translated:
+  "سطر الأوامر", "خادم MCP", "الواجهة البرمجية", "الأنظمة الخلفية",
+  "مستودع", "موصلات" read wrong. Keep the established Arabic words that read
+  naturally (لوحة التحكم, قاعدة البيانات, المتصفح, التطبيق, الموقع, نشر).
+  Write the article as `الـ` followed by a **non-breaking space**
+  (`الـ\u00a0CLI` in `i18n-data.js`) so a line never ends on a bare `الـ`;
+  the same goes for `لـ`, `بالـ`, `للـ`. The client-facing pricing page keeps
+  plain Arabic (نطاق, استضافة): its readers are not developers.
 - **Case-study template** (every `/projects/<slug>/`): back link, `.pd-head`
   (meta line, h1, `.pd-answer` answer-first summary `pd.<slug>.answer`, `.pd-chip`
   tags, external links), `dl.facts` tiles (`fact.*` labels, `pd.<slug>.f*`
@@ -824,7 +839,8 @@ captions say so. Re-render them if the command list or tool count (14) changes. 
 hosted MCP went **public in Claude's connector directory** (claude.ai/directory/sfere)
 on 2026-12-08: the case study links it as its filled primary button, and both the card
 and the case study carry a `.launch-flag` chip ("Now public in Claude's directory",
-`flag.sferecli`, a pulsing vermilion point on ink text). Never link or mention the
+`flag.sferecli`, a pulsing vermilion point on ink text). In Arabic it is always
+"Claude Connectors", in Latin script. Never link or mention the
 separate "Sfere Staging" connector. The
 **Wanas Tea** admin screenshots (`wanas-admin*.webp`) come from its local
 `netlify dev --offline`, never the live admin. **Ibraheem Al-Halabi** is a personal
