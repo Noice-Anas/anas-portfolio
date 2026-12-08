@@ -853,6 +853,16 @@ contacts** vCard button + QR (`assets/anas-alhalabi.vcf`, `contact-qr.svg`) —
 both are generated from one source, so regenerate them together if contact
 details change. Search the code for `TODO` for any remaining spots.
 
+**Screenshot privacy (owner's rule, 2026-12-08).** Before adding a screenshot,
+blur: vehicle plates and VINs (also when the plate shows as text in the UI), the
+owner's phone number, names of third parties who never agreed to appear (e.g.
+app reviewers, event guests), and client tax/VAT/CR numbers. Kept on purpose:
+the phone and email in the vCard, its QR and the CVs; family members credited by
+name (Marwa and Ibraheem Al-Halabi); city-level location only ("Riyadh"). Blur
+on a copy outside the repo (pixelate + Gaussian), keep the same file name and
+size, and check each spot zoomed in. The MyKarage, Jamaatna and dashboard
+images were redacted this way; their unblurred originals remain in git history.
+
 Social-share card: `og:image` must stay a **raster** JPG/PNG at an absolute URL on
 the deploy domain and under ~300 KB, or WhatsApp/iMessage/Facebook silently show
 no preview. Previews only appear once the page is live at `og:url`, and are cached
