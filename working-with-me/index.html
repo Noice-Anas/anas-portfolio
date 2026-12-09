@@ -37,6 +37,7 @@
 
 <!-- Umami analytics (privacy-first, cookieless — same property as the main site). -->
 <script defer src="https://cloud.umami.is/script.js" data-website-id="448bd538-6472-4a5f-813b-153f6de8a139"></script>
+<script defer src="/assets/js/track.js"></script><!-- siteTrack(): Umami + PostHog + GA4 -->
 
 <!-- Microsoft Clarity (session recordings + heatmaps; project zm8492dfu5).
      The official snippet, except the tag is injected only after the page has
@@ -67,8 +68,9 @@
 <script>
   (function () {
     var root = document.documentElement;
+    var DARK_THEME_ENABLED = false; // Dark theme switched off for now (owner, 2026-12-10): set to true to bring it back.
     try {
-      if (window.localStorage.getItem('portfolio-theme') === 'dark') {
+      if (DARK_THEME_ENABLED && window.localStorage.getItem('portfolio-theme') === 'dark') {
         root.setAttribute('data-theme', 'dark');
         root.style.colorScheme = 'dark'; // dark canvas before style.css, no light flash
       }
@@ -465,8 +467,8 @@ html.wwm-anim .wwm-reveal.is-in { opacity: 1; transform: none; }
    * then restores the navigation, which stalls every tap behind a round-trip.
    * Reporting on pointerdown keeps the click native and the page instant. */
   function trackLink(el) {
-    if (!window.umami || typeof window.umami.track !== 'function') return;
-    window.umami.track(el.getAttribute('data-track-event'));
+    if (!window.siteTrack && (!window.umami || typeof window.umami.track !== 'function')) return;
+    (window.siteTrack ? window.siteTrack(el.getAttribute('data-track-event')) : window.umami.track(el.getAttribute('data-track-event')));
   }
   document.addEventListener('pointerdown', function (e) {
     var el = e.target.closest && e.target.closest('[data-track-event]');

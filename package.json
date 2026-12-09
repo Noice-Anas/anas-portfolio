@@ -5,13 +5,20 @@
   "license": "UNLICENSED",
   "description": "Personal portfolio for Anas Alhalabi: a statically generated, bilingual (EN/AR) site in plain HTML, CSS and JS.",
   "scripts": {
-    "build": "node scripts/build-i18n.js && node scripts/build-site.js",
-    "test": "npm run build && playwright test"
+    "build": "node scripts/build-i18n.js && node scripts/build-site.js && node scripts/build-guide.js",
+    "test": "npm run build && playwright test",
+    "preview:cloudflare": "npm run build && wrangler dev --port 8787"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
     "@axe-core/playwright": "^4.13.0",
     "@playwright/test": "^1.63.0",
     "lighthouse": "^13.4.1",
-    "node-html-parser": "^6.1.13"
+    "node-html-parser": "^6.1.13",
+    "wrangler": "^4.172.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261207.1": true
   }
 }

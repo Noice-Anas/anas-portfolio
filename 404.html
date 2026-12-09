@@ -15,8 +15,9 @@
   <!-- Theme: light by default; dark only after an explicit choice on the main
        site (localStorage 'portfolio-theme' === 'dark'). OS preference ignored. -->
   <script>
+    var DARK_THEME_ENABLED = false; // Dark theme switched off for now (owner, 2026-12-10): set to true to bring it back.
     try {
-      if (window.localStorage.getItem('portfolio-theme') === 'dark') {
+      if (DARK_THEME_ENABLED && window.localStorage.getItem('portfolio-theme') === 'dark') {
         document.documentElement.setAttribute('data-theme', 'dark');
       }
     } catch (storageError) { /* storage blocked: stay light */ }
@@ -24,6 +25,7 @@
   <!-- Umami analytics (same property as the main site): surfaces which URLs
        are hitting the 404 so broken or renamed paths show up in the dashboard. -->
   <script defer src="https://cloud.umami.is/script.js" data-website-id="448bd538-6472-4a5f-813b-153f6de8a139"></script>
+<script defer src="/assets/js/track.js"></script><!-- siteTrack(): Umami + PostHog + GA4 -->
 
   <!-- Microsoft Clarity (session recordings + heatmaps; project zm8492dfu5).
        The official snippet, except the tag is injected only after the page has
@@ -163,8 +165,8 @@
     (function () {
       function report(target) {
         var link = target && target.closest ? target.closest('[data-track-event]') : null;
-        if (!link || !window.umami || typeof window.umami.track !== 'function') return;
-        try { window.umami.track(link.getAttribute('data-track-event'), { path: location.pathname }); } catch (trackError) {}
+        if (!link || (!window.siteTrack && (!window.umami || typeof window.umami.track !== 'function'))) return;
+        try { (window.siteTrack ? window.siteTrack(link.getAttribute('data-track-event'), { path: location.pathname }) : window.umami.track(link.getAttribute('data-track-event'), { path: location.pathname })); } catch (trackError) {}
       }
       document.addEventListener('pointerdown', function (event) { report(event.target); }, true);
       document.addEventListener('keydown', function (event) {
