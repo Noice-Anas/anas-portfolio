@@ -173,9 +173,10 @@ README) — not part of this repo.
   **Repo secret required once:** `CLOUDFLARE_API_TOKEN` (Workers Scripts Edit, D1
   Edit, Account Settings Read; Workers Routes Edit + Zone Read on noiceanas.com),
   set by the owner with `gh secret set` so it never passes through a chat. The
-  account id sits in the workflow (not a secret). Until that workflow is committed
-  and has run once on `live-deploy`, GitHub Pages stays configured as the rollback
-  (DNS no longer points at it), then it gets unpublished.
+  account id sits in the workflow (not a secret); the job runs on **Node 22**
+  (wrangler 4 needs 22.12+). First green run: v1.0.21 on 2026-12-10, after which
+  **GitHub Pages was unpublished** (`noice-anas.github.io/anas-portfolio` is now a
+  404, accepted). `CNAME` / `.nojekyll` still ship in `_site/` but do nothing.
 - **Local preview serves `_site/`, never the repo root.** The repo root still
   contains the legacy redirect stubs (`projects/`, `skills/`, `resume/`,
   `contact/`, `about/`), and they **shadow** the real generated pages at the same
@@ -317,13 +318,27 @@ README) — not part of this repo.
   **The pointer follows its target while the page scrolls**: `rig.aim()` eases only
   the shoulder and eyes toward the target each frame (no jump, the tap keeps going),
   waits for the sweep-in to end, and switches arms only past a dead zone.
+  **All of this is desktop only (above 1000px).**
+- **On phones and tablets (≤ 1000px) the chat is a full-screen chat and she never
+  moves the site (owner, 2026-12-10):** walking and pointing under a phone chat was
+  jumpy and got in the way of typing. The panel covers the screen (`aria-modal`, the
+  page behind can't scroll), follows `visualViewport` (`--tilda-vh` / `--tilda-vtop`)
+  so the box stays above the keyboard, has a light app bar with Tilda beside her name,
+  and a 16px input (smaller makes iOS zoom the page on focus). Every move (a model
+  action, an intent, a tour step) becomes a **"Show me on the site"** button
+  (`msg.go`, `offerGo()` in `guide.js`) on her latest message; tapping it, or a
+  `[[page|label]]` link, calls `leaveFor()`: it closes the chat, then goes there and
+  rings the section (an answer still streaming is collected by the next page through
+  `state.resume`, as on desktop). The old compact strip (`is-compact`, the expand
+  button) is gone. The gate is `phone.matches`, checked at call time.
 - **Her starters:** «وش تقدرين تسوين يا تيلدا؟» / "What can you do, Tilda?" (a
   pre-written list of what she can do, no model call), «أبي سيرته الذاتية» / "Give me
   his CV" (CV button; hidden on the formal link), then the three intents. Her
   first-arrival wave shows a "Salam! Let me help you." bubble (6 s, taps open the
   chat); the page hint waits for it. Answers may hold `[[page-key|label]]` /
   `[[page-key#anchor|label]]` links (whitelisted in `fillText`; a tap walks there).
-  On phones she stands on the tab bar (`--tilda-bottom`) and strolls along it.
+  On phones, while the chat is closed, she stands on the tab bar (`--tilda-bottom`)
+  and strolls along it.
 - **Every chat exchange is saved (owner's decision, 2026-12-09)** to Cloudflare D1
   `noiceanas-chat` (binding `CHAT_DB`, table `chat_messages`, migrations in
   `worker/migrations/`): anonymous visitor id + session id from the browser,
@@ -656,10 +671,11 @@ property. Umami tagging is split in two, and
 
 `npm test` = `npm run build` + **Playwright** (`playwright.config.cjs`,
 `tests/portfolio.spec.cjs`), which serves **`_site/`** on `127.0.0.1:8765` and
-runs 30 tests (the last 6 are Tilda's: intents and point-after-navigation, a
+runs 31 tests (the last 7 are Tilda's: intents and point-after-navigation, a
 streamed answer with a rejected bogus action, an answer that starts on one page
 and is finished by the next (`/api/chat/result` mocked), the tour fallback when the
-chat is down, axe on the open panel in EN and AR; `/api/chat` is always mocked with
+chat is down, the phone full-screen chat at 390px (no navigation until the visitor
+taps "Show me on the site"), axe on the open panel in EN and AR; `/api/chat` is always mocked with
 `page.route`, so tests never call the model, and a mock sends the whole stream at
 once, so timing "mid-answer" is checked live, not in the suite). The axe page tests wait for margin
 notes to finish fading (`settleAnimations`), because a label caught mid-fade

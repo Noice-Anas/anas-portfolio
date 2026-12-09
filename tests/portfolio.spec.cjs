@@ -378,6 +378,43 @@ test('Tilda falls back to the free tour when the chat is unavailable', async ({ 
   await expect(page.locator('.tilda-highlight')).toHaveCount(1);
 });
 
+test('On a phone Tilda is a full-screen chat and only leaves it when the visitor asks', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('**/api/chat', route => route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: sse([
+    ['text', { t: 'He wrote the MCP server. See ' }],
+    ['action', { type: 'show', page: 'project-sferecli', anchor: 'key:pd.role' }],
+    ['text', { t: 'the [[project-sferecli#key:pd.role|Sfere CLI page]].' }],
+    ['done', {}],
+  ]) }));
+  await page.goto('/projects/');
+  await page.locator('.tilda-launcher').click();
+  const panel = page.locator('.tilda-panel');
+  await expect(panel).toBeVisible();
+  await expect(panel).toHaveAttribute('aria-modal', 'true');
+  const box = await panel.boundingBox();
+  expect(box.x).toBe(0); expect(box.y).toBe(0);
+  expect(box.width).toBe(390); expect(box.height).toBe(844);
+  // A built-in intent offers the place instead of walking there.
+  await panel.locator('.tilda-chip', { hasText: 'I need something built' }).click();
+  await expect(panel.locator('.tilda-go')).toHaveCount(1);
+  await expect(page).toHaveURL(/\/projects\/$/);
+  // A streamed answer with a move: still no navigation, a button instead.
+  await page.locator('.tilda-input').fill('What did Anas build for Sfere?');
+  await page.locator('.tilda-input').press('Enter');
+  await expect(page.locator('.tilda-msg.is-bot .tilda-bubble').last()).toHaveText('He wrote the MCP server. See the Sfere CLI page.');
+  await expect(page.locator('.tilda-msg.is-bot').last().locator('.tilda-go')).toHaveCount(1);
+  await expect(page.locator('.tilda-highlight')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/projects\/$/);
+  // Tapping it closes the chat, goes there and rings the section.
+  await page.locator('.tilda-msg.is-bot').last().locator('.tilda-go').click();
+  await expect(page).toHaveURL(/\/projects\/sfere-cli\/$/);
+  await expect(page.locator('.tilda-panel')).toBeHidden();
+  await expect(page.locator('.tilda-highlight [data-i18n="pd.role"]')).toHaveCount(1);
+  // The chat still holds the conversation when it is opened again.
+  await page.locator('.tilda-launcher').click();
+  await expect(page.locator('.tilda-msg.is-user')).toHaveCount(2);
+});
+
 for (const lang of ['en', 'ar']) {
   test(`Tilda's open panel passes WCAG AA (${lang})`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

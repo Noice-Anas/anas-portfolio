@@ -27,6 +27,11 @@
   var currentPage = html.getAttribute('data-page-default') || 'about';
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var touch = window.matchMedia && window.matchMedia('(hover: none)').matches;
+  /* Phones and tablets (the 1000px shell breakpoint): the chat is a full-screen
+     chat and Tilda never walks the visitor around the site from it (owner,
+     2026-12-10: moving the page under a phone chat was jumpy and got in the way
+     of typing). Checked at call time, since a rotation can cross it. */
+  var phone = window.matchMedia('(max-width: 1000px)');
   var API = 'api/chat';                      // relative to <base href>, so it works on every route
   var STORE = 'tilda-state-v1';
   var MAX_HISTORY = 12;
@@ -34,7 +39,7 @@
   var TXT = {
     en: {
       name: 'Tilda', role: "Anas's AI assistant", launcher: "Ask Tilda, Anas's AI assistant", close: 'Close', restart: 'Start a new chat',
-      expand: 'Show the whole chat', send: 'Send', input: "Ask about Anas's work…",
+      showMe: 'Show me on the site', send: 'Send', input: "Ask about Anas's work…",
       small: 'Tilda is an AI and can get things wrong. Chats are saved and analysed (with PostHog) so Anas can improve her; please don’t share sensitive details.',
       greet: "Hi! I'm Tilda, Anas's AI assistant. What brings you here?",
       back: 'Welcome back! Ask me anything about Anas’s work.',
@@ -67,7 +72,7 @@
     },
     ar: {
       name: 'تيلدا', role: 'مساعدة أنس الذكية', launcher: 'اسأل تيلدا، مساعدة أنس الذكية', close: 'إغلاق', restart: 'محادثة جديدة',
-      expand: 'اعرض المحادثة كاملة', send: 'إرسال', input: 'اسأل عن شغل أنس…',
+      showMe: 'وريني في الموقع', send: 'إرسال', input: 'اسأل عن شغل أنس…',
       small: 'تيلدا ذكاء اصطناعي وممكن تغلط. نحفظ المحادثات ونحللها (عن طريق PostHog) عشان أنس يطوّرها، فلا تشارك معلومات حساسة.',
       greet: 'هلا والله! أنا تيلدا، مساعدة أنس الذكية. وش اللي جابك هنا؟',
       back: 'هلا فيك مرة ثانية! اسألني أي شي عن شغل أنس.',
@@ -150,13 +155,14 @@
   nudge.appendChild(nudgeText); nudge.appendChild(nudgeClose);
 
   var panel = el('section', { class: 'tilda-panel', id: 'tilda-panel', role: 'dialog', 'aria-labelledby': 'tilda-title', tabindex: '-1', hidden: '' });
+  // In the header: on desktop CSS stands her on the panel's top edge, on phones she sits beside her name.
   var figure = el('div', { class: 'tilda-figure', 'aria-hidden': 'true' });
-  var expandBtn = el('button', { type: 'button', class: 'tilda-icon-btn tilda-expand', 'aria-label': TXT.expand, title: TXT.expand }, [icon('chevron-down')]);
   var restartBtn = el('button', { type: 'button', class: 'tilda-icon-btn', 'aria-label': TXT.restart, title: TXT.restart }, [icon('refresh-outline')]);
   var closeBtn = el('button', { type: 'button', class: 'tilda-icon-btn', 'aria-label': TXT.close, title: TXT.close }, [icon('close-outline')]);
   var head = el('header', { class: 'tilda-head' }, [
+    figure,
     el('div', { class: 'tilda-title' }, [el('strong', { id: 'tilda-title', text: TXT.name }), el('span', { text: TXT.role })]),
-    el('div', { class: 'tilda-head-actions' }, [expandBtn, restartBtn, closeBtn])
+    el('div', { class: 'tilda-head-actions' }, [restartBtn, closeBtn])
   ]);
   var log = el('div', { class: 'tilda-log', role: 'log', 'aria-live': 'off' });
   var live = el('div', { class: 'tilda-live', 'aria-live': 'polite' });
@@ -164,7 +170,7 @@
   var sendBtn = el('button', { type: 'submit', class: 'tilda-send', 'aria-label': TXT.send }, [icon('chevron-forward')]);
   var form = el('form', { class: 'tilda-form' }, [input, sendBtn]);
   var small = el('p', { class: 'tilda-small', text: TXT.small });
-  [figure, head, log, live, form, small].forEach(function (n) { panel.appendChild(n); });
+  [head, log, live, form, small].forEach(function (n) { panel.appendChild(n); });
   // The walker carries the corner Tilda and her hint bubble together (she strolls on phones).
   var walker = el('div', { class: 'tilda-walker' }, [nudge, launcher]);
   [panel, walker].forEach(function (n) { root.appendChild(n); });
@@ -210,7 +216,7 @@
             e.preventDefault();
             track('guide-link-click', { page: p, lang: lang });
             visitorMoved = true;      // her own move for this answer (if it arrives later) is skipped
-            show(p, a);
+            if (phone.matches) leaveFor(p, a); else show(p, a);
           };
         })(page, anchor));
         node.appendChild(link);
@@ -234,6 +240,7 @@
     wrap.appendChild(body);
     var isLast = index === state.messages.length - 1;
     var extras = el('div', { class: 'tilda-extras' });
+    if (msg.go) extras.appendChild(goButton(msg.go));
     if (msg.whatsapp !== undefined) {
       var wa = el('a', { class: 'tilda-action is-wa', href: whatsappHref(msg.whatsapp), target: '_blank', rel: 'noopener' }, [icon('logo-whatsapp'), el('span', { text: TXT.whatsapp })]);
       wa.addEventListener('click', function () { track('guide-whatsapp-click', { page: currentPage, lang: lang }); if (tilda) { tilda.play('celebrate'); tilda.setFace('love'); } });
@@ -308,6 +315,7 @@
     hideNudge();
     root.classList.add('is-open'); html.classList.add('tilda-open');
     panel.hidden = false; launcher.setAttribute('aria-expanded', 'true');
+    fitPhoneViewport();
     ensureFigure();
     if (!state.greeted) { state.greeted = true; greet(); tilda.play('wave'); }
     else { renderLog(); if (!state.pending) tilda.play('idle'); }
@@ -317,12 +325,26 @@
   }
   function close() {
     state.open = false; save();
-    root.classList.remove('is-open', 'is-compact'); html.classList.remove('tilda-open');
+    root.classList.remove('is-open'); html.classList.remove('tilda-open');
     panel.hidden = true; launcher.setAttribute('aria-expanded', 'false');
     clearHighlight(); stopFollowing();
     launcher.focus();
     track('guide-close', { page: currentPage });
   }
+  /* Phones: the full-screen chat follows the visual viewport, so the box stays above
+     the on-screen keyboard (iOS keeps the layout viewport, and so 100dvh, full size
+     behind it). The panel is a modal there: the page behind it doesn't scroll. */
+  var vv = window.visualViewport;
+  function fitPhoneViewport() {
+    var full = phone.matches && state.open;
+    panel.setAttribute('aria-modal', full ? 'true' : 'false');
+    if (!full || !vv) { root.style.removeProperty('--tilda-vh'); root.style.removeProperty('--tilda-vtop'); return; }
+    root.style.setProperty('--tilda-vh', Math.round(vv.height) + 'px');
+    root.style.setProperty('--tilda-vtop', Math.round(vv.offsetTop) + 'px');
+    log.scrollTop = log.scrollHeight;
+  }
+  if (vv) { vv.addEventListener('resize', fitPhoneViewport); vv.addEventListener('scroll', fitPhoneViewport); }
+
   function greet() {
     say(state.messages.length ? TXT.back : TXT.greet, { chips: [
       { label: TXT.intentAbilities, kind: 'intent', value: 'abilities' },
@@ -402,6 +424,8 @@
     if (!validPage(page) || !validAnchor(page, anchor)) return;
     if (technology && (page !== 'projects' || MAP.technologies.indexOf(technology) === -1)) return;
     track('guide-action', { type: technology ? 'filter' : 'show', page: page, lang: lang });
+    // Phones: stay in the chat and offer the place as a button on her latest message.
+    if (phone.matches && state.open) { offerGo({ page: page, anchor: anchor || '', technology: technology || '' }); return; }
     var currentTech = new URL(location.href).searchParams.get('tech');
     if (page === currentPage && (!technology || technology === currentTech)) { pointAt(anchor, gesture); return; }
     state.pending = { page: page, anchor: anchor || '', gesture: gesture || '' };
@@ -422,6 +446,43 @@
       save(); location.href = pageURL(page, technology).href;
     }, reduced ? 250 : 850);
   }
+  /** Phones: put a "Show me on the site" button on Tilda's latest message. While an
+      answer streams, runActions draws it when the answer ends; otherwise draw it now. */
+  function offerGo(go) {
+    var msg = null;
+    for (var i = state.messages.length - 1; i >= 0 && !msg; i--) if (state.messages[i].role !== 'user') msg = state.messages[i];
+    if (!msg) return;
+    msg.go = go; save();
+    if (busy) return;
+    if (tilda) tilda.play('explain');
+    var wrap = log.children[state.messages.indexOf(msg)];
+    if (!wrap) return;
+    var extras = wrap.querySelector('.tilda-extras');
+    if (!extras) { extras = el('div', { class: 'tilda-extras' }); wrap.appendChild(extras); }
+    var old = extras.querySelector('.tilda-go'); if (old) old.remove();
+    extras.insertBefore(goButton(go), extras.firstChild);
+  }
+  function goButton(go) {
+    var b = el('button', { type: 'button', class: 'tilda-action tilda-go' }, [icon('eye-outline'), el('span', { text: TXT.showMe })]);
+    b.addEventListener('click', function () { leaveFor(go.page, go.anchor, go.technology); });
+    return b;
+  }
+  /** Phones: the visitor chose to see a place. Close the chat, then go there (or
+      scroll to it on this page) and ring the section; nothing covers the page. */
+  function leaveFor(page, anchor, technology) {
+    if (!validPage(page) || !validAnchor(page, anchor)) return;
+    if (technology && (page !== 'projects' || MAP.technologies.indexOf(technology) === -1)) return;
+    track('guide-go', { page: page, lang: lang });
+    var currentTech = new URL(location.href).searchParams.get('tech');
+    if (page === currentPage && (!technology || technology === currentTech)) { close(); pointAt(anchor); return; }
+    state.open = false;
+    state.pending = { page: page, anchor: anchor || '', gesture: '' };
+    // Still answering? The next page collects the rest, so the chat holds it when reopened.
+    if (busy && current) { current.msg.exchange = current.id; current.msg.streaming = true; current.msg.typed = current.typed(); state.resume = { exchange: current.id }; }
+    leaving = true; save();
+    try { sessionStorage.setItem('tilda-nav', '1'); } catch (e) { /* storage denied */ }
+    location.href = pageURL(page, technology).href;
+  }
   function resolveTarget(anchor) {
     var article = document.querySelector('article[data-page].active') || document.querySelector('article[data-page]');
     if (!anchor) return article && article.querySelector('h1');
@@ -433,25 +494,11 @@
     if (!node) return null;
     return node.closest('.pd-section, details, .timeline-item, .feat, .project-item, .more-item, .offer, .offer-tile, li, section.view-sec, figure') || node;
   }
-  /* Phones: the panel shrinks to a compact strip while she points, so the section
-     stays visible. The size change glides (owner: "not abruptly"): measure, switch,
-     then animate the height from the old size to the new one. */
-  function setCompact(on) {
-    if (root.classList.contains('is-compact') === on) return;
-    var from = panel.getBoundingClientRect().height;
-    root.classList.toggle('is-compact', on);
-    var to = panel.getBoundingClientRect().height;
-    log.scrollTop = log.scrollHeight;
-    if (reduced || panel.hidden || Math.abs(from - to) < 2) return;
-    panel.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
-  }
-  /** Where a section should sit: near the top above the compact panel on phones, centred (or from its top when tall) elsewhere. */
+  /** Where a section should sit: centred, or from its top when it is tall. */
   function scrollToTarget(target, behavior) {
     var rect = target.getBoundingClientRect();
-    var compact = window.matchMedia('(max-width: 1000px)').matches && state.open;
     var top;
-    if (compact) { setCompact(true); top = rect.top + window.scrollY - 24; }
-    else if (rect.height > window.innerHeight * 0.6) top = rect.top + window.scrollY - 24;
+    if (rect.height > window.innerHeight * 0.6) top = rect.top + window.scrollY - 24;
     else top = rect.top + window.scrollY - (window.innerHeight - rect.height) / 2;
     window.scrollTo({ top: Math.max(0, top), behavior: behavior });
   }
@@ -515,7 +562,6 @@
     text = String(text || '').trim().slice(0, 500);
     if (!text || busy) return;
     busy = true; wake(); visitorMoved = false;
-    setCompact(false);
     addMessage({ role: 'user', text: text });
     var msg = addMessage({ role: 'assistant', text: '' });
     var bubbleWrap = log.lastChild, bubble = bubbleWrap.querySelector('.tilda-bubble');
@@ -625,9 +671,15 @@
       else if ((a.type === 'show' || a.type === 'filter') && !move && validMove(a)) move = a;
     });
     save(); renderLog();
+    if (!tilda) return;   // collected on a page where the chat is closed (a phone link tap)
     if (move && (visitorMoved || alreadyMoved)) move = null;   // the visitor chose already, or she moved mid-answer
     if (move) runMove(move);
-    else if (!alreadyMoved || (tilda.gesture !== 'point' && tilda.gesture !== 'walk')) tilda.play(msg.whatsapp ? 'explain' : 'idle');
+    if (phone.matches) {   // she stays in the chat: no walk or point to keep going
+      tilda.play(msg.whatsapp !== undefined || msg.go ? 'explain' : 'idle');
+      if (mood) tilda.setFace(mood);
+      return;
+    }
+    if (!move && (!alreadyMoved || (tilda.gesture !== 'point' && tilda.gesture !== 'walk'))) tilda.play(msg.whatsapp ? 'explain' : 'idle');
     if (mood && !move && !alreadyMoved) tilda.setFace(mood);
   }
 
@@ -705,7 +757,7 @@
     mini.setFace('wink');
     track('guide-nudge-shown', { page: currentPage, lang: lang });
     // On phones the bubble rides along with her; let it go after a while so she can stroll.
-    if (window.matchMedia('(max-width: 1000px)').matches) setTimeout(function () { if (!state.open) { hideNudge(); mini.setFace('neutral'); } }, 10000);
+    if (phone.matches) setTimeout(function () { if (!state.open) { hideNudge(); mini.setFace('neutral'); } }, 10000);
   }
   nudgeText.addEventListener('click', function () {
     var wasSalam = salamShowing;
@@ -732,7 +784,6 @@
   launcher.addEventListener('mouseenter', function () { mini.setFace('wink'); });
   launcher.addEventListener('mouseleave', function () { mini.setFace('neutral'); });
   closeBtn.addEventListener('click', close);
-  expandBtn.addEventListener('click', function () { setCompact(false); log.scrollTop = log.scrollHeight; });
   restartBtn.addEventListener('click', function () {
     track('guide-restart', { page: currentPage });
     state = { open: true, messages: [], sessionId: randomId(), greeted: true };
@@ -782,7 +833,6 @@
      between strolls. She stops while the chat is open, while she waves, and for
      reduced motion; automated browsers (tests) never start her walking. */
   var navbar = document.querySelector('.navbar');
-  var phone = window.matchMedia('(max-width: 1000px)');
   var walkAnim = null, walkTimer = null, walkX = 0;
   function standOnTabBar() {
     if (!navbar || !phone.matches) { root.style.removeProperty('--tilda-bottom'); return; }
@@ -825,6 +875,7 @@
   }
   function onLayout() {
     standOnTabBar();
+    fitPhoneViewport();
     if (!phone.matches) { stopWalking(); clearTimeout(walkTimer); walkX = 0; walker.style.transform = ''; scheduleWalk(8000); }
     else if (walkX) { var r = walkRange(); if (walkX < r.min || walkX > r.max) { stopWalking(); walkX = Math.min(Math.max(walkX, r.min), r.max); walker.style.transform = 'translateX(' + walkX + 'px)'; } }
   }
