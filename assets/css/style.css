@@ -432,25 +432,9 @@ html[lang="ar"] .contact-info [dir="ltr"] { text-align: end; }
 .navbar-link.active,
 .navbar-link[aria-current="page"] { background: var(--canvas); color: var(--ink); }
 
-/* First-visit wave: four staggered rings ripple out from the bar over 4s so the eye finds
-   navigation. Only under html.nav-wave (head script: every page load, when motion is
-   allowed). Rings are the bar's own ink, never vermilion (accent budget). */
+/* The tab-bar wave (rings rippling from the bar on every load) was removed on
+   2026-12-09 at the owner's request; Tilda's hello wave now draws the eye. */
 .navbar { position: relative; }
-.nav-wave .navbar::before,
-.nav-wave .navbar::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  pointer-events: none;
-  animation: navWave 1.6s var(--ease-out) 2 both;
-}
-.nav-wave .navbar::after { animation-delay: .8s; }
-@keyframes navWave {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--bar) 45%, transparent); }
-  100% { box-shadow: 0 0 0 16px color-mix(in srgb, var(--bar) 0%, transparent); }
-}
-@media (prefers-reduced-motion: reduce) { .nav-wave .navbar::before, .nav-wave .navbar::after { animation: none; } }
 
 
 /*-----------------------------------*\
@@ -1154,7 +1138,11 @@ html.lb-open .navbar { visibility: hidden; }
    same pixels on both pages, so only the panel visibly changes. Browsers
    without support simply navigate as before. */
 @view-transition { navigation: auto; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-fast); }
+/* A soft crossfade between pages (it was 180ms and read as abrupt, owner 2026-12-09);
+   when Tilda takes the visitor somewhere, a little slower still. The new page's
+   inline <head> script sets html.tilda-nav from sessionStorage['tilda-nav']. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 280ms; animation-timing-function: var(--ease-in-out); }
+html.tilda-nav::view-transition-old(root), html.tilda-nav::view-transition-new(root) { animation-duration: 450ms; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; scroll-behavior: auto !important; }
@@ -1162,3 +1150,198 @@ html.lb-open .navbar { visibility: hidden; }
      No animation still swaps the pages cleanly, just instantly. */
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+
+/*-----------------------------------*\
+  #GUIDE — Tilda, Anas's AI assistant (assets/js/guide.js + tilda-character.js)
+  A corner button (live mini Tilda) and a chat panel with the full-body Tilda
+  standing on it. Mascot exception to the accent budget: her title-bar dot, shoe
+  soles, blush, hearts and glove twinkle are vermilion. In the panel, vermilion
+  stays on the one primary (send) and the ring on the section she points at.
+\*-----------------------------------*/
+
+.tilda {
+  --tilda-bottom: var(--s-5);
+  --screen: color-mix(in srgb, var(--ink) 90%, var(--canvas));
+  position: fixed; inset-inline-end: var(--s-5); bottom: var(--tilda-bottom); z-index: 30;
+  font-family: var(--font);
+}
+@media (max-width: 1000px) {
+  /* Standing on the floating tab bar: guide.js measures the bar and sets
+     --tilda-bottom so her feet touch its top edge (this is the no-JS-yet fallback). */
+  .tilda { --tilda-bottom: calc(var(--s-3) + 56px); inset-inline-end: calc(var(--gutter) + var(--s-3)); }
+  .tilda-panel { bottom: var(--s-3); }
+}
+.tilda-walker { position: relative; }
+html.lb-open .tilda { visibility: hidden; }
+@media print { .tilda { display: none; } }
+
+/* The corner button IS Tilda: the full standing character, no circle behind her. */
+.tilda-launcher {
+  display: block; width: 110px; height: 132px; padding: 0; overflow: visible;
+  background: none; border: 0; border-radius: var(--r); cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.tilda-launcher-face, .tilda-launcher svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@media (max-width: 1000px) { .tilda-launcher { width: 88px; height: 106px; } }
+@media (hover: hover) { .tilda-launcher:hover { transform: translateY(-2px); } }
+.tilda-launcher:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tilda.is-open .tilda-launcher { display: none; }
+
+.tilda-nudge {
+  position: absolute; bottom: 72px; inset-inline-end: 100px; display: flex; align-items: center; gap: 2px;
+  width: max-content; max-width: min(240px, calc(100vw - 110px)); padding: 4px; padding-inline-start: 12px;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r); box-shadow: var(--float);
+}
+.tilda-nudge[hidden] { display: none; }
+.tilda-nudge-text { padding: 6px 0; font: inherit; font-size: var(--t-small); color: var(--ink); text-align: start; background: none; border: 0; cursor: pointer; }
+.tilda-nudge-close, .tilda-icon-btn {
+  display: grid; place-items: center; width: 32px; height: 32px; flex: none; padding: 0;
+  color: inherit; background: none; border: 0; border-radius: var(--r-sm); cursor: pointer; font-size: 18px;
+}
+.tilda-nudge-close:hover { background: var(--wash); }
+
+.tilda-panel {
+  position: absolute; bottom: 0; inset-inline-end: 0;
+  display: flex; flex-direction: column;
+  width: min(390px, calc(100vw - 2 * var(--gutter)));
+  height: min(560px, calc(100vh - var(--tilda-bottom) - 150px));
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-panel); box-shadow: var(--float);
+}
+.tilda-panel[hidden] { display: none; }
+.tilda-panel:focus { outline: none; }
+/* The full-body Tilda stands on the panel's top edge. */
+/* On the outer corner, so she covers as little of the page as possible (mirrors in RTL). */
+.tilda-figure { position: absolute; bottom: calc(100% - 8px); inset-inline-end: 14px; width: 96px; height: 115px; pointer-events: none; }
+.tilda-figure svg { width: 100%; height: 100%; overflow: visible; }
+[dir="rtl"] .tilda-figure svg, [dir="rtl"] .tilda-launcher svg { transform: scaleX(-1); }
+
+.tilda-head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-2);
+  padding: 8px; padding-inline-start: var(--s-4);
+  color: var(--canvas); background: var(--ink); border-radius: calc(var(--r-panel) - 1px) calc(var(--r-panel) - 1px) 0 0;
+}
+.tilda-title { display: grid; line-height: 1.25; }
+.tilda-title strong { font-size: var(--t-body); font-weight: 600; }
+.tilda-title span { font-size: var(--t-label); color: color-mix(in srgb, var(--canvas) 72%, var(--ink)); }
+.tilda-head-actions { display: flex; gap: 2px; }
+.tilda-icon-btn:hover { background: color-mix(in srgb, var(--canvas) 14%, var(--ink)); }
+.tilda-icon-btn:focus-visible { outline: 2px solid var(--canvas); outline-offset: 1px; }
+.tilda-expand { display: none; }
+
+.tilda-log { flex: 1 1 auto; overflow-y: auto; padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-3); overscroll-behavior: contain; }
+.tilda-msg { display: flex; flex-direction: column; gap: var(--s-2); max-width: 92%; }
+.tilda-msg.is-user { align-self: flex-end; align-items: flex-end; }
+.tilda-msg.is-bot { align-self: flex-start; }
+.tilda-bubble {
+  margin: 0; padding: 9px 12px; font-size: var(--t-small); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere;
+  border-radius: var(--r); border: 1px solid var(--line);
+}
+.is-user .tilda-bubble { color: var(--canvas); background: var(--ink); border-color: var(--ink); border-end-end-radius: 4px; }
+.is-bot .tilda-bubble { color: var(--ink); background: var(--canvas); border-end-start-radius: 4px; }
+.tilda-bubble a { color: inherit; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 2px; }
+/* Pages of this site Tilda mentions: tap and she walks you there. */
+.tilda-bubble a.tilda-link { font-weight: 600; text-decoration-thickness: 2px; }
+.tilda-bubble a.tilda-link:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); border-radius: 3px; }
+/* Waiting for the first word: three dots in the empty bubble. */
+.tilda-msg.is-thinking .tilda-bubble::after { content: "• • •"; letter-spacing: 2px; color: var(--ink-2); animation: tildaDots 1s ease-in-out infinite; }
+@keyframes tildaDots { 50% { opacity: .35; } }
+.tilda-going { margin: 0; font-size: var(--t-label); color: var(--ink-2); }
+.tilda-msg.is-typing .tilda-extras { display: none; }
+
+.tilda-extras { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2); }
+.tilda-action {
+  display: inline-flex; align-items: center; gap: var(--s-2); min-height: 40px; padding: 8px 14px;
+  font-size: var(--t-small); font-weight: 600; color: var(--ink); text-decoration: none;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r);
+}
+.tilda-action:hover { background: var(--wash); }
+.tilda-action .icon { font-size: 18px; }
+.tilda-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tilda-chip {
+  min-height: 34px; padding: 5px 12px; font: inherit; font-size: var(--t-label); color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 999px; cursor: pointer;
+}
+.tilda-chip:hover { background: var(--wash); }
+.tilda-chip:focus-visible, .tilda-action:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.tilda-form { display: flex; align-items: flex-end; gap: var(--s-2); padding: var(--s-2) var(--s-3) 0; border-top: 1px solid var(--line); padding-top: var(--s-3); }
+.tilda-input {
+  flex: 1 1 auto; min-height: 42px; max-height: 120px; padding: 10px 12px; resize: none;
+  font: inherit; font-size: var(--t-small); color: var(--ink); background: var(--canvas);
+  border: 1px solid var(--line-strong); border-radius: var(--r);
+}
+.tilda-input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.tilda-send {
+  display: grid; place-items: center; width: 42px; height: 42px; flex: none; padding: 0; font-size: 20px;
+  color: var(--on-accent); background: var(--accent); border: 0; border-radius: var(--r); cursor: pointer;
+}
+.tilda-send:hover { background: var(--accent-press); }
+.tilda-send:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+[dir="rtl"] .tilda-send .icon { transform: scaleX(-1); }
+.tilda-small { margin: 0; padding: 6px var(--s-3) var(--s-3); font-size: 11.5px; line-height: 1.4; color: var(--ink-2); }
+.tilda-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Phones and tablets: while she points at the page, the panel shrinks to her
+   latest message so the section stays visible. */
+@media (max-width: 1000px) {
+  .tilda-panel { height: min(520px, calc(100vh - var(--tilda-bottom) - 140px)); }
+  /* A fixed strip, so it doesn't grow in steps while the answer types (guide.js animates the switch). */
+  .tilda.is-compact .tilda-panel { height: 40vh; max-height: 40vh; }
+  .tilda.is-compact .tilda-msg:not(:last-child), .tilda.is-compact .tilda-going,
+  .tilda.is-compact .tilda-form, .tilda.is-compact .tilda-small { display: none; }
+  .tilda.is-compact .tilda-expand { display: grid; }
+}
+
+/* The section Tilda points at. */
+.tilda-highlight {
+  outline: 3px solid var(--accent); outline-offset: 6px; border-radius: var(--r);
+  animation: tildaRing 1.4s var(--ease-out) 3;
+}
+@keyframes tildaRing {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 40%, transparent); }
+  to { box-shadow: 0 0 0 16px transparent; }
+}
+
+/* Tilda's paint (tokens only, so dark mode is automatic). */
+.tilda .t-shadow { fill: var(--ink); opacity: .1; }
+.tilda .t-ink { fill: var(--ink); }
+.tilda .t-screen { fill: var(--screen); }
+.tilda .t-limb { stroke: var(--ink); stroke-linecap: round; fill: none; }
+.tilda .t-gap { stroke: var(--surface); stroke-linecap: round; fill: none; }
+.tilda .t-glove { fill: var(--surface); stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
+.tilda .t-crease { stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; fill: none; }
+.tilda .t-dot-canvas { fill: var(--canvas); }
+.tilda .t-tilde { stroke: var(--canvas); stroke-width: 2.6; stroke-linecap: round; fill: none; opacity: .75; }
+.tilda .t-accent { fill: var(--accent); }
+.tilda .t-face { stroke: var(--surface); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.tilda .t-face-fill { fill: var(--surface); }
+.tilda .t-face-thin { stroke: var(--surface); stroke-width: 3.6; stroke-linecap: round; fill: none; }
+.tilda .t-blush { fill: var(--accent); opacity: .85; }
+.tilda .t-z { stroke: var(--ink-2); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.tilda .t-kb { fill: var(--surface); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+.tilda .t-key { fill: var(--line); transition: fill .08s; }
+.tilda .t-key.lit { fill: var(--accent); }
+.tilda .g-shift, .tilda .g-root, .tilda .g-torso, .tilda .g-arm, .tilda .g-fore, .tilda .g-hand, .tilda .g-leg, .tilda .g-look { transform-box: view-box; }
+.tilda .g-blink, .tilda .wink-open, .tilda .fing, .tilda .heart, .tilda .sparkle, .tilda .keyboard { transform-box: fill-box; transform-origin: center; }
+.tilda .m-dots circle { animation: tildaMouthDots 1s ease-in-out infinite; }
+.tilda .m-dots circle:nth-child(2) { animation-delay: .15s; }
+.tilda .m-dots circle:nth-child(3) { animation-delay: .3s; }
+@keyframes tildaMouthDots { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
+.tilda .zzz path { animation: tildaZ 2.4s ease-in-out infinite; transform-box: fill-box; }
+.tilda .zzz path:nth-child(2) { animation-delay: .8s; }
+.tilda .zzz path:nth-child(3) { animation-delay: 1.6s; }
+@keyframes tildaZ { 0% { opacity: 0; transform: translate(0, 6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -10px); } }
+.tilda .tear { animation: tildaTear 1.6s ease-in infinite; transform-box: fill-box; }
+@keyframes tildaTear { 0% { transform: translateY(-4px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(12px); opacity: 0; } }
+.tilda .hearts .heart { animation: tildaHeart 2.2s ease-out infinite; opacity: 0; }
+.tilda .hearts .heart:nth-child(1) { --dx: -16px; }
+.tilda .hearts .heart:nth-child(2) { --dx: 12px; animation-delay: .35s; }
+.tilda .hearts .heart:nth-child(3) { --dx: -6px; animation-delay: .7s; }
+.tilda .hearts .heart:nth-child(4) { --dx: 20px; animation-delay: 1.05s; }
+.tilda .hearts .heart:nth-child(5) { --dx: -22px; animation-delay: 1.4s; }
+.tilda .hearts .heart:nth-child(6) { --dx: 6px; animation-delay: 1.75s; }
+@keyframes tildaHeart { 0% { opacity: 0; transform: translate(0, 10px) scale(.5); } 15% { opacity: 1; } 70% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--dx), -54px) scale(1.15) rotate(12deg); } }
+.tilda .sparkle { animation: tildaTwinkle 1s ease-in-out infinite; }
+@keyframes tildaTwinkle { 0%, 100% { opacity: .2; transform: scale(.6) rotate(0deg); } 50% { opacity: 1; transform: scale(1.15) rotate(45deg); } }
+@media (prefers-reduced-motion: reduce) { .tilda .hearts .heart { opacity: 1; } }

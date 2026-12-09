@@ -1,0 +1,23 @@
+# Cloudflare static-asset headers (copied into _site/ by scripts/build-site.js).
+# HTML, CSS and JS keep Cloudflare's default "max-age=0, must-revalidate" + ETag:
+# file names are not fingerprinted, so browsers must check for a new build.
+# Fonts and images rarely change and are re-saved under the same name, so they
+# get a cache that still expires.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/assets/fonts/*
+  Cache-Control: public, max-age=2592000
+
+/assets/images/*
+  Cache-Control: public, max-age=86400
+
+# Preview hosts (the same site before the noiceanas.com cutover): keep them out
+# of search results. These rules never match noiceanas.com itself.
+https://preview.noiceanas.com/*
+  X-Robots-Tag: noindex
+
+https://:worker.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex

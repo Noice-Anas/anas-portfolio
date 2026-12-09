@@ -1,0 +1,10 @@
+{
+  // Redirects www.noiceanas.com to the apex (see index.ts). Deploy from the repo root:
+  //   npx wrangler deploy --config worker/www-redirect/wrangler.jsonc
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "noiceanas-www-redirect",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "www.noiceanas.com", "custom_domain": true }]
+}

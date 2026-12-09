@@ -5,9 +5,17 @@ const routes = require('../assets/js/routes');
 const dicts = require('../assets/js/i18n-data');
 const fs = require('node:fs');
 
-test.beforeEach(async ({ page }) => { await page.route('https://cloud.umami.is/**', route => route.abort()); await page.route('https://*.clarity.ms/**', route => route.abort()); });
+test.beforeEach(async ({ page }) => { await page.route('https://cloud.umami.is/**', route => route.abort()); await page.route('https://*.clarity.ms/**', route => route.abort()); await page.route(/googletagmanager\.com|google-analytics\.com|posthog\.com/, route => route.abort()); });
 const active = page => page.locator('article.active');
 async function settle(page) { await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(100); }
+// Before axe: let the margin notes finish fading in (a label caught mid-fade reads
+// as low contrast). Only note fades are waited for, not decorative loops.
+async function settleAnimations(page) {
+  await settle(page);
+  await page.waitForFunction(() => document.getAnimations()
+    .filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('.note'))
+    .every(a => a.playState !== 'running'), null, { timeout: 2000 }).catch(() => {});
+}
 async function openAtPosition(page, selector) {
   const link = page.locator(selector);
   await link.evaluate(el => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 140, behavior: 'instant' }));
@@ -120,7 +128,7 @@ for (const lang of ['en', 'ar']) {
   test(`${lang} pages pass automated WCAG AA checks`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     for (const route of Object.values(routes)) {
-      await page.goto('/' + route[lang]); await settle(page);
+      await page.goto('/' + route[lang]); await settleAnimations(page);
       const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
       expect(result.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }))).toEqual([]);
     }
@@ -202,6 +210,7 @@ test('The home page starts in Arabic for the region, without overriding explicit
     const context = await browser.newContext({ baseURL: 'http://127.0.0.1:8765', ...options });
     await context.route('https://cloud.umami.is/**', route => route.abort());
     await context.route('https://*.clarity.ms/**', route => route.abort());
+    await context.route(/googletagmanager\.com|google-analytics\.com|posthog\.com/, route => route.abort());
     const page = await context.newPage();
     if (script) await page.addInitScript(script);
     return { context, page };
@@ -269,3 +278,114 @@ test('A stale cached redirect stub cannot trap the page in a loop', async ({ pag
   await expect(page).toHaveURL(/\/skills\/$/);
   await expect(active(page)).toHaveAttribute('data-page', 'skills');
 });
+
+
+/* ------------------------------------------------------------------ *
+ * Tilda, the site guide. /api/chat is always mocked here, so these tests
+ * never call the real model or spend API credit.
+ * ------------------------------------------------------------------ */
+function sse(events) {
+  return events.map(([event, data]) => 'event: ' + event + '\ndata: ' + JSON.stringify(data) + '\n\n').join('');
+}
+const tildaChat = (page, body, status = 200) => page.route('**/api/chat', route => route.fulfill({
+  status, headers: { 'content-type': status === 200 ? 'text/event-stream' : 'application/json' }, body,
+}));
+
+test('Tilda opens, offers intents, and points at the section after a page change', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.tilda-launcher').click();
+  const panel = page.locator('.tilda-panel');
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('.tilda-chip')).toHaveCount(5);
+  await panel.locator('.tilda-chip', { hasText: 'I need something built' }).click();
+  await expect(page).toHaveURL(/\/skills\/$/);
+  await expect(page.locator('.tilda-panel')).toBeVisible();   // the chat follows the visitor
+  await expect(page.locator('.tilda-highlight')).toHaveCount(1);
+  await expect(page.locator('.tilda-highlight [data-i18n="svc.title"]')).toHaveCount(1);
+  await expect(page.locator('.tilda-msg.is-user')).toHaveCount(1);
+  await expect(page.locator('.tilda-action.is-wa')).toHaveAttribute('href', /^https:\/\/wa\.me\/966\d+\?text=/);
+});
+
+test('Tilda streams an answer and only acts on whitelisted actions', async ({ page }) => {
+  let sent = null;
+  await page.route('**/api/chat', route => {
+    sent = route.request().postDataJSON();
+    route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: sse([
+      ['text', { t: 'Anas wrote the MCP server ' }], ['text', { t: 'and reworked the CLI.' }],
+      ['action', { type: 'show', page: 'project-evil', anchor: '' }],                 // not a page: ignored
+      ['action', { type: 'whatsapp', message: 'I need an MCP server for my product.' }],
+      ['action', { type: 'show', page: 'project-sferecli', anchor: 'key:pd.role' }],
+      ['done', {}],
+    ]) });
+  });
+  await page.goto('/projects/');
+  await page.locator('.tilda-launcher').click();
+  await page.locator('.tilda-input').fill('What did Anas build for Sfere?');
+  await page.locator('.tilda-input').press('Enter');
+  await expect(page.locator('.tilda-msg.is-bot .tilda-bubble').last()).toHaveText('Anas wrote the MCP server and reworked the CLI.');
+  expect(sent.page).toBe('projects');
+  expect(sent.lang).toBe('en');
+  expect(sent.messages.at(-1)).toEqual({ role: 'user', text: 'What did Anas build for Sfere?' });
+  expect(sent.visitorId).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
+  const wa = await page.locator('.tilda-action.is-wa').last().getAttribute('href');
+  expect(decodeURIComponent(wa)).toContain('I need an MCP server for my product.');
+  await expect(page).toHaveURL(/\/projects\/sfere-cli\/$/);
+  await expect(page.locator('.tilda-highlight [data-i18n="pd.role"]')).toHaveCount(1);
+  // Esc closes the panel first and stays on the project page.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.tilda-panel')).toBeHidden();
+  await expect(page).toHaveURL(/\/projects\/sfere-cli\/$/);
+});
+
+test('Tilda walks to another page mid-answer and that page finishes the answer', async ({ page }) => {
+  let exchangeId = null;
+  await page.route('**/api/chat', route => {
+    exchangeId = route.request().postDataJSON().exchangeId;
+    // The move comes first and the stream stops early, as when the visitor's page leaves mid-answer.
+    route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: sse([
+      ['action', { type: 'show', page: 'project-sferecli', anchor: 'key:pd.role' }],
+      ['text', { t: 'Anas wrote ' }],
+    ]) });
+  });
+  let polled = null;
+  await page.route('**/api/chat/result**', route => {
+    polled = new URL(route.request().url()).searchParams.get('exchange');
+    route.fulfill({ status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+      answer: 'Anas wrote the MCP server and reworked the CLI.', actions: [{ type: 'replies', replies: ['What was hard?'] }], error: null,
+    }) });
+  });
+  await page.goto('/projects/');
+  await page.locator('.tilda-launcher').click();
+  await page.locator('.tilda-input').fill('What did Anas build for Sfere?');
+  await page.locator('.tilda-input').press('Enter');
+  await expect(page).toHaveURL(/\/projects\/sfere-cli\/$/);
+  await expect(page.locator('.tilda-msg.is-bot .tilda-bubble').last()).toHaveText('Anas wrote the MCP server and reworked the CLI.');
+  expect(exchangeId).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
+  expect(polled).toBe(exchangeId);
+  await expect(page.locator('.tilda-chip', { hasText: 'What was hard?' })).toHaveCount(1);
+  await expect(page.locator('.tilda-highlight [data-i18n="pd.role"]')).toHaveCount(1);
+});
+
+test('Tilda falls back to the free tour when the chat is unavailable', async ({ page }) => {
+  await tildaChat(page, JSON.stringify({ error: 'disabled' }), 503);
+  await page.goto('/');
+  await page.locator('.tilda-launcher').click();
+  await page.locator('.tilda-input').fill('Hello?');
+  await page.locator('.tilda-input').press('Enter');
+  const last = page.locator('.tilda-msg.is-bot').last();
+  await expect(last.locator('.tilda-bubble')).toContainText('quick tour');
+  await last.locator('.tilda-chip').click();
+  await expect(page.locator('.tilda-highlight')).toHaveCount(1);
+});
+
+for (const lang of ['en', 'ar']) {
+  test(`Tilda's open panel passes WCAG AA (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/' + routes.about[lang]);
+    await page.locator('.tilda-launcher').click();
+    await expect(page.locator('.tilda-panel')).toBeVisible();
+    await settleAnimations(page);
+    const result = await new AxeBuilder({ page }).include('.tilda').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(result.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }))).toEqual([]);
+  });
+}
