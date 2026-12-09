@@ -1,0 +1,4 @@
+# Copy to .dev.vars (gitignored) for `npx wrangler dev`.
+# Production: npx wrangler secret put PORTFOLIO_CHAT_ANTHROPIC_API_KEY
+PORTFOLIO_CHAT_ANTHROPIC_API_KEY=
+PORTFOLIO_CHAT_OPENAI_API_KEY=

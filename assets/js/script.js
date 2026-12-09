@@ -372,13 +372,14 @@ if (themeToggle) {
  * the navigation — leaving the click itself completely untouched.
  */
 function trackLink(el) {
-  if (!window.umami || typeof window.umami.track !== 'function') return;
   const props = {};
   for (const name of el.getAttributeNames()) {
     const prop = name.match(/^data-track-event-(.+)$/);
     if (prop) props[prop[1]] = el.getAttribute(name);
   }
-  window.umami.track(el.dataset.trackEvent, props);
+  // track.js fans one event out to every analytics tool that is loaded.
+  if (typeof window.siteTrack === 'function') { window.siteTrack(el.dataset.trackEvent, props); return; }
+  if (window.umami && typeof window.umami.track === 'function') window.umami.track(el.dataset.trackEvent, props);
 }
 document.addEventListener('pointerdown', e => {
   const el = e.target.closest('[data-track-event]');
@@ -464,7 +465,9 @@ if (staticRoute) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(); });
 }
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape' || document.documentElement.classList.contains('lb-open')) return;
+  // The lightbox and Tilda's chat panel each take Esc first (one Esc closes them).
+  const root = document.documentElement;
+  if (e.key !== 'Escape' || root.classList.contains('lb-open') || root.classList.contains('tilda-open')) return;
   if (currentPage.startsWith('project-')) closeProjectDetail();
 });
 
@@ -509,6 +512,8 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
     ? 'مرحبًا أنس، أتواصل معك من موقعك بخصوص «' + topic + '». هذا ما أحتاجه: '
     : 'Hi Anas, I am reaching out from your site about "' + topic + '". Here is what I need: ';
   const waBase = 'https://wa.me/' + phoneParts.join('').replace(/\D/g, '') + '?text=';
+  // Tilda (guide.js) builds her WhatsApp buttons from the same parts.
+  window.portfolioWhatsAppURL = text => waBase + encodeURIComponent(text);
   document.querySelectorAll('.js-wa').forEach((waLink) => {
     const heading = waLink.hasAttribute('data-wa-topic') && waLink.closest('li') && waLink.closest('li').querySelector('h3');
     const topic = heading ? heading.textContent.trim() : '';

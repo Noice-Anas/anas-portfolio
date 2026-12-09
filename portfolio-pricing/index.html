@@ -13,6 +13,7 @@
      noindex does NOT block analytics; this is also what logs the ?ref referral
      param for attribution (see the referral-tracking note in the script). -->
 <script defer src="https://cloud.umami.is/script.js" data-website-id="448bd538-6472-4a5f-813b-153f6de8a139"></script>
+<script defer src="/assets/js/track.js"></script><!-- siteTrack(): Umami + PostHog + GA4 -->
 
 <!-- Microsoft Clarity (session recordings + heatmaps; project zm8492dfu5).
      The official snippet, except the tag is injected only after the page has
@@ -58,8 +59,9 @@
      site; light is the default and the OS preference is deliberately ignored). -->
 <script>
   (function () {
+    var DARK_THEME_ENABLED = false; // Dark theme switched off for now (owner, 2026-12-10): set to true to bring it back.
     try {
-      if (window.localStorage.getItem('portfolio-theme') === 'dark') {
+      if (DARK_THEME_ENABLED && window.localStorage.getItem('portfolio-theme') === 'dark') {
         document.documentElement.setAttribute('data-theme', 'dark');
         document.documentElement.style.colorScheme = 'dark'; // dark canvas before style.css, no light flash
       }
@@ -536,7 +538,7 @@ h1 .grad { color: var(--ink); }
       role: "Forward Deployed Engineer · عمل حر · الرياض، السعودية",
       h1a: "مواقع بورتفوليو",
       h1grad: "وهوية شخصية.",
-      lede: "مواقع بورتفوليو مخصّصة وثنائية اللغة (عربي ⇄ إنجليزي)، أصمّمها وأكتب محتواها وأنشرها على نطاقك الخاص. ليست قالبًا تملؤه بنفسك، بل موقع مبنيّ حولك أنت. ثلاث طرق للعمل معًا.",
+      lede: "مواقع بورتفوليو مخصّصة بالعربي والإنجليزي، أصمّمها وأكتب محتواها وأنشرها على نطاقك الخاص. ليست قالبًا تملؤه بنفسك، بل موقع مبنيّ حولك أنت. ثلاث طرق للعمل معًا.",
       pay: "بساطة ووضوح: <b>50% عند البدء، و50% عند التسليم.</b>",
       t1_name: "الأساسية", t1_sub: "لغة واحدة، بإتقان", t1_note: "دفعة واحدة", t1_eta: "~أسبوع واحد",
       t1_f1: "تصميم مخصّص من صفحة واحدة، ليس قالبًا",
@@ -547,7 +549,7 @@ h1 .grad { color: var(--ink); }
       t1_f6: "نشر الموقع ودعم الإطلاق",
       t1_f7: "جولتا تعديلات",
       tag: "الأكثر طلبًا",
-      t2_name: "المتكاملة", t2_sub: "ثنائية اللغة، الباقة الكاملة", t2_note: "دفعة واحدة", t2_eta: "~أسبوعان",
+      t2_name: "المتكاملة", t2_sub: "بالعربي والإنجليزي، الباقة الكاملة", t2_note: "دفعة واحدة", t2_eta: "~أسبوعان",
       t2_fh: "كل ما في الأساسية، بالإضافة إلى:",
       t2_f1: "لغتان كاملتان (عربي ⇄ إنجليزي) مع دعم RTL حقيقي",
       t2_f2: "كتابة وتحرير المحتوى باللغتين",
@@ -692,7 +694,7 @@ h1 .grad { color: var(--ink); }
         updateWhatsApp(lang);
         updateRefChip(lang);
         try {
-          if (window.umami) umami.track('referral-discount-applied', { ref: ref, percent: discountPercent });
+          if (window.siteTrack) window.siteTrack('referral-discount-applied', { ref: ref, percent: discountPercent }); else if (window.umami) umami.track('referral-discount-applied', { ref: ref, percent: discountPercent });
         } catch (e) {}
       })
       .catch(function () {});
@@ -750,13 +752,13 @@ h1 .grad { color: var(--ink); }
    * then restores the navigation, which stalls every tap behind a round-trip.
    * Reporting on pointerdown keeps the click native and the page instant. */
   function trackLink(el) {
-    if (!window.umami || typeof window.umami.track !== 'function') return;
+    if (!window.siteTrack && (!window.umami || typeof window.umami.track !== 'function')) return;
     var props = {};
     el.getAttributeNames().forEach(function (name) {
       var prop = name.match(/^data-track-event-(.+)$/);
       if (prop) props[prop[1]] = el.getAttribute(name);
     });
-    window.umami.track(el.getAttribute('data-track-event'), props);
+    (window.siteTrack ? window.siteTrack(el.getAttribute('data-track-event'), props) : window.umami.track(el.getAttribute('data-track-event'), props));
   }
   document.addEventListener('pointerdown', function (e) {
     var el = e.target.closest && e.target.closest('[data-track-event]');

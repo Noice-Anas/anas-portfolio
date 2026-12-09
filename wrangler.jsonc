@@ -1,0 +1,62 @@
+// Cloudflare Worker config for noiceanas.com.
+// One Worker serves the generated static site (_site/, built by `npm run build`)
+// and the guide's chat endpoint (/api/*). Plain static files never wake the Worker:
+// only the paths in run_worker_first do.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "noiceanas",
+  "main": "worker/src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./_site",
+    "binding": "ASSETS",
+    // /x/ serves x/index.html, /x redirects to /x/, as on GitHub Pages.
+    "html_handling": "auto-trailing-slash",
+    // Unknown paths get 404.html with a real 404 status (no soft 404).
+    "not_found_handling": "404-page",
+    // The Arabic pages' canonical URLs end in index-ar.html. Cloudflare's
+    // auto-trailing-slash would 307 those to /index-ar, so the Worker serves
+    // them itself with a 200 and the indexed URLs stay exactly as they are.
+    "run_worker_first": ["/api/*", "/index-ar.html", "/*/index-ar.html"]
+  },
+  // The SDK runs on the edge; nodejs_compat covers the few Node APIs it touches.
+  "compatibility_flags": ["nodejs_compat"],
+  // Chat settings. Switch the model here; the key is a secret, never a var:
+  //   npx wrangler secret put PORTFOLIO_CHAT_ANTHROPIC_API_KEY   (local: .dev.vars)
+  // Set PORTFOLIO_CHAT_ENABLED to "false" to switch the chat off (the guide falls
+  // back to its scripted tour). Extra allowed origins: comma-separated.
+  // PostHog AI observability (worker/src/posthog.ts): every Claude round becomes a
+  // $ai_generation event with tokens, cost and latency. The key is PostHog's public
+  // project key (the same one track.js ships to browsers), so it is a var; an empty
+  // string switches the capture off. PORTFOLIO_CHAT_POSTHOG_CONTENT "false" keeps
+  // the numbers but sends no message text. The system prompt is never sent.
+  "vars": {
+    "PORTFOLIO_CHAT_MODEL": "claude-sonnet-5-5",
+    "PORTFOLIO_CHAT_ENABLED": "true",
+    "PORTFOLIO_CHAT_ALLOWED_ORIGINS": "",
+    "PORTFOLIO_CHAT_POSTHOG_KEY": "phc_woXYvnyddX72uTyzPhesftPShBB5sAssaxELHHAa7n9r",
+    "PORTFOLIO_CHAT_POSTHOG_HOST": "https://eu.i.posthog.com",
+    "PORTFOLIO_CHAT_POSTHOG_CONTENT": "true"
+  },
+  // At most 8 chat messages per visitor IP per minute, per Cloudflare location.
+  "ratelimits": [
+    { "name": "CHAT_RATE_LIMITER", "namespace_id": "4801", "simple": { "limit": 8, "period": 60 } }
+  ],
+  // Tilda's chat log (one row per question and answer, per anonymous visitor).
+  // Created on Cloudflare 2026-12-10 (region WEUR). After adding a migration, apply it to
+  // production too: `npx wrangler d1 migrations apply noiceanas-chat --remote`.
+  // Local dev uses a local SQLite copy: `npx wrangler d1 migrations apply noiceanas-chat --local`.
+  "d1_databases": [
+    { "binding": "CHAT_DB", "database_name": "noiceanas-chat", "database_id": "c2d2750a-256a-491c-a1ed-b7c2b3acd6ac", "migrations_dir": "worker/migrations" }
+  ],
+  // Daily at 03:17 UTC: delete chat rows older than 180 days.
+  // Custom domains (Cloudflare manages their DNS records). noiceanas.com moved here
+  // from GitHub Pages on 2026-12-10; preview.noiceanas.com stays as a noindex copy
+  // (`_headers`). www is a separate redirect Worker: worker/www-redirect/.
+  "routes": [
+    { "pattern": "noiceanas.com", "custom_domain": true },
+    { "pattern": "preview.noiceanas.com", "custom_domain": true }
+  ],
+  "triggers": { "crons": ["17 3 * * *"] },
+  "observability": { "enabled": true }
+}

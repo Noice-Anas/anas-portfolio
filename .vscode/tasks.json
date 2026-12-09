@@ -15,7 +15,9 @@
       "label": "serve: preview server",
       "type": "shell",
       "command": "echo \"Starting preview server...\"; if lsof -i :8000 -sTCP:LISTEN -t >/dev/null 2>&1; then echo \"Server already running on port 8000\"; else python3 -u scripts/preview-server.py 8000 _site; fi",
-      "dependsOn": ["build: static site (EN + AR pages)"],
+      "dependsOn": [
+        "build: static site (EN + AR pages)"
+      ],
       "dependsOrder": "sequence",
       "isBackground": true,
       "presentation": {
@@ -38,7 +40,9 @@
       "label": "Preview: Build, Serve & Open Browser",
       "type": "shell",
       "command": "open http://localhost:8000",
-      "dependsOn": ["serve: preview server"],
+      "dependsOn": [
+        "serve: preview server"
+      ],
       "dependsOrder": "sequence",
       "group": {
         "kind": "build",
@@ -54,6 +58,55 @@
       "label": "stop: preview server",
       "type": "shell",
       "command": "if lsof -i :8000 -sTCP:LISTEN -t >/dev/null 2>&1; then kill $(lsof -i :8000 -sTCP:LISTEN -t) && echo \"Stopped preview server on port 8000\"; else echo \"No preview server running on port 8000\"; fi",
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "serve: Cloudflare preview with Tilda chat (wrangler dev)",
+      "type": "shell",
+      "command": "echo \"Starting Cloudflare preview...\"; if lsof -nP -iTCP:8787 -sTCP:LISTEN -t >/dev/null 2>&1; then echo \"Cloudflare preview already running on port 8787\"; else npx wrangler dev --port 8787 --ip 127.0.0.1; fi",
+      "dependsOn": [
+        "build: static site (EN + AR pages)"
+      ],
+      "dependsOrder": "sequence",
+      "isBackground": true,
+      "presentation": {
+        "reveal": "silent",
+        "panel": "dedicated"
+      },
+      "problemMatcher": {
+        "pattern": {
+          "regexp": "^(.*Ready on .*|Cloudflare preview already running.*)$",
+          "file": 1
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^Starting Cloudflare preview\\.\\.\\.$",
+          "endsPattern": "(Ready on http://127\\.0\\.0\\.1:8787|Cloudflare preview already running on port 8787)"
+        }
+      }
+    },
+    {
+      "label": "Preview with Tilda chat: Build, Serve & Open (Cloudflare)",
+      "type": "shell",
+      "command": "open http://127.0.0.1:8787",
+      "dependsOn": [
+        "serve: Cloudflare preview with Tilda chat (wrangler dev)"
+      ],
+      "dependsOrder": "sequence",
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "stop: Cloudflare preview",
+      "type": "shell",
+      "command": "pid=$(lsof -nP -iTCP:8787 -sTCP:LISTEN -t 2>/dev/null | head -n1); if [ -z \"$pid\" ]; then echo \"No Cloudflare preview running on port 8787\"; else parent=$(ps -o ppid= -p \"$pid\" | tr -d \" \"); case \"$(ps -o args= -p \"$pid\")\" in *workerd*|*wrangler*) case \"$(ps -o args= -p \"$parent\")\" in *wrangler*) kill \"$pid\" \"$parent\";; *) kill \"$pid\";; esac; echo \"Stopped Cloudflare preview on port 8787\";; *) echo \"Port 8787 is used by something that is not wrangler; not stopping it\";; esac; fi",
       "presentation": {
         "reveal": "silent",
         "panel": "shared"

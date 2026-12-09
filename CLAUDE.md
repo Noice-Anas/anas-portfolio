@@ -31,12 +31,13 @@ generated multi-page site** — `npm run build` expands one source template into
 real HTML document per route, in English and Arabic, under `_site/` (see **Build
 & i18n architecture** below). Every page ships only its own content, navigation
 is plain `<a href>` links, and the shipped site stays pure static HTML/CSS/JS.
-Deployed on **GitHub Pages** from the `Noice-Anas/anas-portfolio` repo via a
-**GitHub Actions workflow** (`.github/workflows/deploy.yml`) that runs **only on
-pushes to the `live-deploy` branch** (see **CI/CD** below), served at the custom
-apex domain
-**`https://noiceanas.com/`** (a `CNAME` file holds the domain; the underlying
-Pages URL `noice-anas.github.io/anas-portfolio` still exists but redirects).
+Served by **one Cloudflare Worker** (`wrangler.jsonc`: static `_site/` plus Tilda's
+`/api/chat`) at the custom apex domain **`https://noiceanas.com/`** since the
+**2026-12-10 cutover** from GitHub Pages (see **Cloudflare hosting and site guide**);
+`www` 301s to the apex through a tiny second Worker. Deploys run from the
+`Noice-Anas/anas-portfolio` repo via a **GitHub Actions workflow**
+(`.github/workflows/deploy.yml`) **only on pushes to the `live-deploy` branch**
+(see **CI/CD** below), or by hand with `npm run build && npx wrangler deploy`.
 Canonical, OG, `hreflang`, `sitemap.xml`, `robots.txt`, JSON-LD `Person` schema
 and Umami analytics all point at `noiceanas.com`. It started from the
 **vCard** template by codewithsadee as inspiration, but has since been rebuilt
@@ -84,6 +85,19 @@ README) — not part of this repo.
   `!staticRoute`; generated pages all set `data-static-route` on `<html>`, so
   **that branch never runs in production** — it is dead weight kept for now, not
   a second supported mode. Don't build new behaviour on it.
+- **`assets/js/guide.js` + `assets/js/tilda-character.js`** — **Tilda**, the site
+  guide (see **Cloudflare migration and site guide**). `tilda-character.js` draws
+  her (SVG) and animates her (`window.Tilda.create(el).play('point', target)`);
+  `guide.js` is the corner button, chat panel (streams `/api/chat` word by word),
+  intents, scripted tour, page hints, and the action runner, which re-checks every
+  server action against `guide-map.js` (generated) and `routes.js`. Her fixed lines
+  live in the `TXT = { en, ar }` dict inside `guide.js` (like the lightbox's), not in
+  `i18n-data.js`. Loaded with `defer` from the `index.html` template only.
+- **`assets/js/track.js`** — `window.siteTrack(event, props)`, the ONE place events
+  go out: Umami, PostHog (EU) and GA4 (`G-GWHC04N6HS`), the last two loaded late
+  and skipped for automated browsers (see **Analytics**). `script.js`'s
+  `data-track-event` reporter and Tilda both call it. Never put message text in an
+  event.
 - **`assets/js/i18n-data.js`** — the **single source of truth** for EN/AR
   translations (`I18N = { en, ar }`). Loaded as a plain `<script>` **before**
   `script.js` (exposes `window.I18N`) and also `require()`d by the build script.
@@ -150,13 +164,18 @@ README) — not part of this repo.
   (plus manual `workflow_dispatch`, which takes a `patch`/`minor`/`major` bump
   input). `main` is the working branch and **pushing to it deploys nothing** —
   shipping means merging/pushing `main` into `live-deploy`.
-  The job is `npm ci` → `npm run build` → upload **`_site/`** → deploy to Pages.
-  There is no rsync any more: `build-site.js` decides what is deployable.
+  The job is `npm ci` → `npm run build` → `wrangler d1 migrations apply --remote` →
+  `wrangler deploy` (site Worker) → `wrangler deploy --config
+  worker/www-redirect/wrangler.jsonc`. `build-site.js` decides what is deployable.
   A second `release` job then auto-tags the deployed commit (`vX.Y.Z`, bumped from
   the latest `v*` tag) and cuts a GitHub release with generated notes — which is
   why the workflow needs `contents: write`.
-  **Repo setting required once:** Settings → Pages → Source → **"GitHub Actions"**
-  (not "Deploy from a branch"). The `CNAME` custom domain carries over.
+  **Repo secret required once:** `CLOUDFLARE_API_TOKEN` (Workers Scripts Edit, D1
+  Edit, Account Settings Read; Workers Routes Edit + Zone Read on noiceanas.com),
+  set by the owner with `gh secret set` so it never passes through a chat. The
+  account id sits in the workflow (not a secret). Until that workflow is committed
+  and has run once on `live-deploy`, GitHub Pages stays configured as the rollback
+  (DNS no longer points at it), then it gets unpublished.
 - **Local preview serves `_site/`, never the repo root.** The repo root still
   contains the legacy redirect stubs (`projects/`, `skills/`, `resume/`,
   `contact/`, `about/`), and they **shadow** the real generated pages at the same
@@ -178,6 +197,166 @@ README) — not part of this repo.
   a fresh profile, so there is no cache to go stale.) **If a page ever redirects
   in a loop locally, it is a cached stub: hard-reload (Cmd+Shift+R) or clear the
   site data for localhost.**
+
+## Cloudflare hosting and site guide (moved 2026-12-09/10)
+
+- **Live preview: https://preview.noiceanas.com** (deployed 2026-12-10 with
+  `npx wrangler deploy`; a `routes` custom domain in `wrangler.jsonc`, so Cloudflare
+  made the DNS record). It is the full site plus Tilda's chat, on production D1 and
+  the `PORTFOLIO_CHAT_ANTHROPIC_API_KEY` Worker secret. `_headers` sends
+  `X-Robots-Tag: noindex` on the preview and workers.dev hosts only (never on
+  noiceanas.com), so the copy stays out of search. Analytics run there too, so
+  preview visits show up in Umami / GA4 / PostHog / Clarity under that hostname.
+  Redeploy after a change: `npm run build && npx wrangler deploy`.
+- **Cutover done 2026-12-10** (owner: "do everything remaining"). GitHub's 4 apex
+  A records and the `www` CNAME were deleted (snapshot:
+  `ignored/cutover/dns-before-2026-12-10.txt`; rollback = put them back in the
+  dashboard), then `noiceanas.com` became a Worker custom domain and `www` the
+  redirect Worker `worker/www-redirect/`. Mail (Email Routing MX, SPF, DKIM), the
+  Google verification TXT and the `routes.noiceanas.com` tunnel (the owner's private
+  tool: never touch it) were left alone. Zone settings set by the owner for this:
+  **Always Use HTTPS on**, **AI Crawl Control → Bot Preference Sync off** (it
+  replaced our robots.txt with Cloudflare's 130-line managed one), every crawler
+  "Block" switch off. Checked live: all routes as on GitHub, no `X-Robots-Tag` on
+  noiceanas.com, robots.txt byte-equal to ours, http → https 301, www → apex 301
+  with path and query, search and AI search crawlers 200, chat streams. Requests that
+  only *claim* to be GPTBot / ClaudeBot / PerplexityBot from other IPs get a
+  Cloudflare 403 (spoof protection in the free managed rules); check real AI crawler
+  traffic in AI Crawl Control → Metrics. **Never turn Bot Preference Sync, managed
+  robots.txt, "Block AI bots", AI Labyrinth or Bot Fight Mode back on** (GEO).
+  The Cloudflare Claude Code plugin is signed in with read scopes plus DNS write.
+- **`wrangler.jsonc`** serves `_site/` as static assets (`html_handling:
+  auto-trailing-slash`, `not_found_handling: 404-page`). Only the paths in
+  `run_worker_first` wake **`worker/src/index.ts`**: `/api/*` (the guide's chat,
+  still to come) and `/index-ar.html` / `/*/index-ar.html`. The Arabic canonicals,
+  hreflang and sitemap all end in `index-ar.html`; Cloudflare's asset router would
+  307 those to `/index-ar`, so the Worker fetches the extensionless asset and
+  answers the `.html` URL with a 200, as GitHub did. **Don't change the canonical
+  URL form** without a redirect plan.
+- **`_headers`** (copied into `_site/` by `build-site.js`): fonts cache 30 days,
+  images 1 day; HTML/CSS/JS keep Cloudflare's default `max-age=0,
+  must-revalidate` + ETag (file names aren't fingerprinted). `robots.txt`
+  disallows `/api/`. `CNAME` / `.nojekyll` still ship until the cutover.
+- **Secrets:** the chat key lives in a gitignored `.dev.vars` (`chmod 600`) for
+  `wrangler dev`, and as the Worker secret `PORTFOLIO_CHAT_ANTHROPIC_API_KEY` in
+  production (`npx wrangler secret put PORTFOLIO_CHAT_ANTHROPIC_API_KEY`).
+  `.dev.vars.example` lists the names. Never a generic `ANTHROPIC_API_KEY`.
+- **Dev-only deps added:** `wrangler` and `@anthropic-ai/sdk` run on the edge or
+  locally, never in the visitor's browser; the shipped HTML/CSS/JS stays
+  dependency-free. `package.json` `allowScripts` approves the install scripts of
+  `esbuild` and `workerd` (wrangler's bundler and runtime).
+- **The site guide: Tilda** (owner-approved 2026-12-09), Anas's AI assistant. She is
+  a terminal window with a face (`> <` and blinking cursor eyes, a mouth), white
+  gloves that become an index-finger pointer, elbows, hops and walking; a `~` on her
+  title bar. She talks **about** Anas in the third person, in natural **Saudi
+  Arabic** (female: "مساعدة أنس الذكية") or plain English, and only about Anas, his
+  work and the site. Design rounds: `ignored/guide-review/terminal-character.html`;
+  voice review: `ignored/guide-review/tilda-voice.html`. Plan:
+  `~/.claude/plans/you-are-an-expert-indexed-falcon.md`.
+- **Chat server** (`/api/chat`, `worker/src/`): `prompt.ts` (persona, scope and
+  guardrails, voice, tool rules; the knowledge base is appended and the whole block
+  is prompt-cached for 1 h), `tools.ts` (six site tools: `show_on_site`,
+  `show_projects_using`, `offer_whatsapp`, `offer_cv`, `suggest_replies`,
+  `set_mood`, each validated against the generated whitelists), `chat.ts` (origin
+  check, rate limit binding `CHAT_RATE_LIMITER` 8/min/IP, input caps, Claude
+  streaming with `effort: low` and server-side refusal fallbacks, SSE events
+  `text` / `action` / `done` / `error`). Model and on/off switch are `vars` in
+  `wrangler.jsonc` (`PORTFOLIO_CHAT_MODEL`, `PORTFOLIO_CHAT_ENABLED`), and so
+  are the PostHog settings below.
+- **PostHog AI observability (2026-12-09).** `worker/src/posthog.ts` sends one
+  `$ai_generation` event per Claude round (one trace per exchange,
+  `$ai_trace_id` = session id + start time, `$ai_session_id` = the browser's
+  session id) to `<host>/i/v0/e/` with a plain `fetch` inside `ctx.waitUntil`; it
+  never throws and never delays the stream. It sends model, tokens (input, output,
+  cache read, cache write incl. the 1 h / 5 min split), cost (from the same
+  `costUsd()` / `PRICES` table that fills D1), latency, time to first token, HTTP
+  status, stop reason, errors (a failed Claude call becomes an error
+  generation), plus `page`, `lang`, `country`, `round`, `site_actions` and
+  `tilda_visitor_id`. `distinct_id` is the visitor id, with
+  `$process_person_profile: false` (no person profiles, like the browser) and
+  `$geoip_disable` (the Worker's IP is a Cloudflare data center). **`$ai_input`
+  is the conversation only (role + text, tool calls and results in later
+  rounds): the system prompt and knowledge base are never sent.**
+  `$ai_output_choices` is the round's text plus its tool calls. Vars:
+  `PORTFOLIO_CHAT_POSTHOG_KEY` (the public `phc_` key, as in `track.js`; empty =
+  off), `PORTFOLIO_CHAT_POSTHOG_HOST` (EU), `PORTFOLIO_CHAT_POSTHOG_CONTENT`
+  (`"false"` = privacy mode: no message text and action types only, since a
+  WhatsApp action holds the visitor's words; tokens, cost and latency stay).
+  Property names come from posthog.com/docs/ai-observability/generations. It
+  was wired by hand, never with `npx @posthog/wizard`.
+- **Rules the owner set for her (2026-12-09):** she speaks as an assistant who knows
+  Anas, never as a reader of "the site"; prices ("every project is different") and
+  availability ("I don't have his calendar") go to WhatsApp; requests for software
+  work (code, scripts, apps, automation) are never done by her, she says Anas can
+  help and shows a WhatsApp button whose message (`offer_whatsapp.message`, written
+  in the visitor's voice, no greeting) sums up what they asked; unrelated topics
+  (cars, recipes, sport, politics, religion, jokes…) are declined in character;
+  education is told as experience, degree, then the CCA-F credential, then courses;
+  app work is always "iOS and Android". **Anas can build any technical solution**
+  (owner, 2026-12-09): she never says he doesn't do something (3D, VR, games…) and
+  never points out a missing project; she says he can build it and offers WhatsApp,
+  and only if asked directly whether he has done exactly this before does she say
+  it isn't shown here yet. **Never «ثنائي اللغة»** (owner, 2026-12-09), in her
+  prompt and in the site copy: say «بالعربي والإنجليزي».
+- **She moves while she talks (owner, 2026-12-10).** When an answer lives on a page,
+  the model writes one short opening sentence, then calls `show_on_site` /
+  `show_projects_using` together with `suggest_replies` / `set_mood`; the Worker runs
+  each tool the moment its block completes (`stream.on('contentBlock')`) and streams
+  the action, so the browser walks and points while the answer is still coming. One
+  more round (`tool_choice: none`, thinking `between_tools`) then writes the rest in
+  1 to 3 sentences. Measured: first words ~1.5 s, the move ~2 s, done ~4.5 s; a moving
+  answer costs one extra cached round (~$0.004). A move to **another page** unloads
+  the old page mid-stream, so: the browser sends a random `exchangeId`; the Worker's
+  `send()` never throws and a disconnect is not an error (`client_left = 1`, the run
+  finishes and saves the full answer); the new page finds `state.resume` and polls
+  **`GET /api/chat/result?exchange=…&session=…`** (404 until saved, 500 ms, up to
+  25 s; refuses cross-site `Sec-Fetch-Site`), then types out the rest from where the
+  old page stopped (`msg.typed`) and applies its chips and buttons. A link the visitor
+  taps mid-answer uses the same path. Streamed words go through a typing buffer in
+  `ask()` (steady and fast: the continuation round tends to arrive in one burst).
+  **The pointer follows its target while the page scrolls**: `rig.aim()` eases only
+  the shoulder and eyes toward the target each frame (no jump, the tap keeps going),
+  waits for the sweep-in to end, and switches arms only past a dead zone.
+- **Her starters:** «وش تقدرين تسوين يا تيلدا؟» / "What can you do, Tilda?" (a
+  pre-written list of what she can do, no model call), «أبي سيرته الذاتية» / "Give me
+  his CV" (CV button; hidden on the formal link), then the three intents. Her
+  first-arrival wave shows a "Salam! Let me help you." bubble (6 s, taps open the
+  chat); the page hint waits for it. Answers may hold `[[page-key|label]]` /
+  `[[page-key#anchor|label]]` links (whitelisted in `fillText`; a tap walks there).
+  On phones she stands on the tab bar (`--tilda-bottom`) and strolls along it.
+- **Every chat exchange is saved (owner's decision, 2026-12-09)** to Cloudflare D1
+  `noiceanas-chat` (binding `CHAT_DB`, table `chat_messages`, migrations in
+  `worker/migrations/`): anonymous visitor id + session id from the browser,
+  page, language, country, question, answer, actions, tokens, cost (USD), first-word
+  and total time. **No IP is stored**, the chat tells visitors conversations are
+  saved and analysed with PostHog (owner, 2026-12-10: keep the text in PostHog's AI
+  observability, 30 days; its metadata is kept 1 year) (Saudi PDPL), and a daily cron (`triggers.crons`, `purgeOldChats`) deletes
+  rows older than **180 days**. Reports: `node scripts/guide-report.mjs`
+  (production, needs `wrangler login`) or `--local`; it writes an HTML report with
+  totals, per-day, languages, pages, countries, errors and every conversation to
+  the git-ignored `ignored/reports/` (it holds visitors' messages: never commit it).
+  Local DB: `npx wrangler d1 migrations apply noiceanas-chat --local`. The production
+  database was created on 2026-12-10 (region WEUR, id in `wrangler.jsonc`) with
+  migrations 0001–0002 applied; apply every new migration with `--remote` as well.
+  `wrangler dev` still uses the local copy. Wrangler is logged in on this Mac, and
+  Cloudflare's Claude Code plugin (`cloudflare@cloudflare`, user scope) is installed.
+  Migration `0002` adds `exchange_id` (for `/api/chat/result`) and `client_left`.
+- **Stage 3 of the build, `scripts/build-guide.js`**, reads the generated English
+  pages and writes `worker/generated/knowledge.ts` (git-ignored: knowledge base +
+  page / anchor / technology whitelists), `_site/assets/js/guide-map.js` (the
+  browser's whitelist) and `_site/llms.txt` + `llms-full.txt`. Anchors are
+  `key:<data-i18n key>` of section headings and `card:<project page>` for cards, so
+  the chat can never point at something the site no longer has.
+- **`scripts/guide-eval.mjs`** sends 28 test questions (on topic, Arabic, off topic,
+  software work, rude, manipulation, "can he build 3D / VR", "has he done it
+  before") to a running `wrangler dev` and saves the answers:
+  `node scripts/guide-eval.mjs [base] [out.json] [case,ids]`. It
+  **spends API credit** (about $0.01 a question), so it is manual, never in
+  `npm test`. Re-run it after changing `prompt.ts`.
+  **Cloudflare dashboard trap (GEO):** keep "Block AI bots", "AI Labyrinth",
+  "managed robots.txt" and "Bot Fight Mode" off, or AI crawlers get blocked.
+- Local check with production routing: `npm run preview:cloudflare`
+  (http://127.0.0.1:8787). The Playwright suite still uses the plain preview.
 
 ## Brand system (Vermilion + Ink, 2026-09)
 
@@ -205,6 +384,12 @@ Source of truth for the look: `ignored/branding-research/brand-review.html` and
   filled primary button per view. Navigation and selection use **ink** (tab bar,
   active filter chip). Never vermilion headings, body text, big fills or icons.
   Never put accent text on `--wash` (drops below 4.5:1).
+- **Dark mode is switched off for now (owner, 2026-12-10: "I do not really like
+  it").** The toggle button is commented out in `index.html`, and every head script
+  (index.html, pricing, working-with-me, 404) has `var DARK_THEME_ENABLED = false`,
+  so a saved dark choice no longer applies. The dark tokens and `script.js` handler
+  stay; to bring it back, restore the button and set the flag to `true` in all four
+  files. How it worked:
 - **Dark mode = explicit choice only.** Light is the default and the OS preference
   is ignored. The sun/moon `[data-theme-toggle]` in the profile card sets
   `html[data-theme="dark"]` and stores `localStorage['portfolio-theme']`; an
@@ -394,9 +579,10 @@ Source of truth for the look: `ignored/branding-research/brand-review.html` and
   don't follow the redirect, so without them `noiceanas.com/ar` shared with no
   preview card. If the Arabic `meta.title` / description change, update the stub too. Only the generated pages are in the sitemap and
   paired via `hreflang`.
-- **`404.html`** — GitHub Pages serves it for any unmatched URL. It is
-  **self-contained** (inline CSS) and uses **root-absolute** asset paths (`/…`),
-  because Pages serves it at arbitrary paths where relative `./…` would break. It
+- **`404.html`** — the Worker serves it for any unmatched URL with a real 404
+  (`not_found_handling: 404-page`). It is **self-contained** (inline CSS) and uses
+  **root-absolute** asset paths (`/…`), because it is served at arbitrary paths where
+  relative `./…` would break. It
   is `noindex` and does **not** redirect (returning real 404 content avoids a
   soft-404). Links back to `/` and `/index-ar`.
 - **Formal variant (`?formal`, or the `/formal/` stub)** — a shareable link that
@@ -411,9 +597,19 @@ Source of truth for the look: `ignored/branding-research/brand-review.html` and
 
 ## Analytics — and the `data-track-event` rule
 
-Two third-party services: **Umami** (events, cookieless) and **Microsoft
+Four third-party services: **Umami** (events, cookieless), **Microsoft
 Clarity** (session recordings + heatmaps, added 2026-12-01, project
-`zm8492dfu5`). Both sit on every page: the `index.html` template (so every
+`zm8492dfu5`), and since 2026-12-09 **Google Analytics 4** (`G-GWHC04N6HS`) and
+**PostHog** (EU cloud, `https://eu.i.posthog.com`; the project key is public by
+design). GA4 and PostHog are loaded by `assets/js/track.js` (on every page,
+including the standalone ones), late like Clarity, and skipped for automated
+browsers. PostHog's session replay is off (Clarity records), and it registers
+`tilda_visitor_id` so its journeys join Tilda's D1 chat log. The chat Worker
+also sends every Claude round to PostHog's AI observability (`$ai_generation`,
+carrying the same `tilda_visitor_id`; never the system prompt), see **PostHog
+AI observability** under the Cloudflare section. **PostHog drops
+events from user agents that look like bots, Playwright included**: check it
+from a real browser, or send a test event to `/i/v0/e/`. GA4 sets cookies. Both sit on every page: the `index.html` template (so every
 generated route, EN and AR), `/working-with-me/`, `/portfolio-pricing/` and
 `404.html`.
 
@@ -460,15 +656,22 @@ property. Umami tagging is split in two, and
 
 `npm test` = `npm run build` + **Playwright** (`playwright.config.cjs`,
 `tests/portfolio.spec.cjs`), which serves **`_site/`** on `127.0.0.1:8765` and
-runs 24 tests: history/back/forward with filter + scroll + focus restoration,
+runs 30 tests (the last 6 are Tilda's: intents and point-after-navigation, a
+streamed answer with a rejected bogus action, an answer that starts on one page
+and is finished by the next (`/api/chat/result` mocked), the tour fallback when the
+chat is down, axe on the open panel in EN and AR; `/api/chat` is always mocked with
+`page.route`, so tests never call the model, and a mock sends the whole stream at
+once, so timing "mid-answer" is checked live, not in the suite). The axe page tests wait for margin
+notes to finish fading (`settleAnimations`), because a label caught mid-fade
+reads as low contrast; that race existed before Tilda. Tests: history/back/forward with filter + scroll + focus restoration,
 skill→project deep links, legacy/formal/storage-denied links, the lightbox focus
 trap, **no-JS crawlability of every EN and AR route**, layout overflow at
 320/390/768/1024/1440 px in both directions, **axe WCAG AA**, and a sitemap
 completeness check, plus the regional language start. Test browsers are
 pinned to `Europe/London` / `en-GB` in `playwright.config.cjs`: this Mac is
 in `Asia/Riyadh`, which would otherwise send every test that opens `/` to
-Arabic. The suite aborts `cloud.umami.is` and `*.clarity.ms` (add a new
-tracker's host to both `route(...abort)` lines), so it does **not** catch
+Arabic. The suite aborts `cloud.umami.is`, `*.clarity.ms`, Google Tag Manager / GA and
+PostHog (add a new tracker's host to both `route(...abort)` lines), so it does **not** catch
 the analytics trap above. `@axe-core/playwright` and `lighthouse` are dev-only
 deps; nothing here ships.
 
@@ -741,11 +944,17 @@ on the project page, is no longer covered by a test.
     animation to above-the-fold content; it runs on every click.
   - **Margin notes** reveal once in view (notes already on screen at load are
     instant, `.is-instant`).
-  - **Tab-bar wave** (`html.nav-wave`, set by the inline head script on every
-    page load when motion is allowed): four staggered ink rings ripple out from
-    `.navbar` via its `::before`/`::after` for exactly 4s, to point visitors at
-    navigation. Plays on every load by the owner's choice (it was once per
-    session at first).
+  - **Tilda's hello wave** (guide.js): the corner Tilda (the full standing
+    character, never a face in a circle) waves once when a visitor first arrives
+    (per visit, `sessionStorage['tilda-hello']`) and again after 30 s without
+    scrolling, tapping or typing, at most every 45 s and 4 times a page; the first
+    wave comes with a "Salam! Let me help you." bubble. Pre-written lines and
+    streamed answers both type out fast; a page change she leads sets
+    `sessionStorage['tilda-nav']`, which the head script turns into
+    `html.tilda-nav` for a softer 450 ms crossfade, and the new page jumps to the
+    section before it shows (instant pre-scroll), then she points. The old
+    **tab-bar wave** (`html.nav-wave` rings) was removed on 2026-12-09 at the
+    owner's request; don't bring it back.
   - **Hover lift** on cards/tiles/cert chip (`@media (hover: hover)`), and the
     **pulsing point** on the resume's current entries (`.timeline-item.now::after`).
   - Never make `opacity: 0` an unconditional base state (crawlers, no-JS, and the
@@ -834,7 +1043,7 @@ on the project page, is no longer covered by a test.
 
 ## Status
 
-Content, images and links are real and the deploy URL is final (GitHub Pages,
+Content, images and links are real and the deploy URL is final (Cloudflare,
 above). The profile photo (`my-avatar.webp`), project thumbnails and app
 screenshots (`project-*.webp`, `mykarage-*`, `jamaatna-*`, `saleh-*`,
 `turathiyat-*`, `kidsstory-*`, `howamesh-*`, `alnajim-*`, `seedance-*`, `wanas-*`, `ibraheem-*`, `sferecli-*`, `4service-mobile.webp`) and the social-share card
@@ -909,6 +1118,7 @@ npm install                                      # once — installs the dev dep
 npm run build                                    # generate _site/ (required before serving)
 python3 scripts/preview-server.py 8000 _site     # http://localhost:8000 (no-cache)
 npm test                                         # build + the Playwright/axe suite
+npm run preview:cloudflare                       # build + wrangler dev on :8787 (Cloudflare routing, headers, Worker)
 ```
 
 **Serve `_site/` via `scripts/preview-server.py`, never the repo root and never
@@ -922,6 +1132,12 @@ against that directory (reuses one already running instead of erroring), and
 opens it in the browser. `F5` does the same but launches Chrome under the
 debugger. Run the **"stop: preview server"** task (Cmd+Shift+P → Run Task) to kill
 the server. Defined in `.vscode/tasks.json` / `.vscode/launch.json`.
+To try **Tilda's real chat** locally, run **"Preview with Tilda chat: Build, Serve &
+Open (Cloudflare)"** (Cmd+Shift+P → Run Task): it builds, starts `wrangler dev` on
+127.0.0.1:8787 (reusing one already running) with the key from `.dev.vars`, and
+opens it; **"stop: Cloudflare preview"** stops it (only if port 8787 is wrangler's).
+Once per machine: `npx wrangler d1 migrations apply noiceanas-chat --local` so the
+chat log table exists locally.
 
 `ignored/SEO.md` documents the post-deploy Search Console steps and how to retire
 the old `MyWebsite` from search. It lives in the git-ignored `ignored/` directory
