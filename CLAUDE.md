@@ -260,10 +260,18 @@ README) — not part of this repo.
   `show_projects_using`, `offer_whatsapp`, `offer_cv`, `suggest_replies`,
   `set_mood`, each validated against the generated whitelists), `chat.ts` (origin
   check, rate limit binding `CHAT_RATE_LIMITER` 8/min/IP, input caps, Claude
-  streaming with `effort: low` and server-side refusal fallbacks, SSE events
+  streaming with `effort: low`, SSE events
   `text` / `action` / `done` / `error`). Model and on/off switch are `vars` in
   `wrangler.jsonc` (`PORTFOLIO_CHAT_MODEL`, `PORTFOLIO_CHAT_ENABLED`), and so
   are the PostHog settings below.
+  **Model: Claude Haiku 5.5 since 2026-12-12** (owner, for cost; it was Sonnet
+  5.5). D1 showed ~85% of the Sonnet bill was cold-start writes of the ~38K-token
+  cached system prompt (~$0.15 each at the 1 h rate, twice when the continuation
+  round wrote its own entry); Haiku is ~20x cheaper on every line. `chat.ts` sends
+  the refusal `fallbacks` only to non-Haiku models (Haiku 5.5 has none) and
+  `between_tools` thinking only to Sonnet 5.5 (a 400 elsewhere); Haiku's
+  continuation round keeps adaptive thinking at low effort. Switching back is
+  the one var. Add any new model to `PRICES` or its cost logs as null.
 - **PostHog AI observability (2026-12-09).** `worker/src/posthog.ts` sends one
   `$ai_generation` event per Claude round (one trace per exchange,
   `$ai_trace_id` = session id + start time, `$ai_session_id` = the browser's

@@ -41,9 +41,17 @@ const MAX_TOOL_ROUNDS = 3;
 const RETENTION_DAYS = 180;
 
 // USD per million tokens, for the cost column in the reports. Unknown models log no cost.
+// Haiku 5.5's rate is for prompts up to 100K tokens ($0.50 / $2.50 above that); Tilda's
+// prompt is about 38K plus a short history, so it stays on the lower card.
 const PRICES: Record<string, { input: number; output: number; cacheRead: number; cacheWrite1h: number }> = {
+  'claude-haiku-5-5': { input: 0.10, output: 0.50, cacheRead: 0.01, cacheWrite1h: 0.20 },
   'claude-sonnet-5-5': { input: 2, output: 10, cacheRead: 0.10, cacheWrite1h: 4 },
 };
+
+// Server-side refusal fallbacks exist for Sonnet / Opus / Fable, not for Haiku 5.5.
+// `between_tools` thinking is accepted only by Sonnet 5.5 (a 400 on any other model).
+const supportsFallbacks = (model: string) => !/^claude-haiku/.test(model);
+const supportsBetweenTools = (model: string) => /^claude-sonnet-5-5/.test(model);
 
 interface TokenCounts { input: number; output: number; cacheRead: number; cacheWrite: number }
 
@@ -190,7 +198,7 @@ export async function handleChat(request: Request, env: ChatEnv, ctx: ExecutionC
 
   const run = async () => {
     const started = Date.now();
-    const model = env.PORTFOLIO_CHAT_MODEL || 'claude-sonnet-5-5';
+    const model = env.PORTFOLIO_CHAT_MODEL || 'claude-haiku-5-5';
     const x: Exchange = { answer: '', actions: [], error: null, model, input: 0, output: 0, cacheRead: 0, cacheWrite: 0, firstWordMs: null, totalMs: 0, clientLeft: false };
     const client = new Anthropic({ apiKey: env.PORTFOLIO_CHAT_ANTHROPIC_API_KEY, maxRetries: 1, timeout: 30_000 });
 
@@ -247,11 +255,11 @@ export async function handleChat(request: Request, env: ChatEnv, ctx: ExecutionC
         const stream = client.beta.messages.stream({
           model,
           max_tokens: 1024,
-          betas: ['server-side-fallback-2026-07-01'],
-          fallbacks: 'default',
+          ...(supportsFallbacks(model) ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const } : {}),
           output_config: { effort: 'low' },
-          // The words-only continuation round: no tools and no thinking first, so the words start at once.
-          ...(continuation ? { thinking: { type: 'between_tools' as const } } : {}),
+          // The words-only continuation round: no tools and, on Sonnet 5.5, no thinking first,
+          // so the words start at once. Other models keep adaptive thinking at low effort.
+          ...(continuation && supportsBetweenTools(model) ? { thinking: { type: 'between_tools' as const } } : {}),
           system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral', ttl: '1h' } }],
           tools: TOOLS as unknown as Anthropic.Beta.BetaToolUnion[],
           tool_choice: continuation ? { type: 'none' } : { type: 'auto' },
