@@ -31,7 +31,7 @@
   // string switches the capture off. PORTFOLIO_CHAT_POSTHOG_CONTENT "false" keeps
   // the numbers but sends no message text. The system prompt is never sent.
   "vars": {
-    "PORTFOLIO_CHAT_MODEL": "claude-sonnet-5-5",
+    "PORTFOLIO_CHAT_MODEL": "claude-haiku-5-5",
     "PORTFOLIO_CHAT_ENABLED": "true",
     "PORTFOLIO_CHAT_ALLOWED_ORIGINS": "",
     "PORTFOLIO_CHAT_POSTHOG_KEY": "phc_woXYvnyddX72uTyzPhesftPShBB5sAssaxELHHAa7n9r",
