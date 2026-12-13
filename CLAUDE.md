@@ -347,6 +347,44 @@ README) — not part of this repo.
   `[[page-key#anchor|label]]` links (whitelisted in `fillText`; a tap walks there).
   On phones, while the chat is closed, she stands on the tab bar (`--tilda-bottom`)
   and strolls along it.
+- **Play: taps, carrying, walking home (owner, 2026-12-12).** In `guide.js`
+  ("play" section). Both Tildas can be **carried from the spot the visitor grabs**
+  (pointer events, 6px before a press becomes a drag): the corner one while the chat
+  is closed (the `.tilda-walker` moves, the drawing flips to face her way; a drag
+  never opens the chat, a capture-phase click guard registered first sees to that)
+  and the one on the chat while it is open (`.tilda-figure`; only her painted body
+  catches the pointer, `.g-root`, never the empty box). She dangles and swings with
+  the pull; dropped, she falls with gravity, lands with a squash, walks along the
+  floor (page bottom) to below the chat, hops up onto it and walks home (`Body`,
+  `planReturn`; steps `settle/fall/walk/jump`). On the phone's full-screen chat she
+  just hops back to the app bar. **Taps count only while the chat is open:** 1
+  giggle, 2 twirl, 3 huff (hands on hips, foot tapping), 4+ angry (brows, gritted
+  teeth, steam), calm after ~3 s ("I forgive you"), the count resets after 3 s
+  without taps; `data-mood` on the figure says which. A small `.tilda-quip` bubble
+  over her head carries her lines (`TXT.quip*`, EN + Saudi AR); taps never write
+  in the chat. On the desktop chat she **strolls along the panel's top** when idle
+  (never while busy, listening, pointing, or under `navigator.webdriver`; her
+  greeting wave settles to idle after 4 s and she stops pointing when the ring fades
+  after 9 s, so she gets the chance). While
+  she is carried, walking home or reacting, the guide's own gestures wait in a
+  queue (`director()` wraps `rig.play`; the latest wins) and play when she is back.
+  New rig gestures: `giggle`, `twirl`, `huff`, `angry`, `dangle`, `land`, `leap`,
+  `listen`; new faces `annoyed`, `angry`, `listening`. Events: `guide-tilda-drag`,
+  `guide-tilda-drop`, `guide-tilda-angry`.
+- **Voice input (owner, 2026-12-12), like an AI chat site.** A mic button
+  (`.tilda-mic`, ink, never a second vermilion fill) between the box and send. Tap
+  and speak: the words appear in the box live; when the visitor stops talking the
+  message is **sent** (a voice order; the owner chose auto-send over fill-the-box
+  on 2026-12-12, knowing Chrome stops at the first pause); tapping the mic again stops and **leaves the
+  words to edit** (dictation). She cups a glove to her ear while it listens. It is
+  the browser's Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`,
+  `lang` ar-SA or en-US by page, `continuous: false` for iOS): no server, no cost,
+  and **no button where it is missing (Firefox)**. Chrome sends the audio to Google
+  and Safari to Apple; the site only sees the text, the small print says so
+  (`TXT.smallVoice`), and the `guide-voice-*` events never carry the transcript.
+  Blocked / missing mic / network errors get a local line in the chat (not sent to
+  the model). `submit()` keeps the text in the box while an answer is still coming
+  (it used to clear it and `ask()` dropped it).
 - **Every chat exchange is saved (owner's decision, 2026-12-09)** to Cloudflare D1
   `noiceanas-chat` (binding `CHAT_DB`, table `chat_messages`, migrations in
   `worker/migrations/`): anonymous visitor id + session id from the browser,
@@ -679,11 +717,13 @@ property. Umami tagging is split in two, and
 
 `npm test` = `npm run build` + **Playwright** (`playwright.config.cjs`,
 `tests/portfolio.spec.cjs`), which serves **`_site/`** on `127.0.0.1:8765` and
-runs 31 tests (the last 7 are Tilda's: intents and point-after-navigation, a
+runs 34 tests (the last 10 are Tilda's: intents and point-after-navigation, a
 streamed answer with a rejected bogus action, an answer that starts on one page
 and is finished by the next (`/api/chat/result` mocked), the tour fallback when the
 chat is down, the phone full-screen chat at 390px (no navigation until the visitor
-taps "Show me on the site"), axe on the open panel in EN and AR; `/api/chat` is always mocked with
+taps "Show me on the site"), carrying the corner Tilda (no chat opens, she walks
+home), four taps (giggle, twirl, huff, angry), a voice order with a stand-in
+`SpeechRecognition` (`addInitScript`), axe on the open panel (mic included) in EN and AR; `/api/chat` is always mocked with
 `page.route`, so tests never call the model, and a mock sends the whole stream at
 once, so timing "mid-answer" is checked live, not in the suite). The axe page tests wait for margin
 notes to finish fading (`settleAnimations`), because a label caught mid-fade

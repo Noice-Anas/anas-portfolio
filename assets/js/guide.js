@@ -68,7 +68,15 @@
       errBusy: 'I need a short breather. Try again in a minute, or take the quick tour.',
       errDown: "I can't think straight right now. Want the quick tour instead?",
       errRefused: "That's outside what I know. I only know Anas and his work.",
-      sleepy: 'Still here if you need me…', you: 'You'
+      sleepy: 'Still here if you need me…', you: 'You',
+      micStart: 'Talk to Tilda', micStop: 'Stop listening', listening: 'Listening… go ahead',
+      smallVoice: "Voice input is turned into text by your browser's speech service.",
+      micBlocked: "I can't hear you: the microphone is blocked. You can allow it in your browser's site settings.",
+      micMissing: "I can't find a microphone on this device. You can type instead.",
+      micNetwork: "Voice isn't working right now. You can type instead.",
+      quipTap1: 'Hehe, that tickles!', quipTap2: 'Wheee!', quipTap3: 'Okay, okay… that’s enough.',
+      quipAngry: 'Hey! Stop poking me!', quipAngrier: "I'm serious!", quipForgive: 'Hmph. Fine, I forgive you.',
+      quipGrab: 'Whoa! Put me down!', quipLand: 'Oof!'
     },
     ar: {
       name: 'تيلدا', role: 'مساعدة أنس الذكية', launcher: 'اسأل تيلدا، مساعدة أنس الذكية', close: 'إغلاق', restart: 'محادثة جديدة',
@@ -101,7 +109,15 @@
       errBusy: 'أحتاج استراحة قصيرة، جرّب بعد دقيقة أو خذ الجولة السريعة.',
       errDown: 'ما أقدر أفكر الحين، تبي الجولة السريعة بدالها؟',
       errRefused: 'هذا خارج اللي أعرفه، أنا أعرف أنس وشغله بس.',
-      sleepy: 'موجودة إذا احتجتني…', you: 'أنت'
+      sleepy: 'موجودة إذا احتجتني…', you: 'أنت',
+      micStart: 'كلّم تيلدا بصوتك', micStop: 'وقّف الاستماع', listening: 'أسمعك… تكلّم',
+      smallVoice: 'والكلام الصوتي يحوّله متصفحك إلى نص.',
+      micBlocked: 'ما أقدر أسمعك، المايك مقفول. تقدر تسمح له من إعدادات الموقع في متصفحك.',
+      micMissing: 'ما لقيت مايك في هالجهاز، تقدر تكتب لي بدال الصوت.',
+      micNetwork: 'الصوت ما يشتغل الحين، تقدر تكتب لي بدال الصوت.',
+      quipTap1: 'هههه، تدغدغني!', quipTap2: 'ووييي!', quipTap3: 'طيب طيب… يكفي كذا.',
+      quipAngry: 'بس عاد! لا تنغزني!', quipAngrier: 'ترا جد زعلت!', quipForgive: 'هممم… خلاص، سامحتك.',
+      quipGrab: 'يا ساتر! نزّلني!', quipLand: 'آخ!'
     }
   }[lang];
 
@@ -149,6 +165,13 @@
   var launcher = el('button', { class: 'tilda-launcher', type: 'button', 'aria-label': TXT.launcher, 'aria-expanded': 'false', 'aria-controls': 'tilda-panel' });
   var launcherFace = el('span', { class: 'tilda-launcher-face', 'aria-hidden': 'true' });
   launcher.appendChild(launcherFace);
+  // A drag that ends on the corner Tilda is not a click: don't open the chat for it.
+  // Registered first, so it runs before every other click handler on the button.
+  var justDragged = false;
+  launcher.addEventListener('click', function (e) {
+    if (!justDragged) return;
+    justDragged = false; e.preventDefault(); e.stopImmediatePropagation();
+  }, true);
   var nudge = el('div', { class: 'tilda-nudge', hidden: '' });
   var nudgeText = el('button', { type: 'button', class: 'tilda-nudge-text' });
   var nudgeClose = el('button', { type: 'button', class: 'tilda-nudge-close', 'aria-label': TXT.nudgeClose }, [icon('close-outline')]);
@@ -168,12 +191,16 @@
   var live = el('div', { class: 'tilda-live', 'aria-live': 'polite' });
   var input = el('textarea', { class: 'tilda-input', rows: '1', maxlength: '500', placeholder: TXT.input, 'aria-label': TXT.input, enterkeyhint: 'send' });
   var sendBtn = el('button', { type: 'submit', class: 'tilda-send', 'aria-label': TXT.send }, [icon('chevron-forward')]);
-  var form = el('form', { class: 'tilda-form' }, [input, sendBtn]);
-  var small = el('p', { class: 'tilda-small', text: TXT.small });
+  // Voice input, where the browser can turn speech into text (not Firefox): see "voice" below.
+  var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  var micBtn = Recognition ? el('button', { type: 'button', class: 'tilda-mic', 'aria-label': TXT.micStart, 'aria-pressed': 'false', title: TXT.micStart }, [icon('mic-outline')]) : null;
+  var form = el('form', { class: 'tilda-form' }, [input, micBtn, sendBtn]);
+  var small = el('p', { class: 'tilda-small', text: TXT.small + (Recognition ? ' ' + TXT.smallVoice : '') });
+  var quipEl = el('div', { class: 'tilda-quip', 'aria-hidden': 'true', dir: 'auto', hidden: '' });
   [head, log, live, form, small].forEach(function (n) { panel.appendChild(n); });
   // The walker carries the corner Tilda and her hint bubble together (she strolls on phones).
   var walker = el('div', { class: 'tilda-walker' }, [nudge, launcher]);
-  [panel, walker].forEach(function (n) { root.appendChild(n); });
+  [panel, walker, quipEl].forEach(function (n) { root.appendChild(n); });
   document.body.appendChild(root);
 
   // The corner Tilda is the full standing character, never a face in a circle (owner, 2026-12-09).
@@ -307,17 +334,27 @@
 
   /* ------------------------------------------------------------ open / close */
   function ensureFigure() {
-    if (!tilda) tilda = window.Tilda.create(figure, {});
+    if (tilda) return;
+    tilda = window.Tilda.create(figure, {});
+    figureDir = director(tilda);
+    figureBody = new Body({
+      el: figure, flipEl: figure, dir: figureDir, resume: resumeFigure, plan: planFigure,
+      enabled: function () { return state.open; },
+      onTap: onFigureTap, onGrab: onFigureGrab, onLand: function (b) { quip(TXT.quipLand, b); }
+    });
+    figureBody.bind(figure);
+    scheduleFigureStroll(9000);
   }
   function open(source) {
     if (!state.open) track('guide-open', { page: currentPage, lang: lang, source: source || 'button' });
     state.open = true; save();
     hideNudge();
+    if (miniBody) miniBody.reset();
     root.classList.add('is-open'); html.classList.add('tilda-open');
     panel.hidden = false; launcher.setAttribute('aria-expanded', 'true');
     fitPhoneViewport();
     ensureFigure();
-    if (!state.greeted) { state.greeted = true; greet(); tilda.play('wave'); }
+    if (!state.greeted) { state.greeted = true; greet(); waveHello(); }
     else { renderLog(); if (!state.pending) tilda.play('idle'); }
     // On touch screens, focusing the box would pop the keyboard over the page.
     if (!touch) input.focus({ preventScroll: true }); else panel.focus({ preventScroll: true });
@@ -327,7 +364,9 @@
     state.open = false; save();
     root.classList.remove('is-open'); html.classList.remove('tilda-open');
     panel.hidden = true; launcher.setAttribute('aria-expanded', 'false');
-    clearHighlight(); stopFollowing();
+    clearHighlight(); stopFollowing(); cancelVoice();
+    if (figureBody) figureBody.reset();
+    clearTimeout(calmTimer); figure.removeAttribute('data-mood'); taps = 0;
     launcher.focus();
     track('guide-close', { page: currentPage });
   }
@@ -388,7 +427,7 @@
       return show('skills', 'key:svc.title');
     }
     say(TXT.replyBrowsing, { chips: [{ label: TXT.tourStart, kind: 'tour', value: 0 }, { label: TXT.askBuilt, kind: 'ask' }] });
-    if (tilda) tilda.play('wave');
+    if (tilda) waveHello();
   }
   function tourStep(i) {
     i = Number(i) || 0;
@@ -515,6 +554,7 @@
     if (aimFrame) return;
     aimFrame = requestAnimationFrame(function () {
       aimFrame = 0;
+      if (figureDir && figureDir.held) return;   // carried or reacting: she points again when she is back
       if (!pointTarget || !tilda || tilda.gesture !== 'point' || !state.open || !pointTarget.isConnected) { stopFollowing(); return; }
       tilda.aim(aimPoint(pointTarget));
     });
@@ -542,7 +582,11 @@
     var settle = function () {
       if (done) return; done = true;
       highlighted = target; target.classList.add('tilda-highlight');
-      highlightTimer = setTimeout(clearHighlight, 9000);
+      highlightTimer = setTimeout(function () {
+        clearHighlight();
+        // The ring is gone: stop pointing too, so she can stroll again.
+        if (tilda && tilda.gesture === 'point' && pointTarget === target) { stopFollowing(); tilda.play('idle'); }
+      }, 9000);
       if (tilda && state.open) {
         if (gesture && gesture !== 'point') tilda.play(gesture);
         else { tilda.play('point', aimPoint(target)); startFollowing(target); }
@@ -750,7 +794,7 @@
     salamTimer = setTimeout(function () { if (salamShowing && !state.open) hideNudge(); }, 6000);
   }
   function maybeNudge() {
-    if (salamShowing) { nudgeTimer = setTimeout(maybeNudge, 3000); return; }   // let the hello bubble finish first
+    if (salamShowing || (miniBody && miniBody.moving)) { nudgeTimer = setTimeout(maybeNudge, 3000); return; }   // let the hello bubble finish first
     try { if (sessionStorage.getItem('tilda-nudged') || state.open || state.greeted) return; sessionStorage.setItem('tilda-nudged', '1'); } catch (e) { return; }
     nudgeText.textContent = nudgeLine();
     nudge.hidden = false;
@@ -777,19 +821,30 @@
   /* ------------------------------------------------------------ idle: doze off */
   var sleepTimer = null, asleep = false;
   function armSleep() { clearTimeout(sleepTimer); sleepTimer = setTimeout(function () { if (state.open && tilda && !busy) { asleep = true; tilda.play('sleepy'); } }, 60000); }
-  function wake() { if (asleep && tilda) { asleep = false; tilda.play('wave'); } armSleep(); }
+  function wake() { if (asleep && tilda) { asleep = false; waveHello(); } armSleep(); }
+  /** Wave, then settle to idle (a wave loops forever, and only an idle Tilda strolls). */
+  function waveHello() {
+    tilda.play('wave');
+    setTimeout(function () { if (tilda.gesture === 'wave' && !figureDir.held) tilda.play('idle'); }, 4000);
+  }
 
   /* ------------------------------------------------------------ events */
   launcher.addEventListener('click', function () { mini.setFace('surprised'); open('button'); setTimeout(function () { mini.setFace('neutral'); }, 600); });
-  launcher.addEventListener('mouseenter', function () { mini.setFace('wink'); });
-  launcher.addEventListener('mouseleave', function () { mini.setFace('neutral'); });
+  launcher.addEventListener('mouseenter', function () { if (!miniBody.moving) mini.setFace('wink'); });
+  launcher.addEventListener('mouseleave', function () { if (!miniBody.moving) mini.setFace('neutral'); });
   closeBtn.addEventListener('click', close);
   restartBtn.addEventListener('click', function () {
     track('guide-restart', { page: currentPage });
     state = { open: true, messages: [], sessionId: randomId(), greeted: true };
-    save(); clearHighlight(); greet(); if (tilda) tilda.play('wave');
+    save(); clearHighlight(); greet(); if (tilda) waveHello();
   });
-  form.addEventListener('submit', function (e) { e.preventDefault(); var v = input.value; input.value = ''; autoGrow(); ask(v); });
+  /* Send what is in the box. While an answer is still coming, the text stays in the
+     box (ask() would drop it), so a voice order or an early Enter is never lost. */
+  function submit() {
+    if (busy || !input.value.trim()) return;
+    var v = input.value; input.value = ''; autoGrow(); ask(v);
+  }
+  form.addEventListener('submit', function (e) { e.preventDefault(); cancelVoice(); submit(); });
   input.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit')); }
   });
@@ -807,7 +862,7 @@
      without any scrolling, tapping or typing, at most every 45 s and 4 times a page. */
   var lastActivity = Date.now(), lastWave = 0, waves = 0;
   function hello(first) {
-    if (state.open || document.visibilityState !== 'visible') return;
+    if (state.open || document.visibilityState !== 'visible' || miniBody.moving) return;
     if (first) sayHello();
     if (reduced) return;
     stopWalking();
@@ -850,14 +905,20 @@
   /** Stop mid-stroll where she is. The schedule keeps running (stroll() re-checks its
       conditions each time), so she walks again once the chat closes or the wave ends. */
   function stopWalking() {
-    if (walkAnim) { try { walkAnim.commitStyles(); } catch (e) { /* detached */ } walkAnim.cancel(); walkAnim = null; }
+    if (!walkAnim) return;
+    try {
+      walkAnim.commitStyles();
+      // Where she really stopped (walkX already holds the stroll's goal).
+      walkX = new DOMMatrixReadOnly(getComputedStyle(walker).transform).m41;
+    } catch (e) { /* detached */ }
+    walkAnim.cancel(); walkAnim = null; launcherFace.style.transform = '';
   }
   function scheduleWalk(delay) {
     clearTimeout(walkTimer);
     walkTimer = setTimeout(stroll, delay);
   }
   function stroll() {
-    if (!navbar || !phone.matches || reduced || navigator.webdriver || state.open || !nudge.hidden || document.visibilityState !== 'visible' || mini.gesture === 'wave') { scheduleWalk(4000); return; }
+    if (!navbar || !phone.matches || reduced || navigator.webdriver || state.open || !nudge.hidden || document.visibilityState !== 'visible' || mini.gesture === 'wave' || miniBody.moving) { scheduleWalk(4000); return; }
     var range = walkRange();
     if (range.max - range.min < 40) { scheduleWalk(6000); return; }
     var target = range.min + Math.random() * (range.max - range.min);
@@ -865,10 +926,11 @@
     var from = walkX, duration = Math.abs(target - from) / 45 * 1000;   // about 45 px a second
     walkX = target;
     mini.play('walk');
+    launcherFace.style.transform = (target > from ? 1 : -1) * natural() < 0 ? 'scaleX(-1)' : '';   // face the way she walks
     walkAnim = walker.animate([{ transform: 'translateX(' + from + 'px)' }, { transform: 'translateX(' + target + 'px)' }], { duration: duration, easing: 'ease-in-out', fill: 'forwards' });
     walkAnim.onfinish = function () {
       try { walkAnim.commitStyles(); } catch (e) { /* ignore */ }
-      walkAnim.cancel(); walkAnim = null;
+      walkAnim.cancel(); walkAnim = null; launcherFace.style.transform = '';
       if (!state.open) mini.play('idle');
       scheduleWalk(3500 + Math.random() * 4500);
     };
@@ -876,6 +938,7 @@
   function onLayout() {
     standOnTabBar();
     fitPhoneViewport();
+    if (miniBody.moving) return;   // carried or walking back: she finds her own way home
     if (!phone.matches) { stopWalking(); clearTimeout(walkTimer); walkX = 0; walker.style.transform = ''; scheduleWalk(8000); }
     else if (walkX) { var r = walkRange(); if (walkX < r.min || walkX > r.max) { stopWalking(); walkX = Math.min(Math.max(walkX, r.min), r.max); walker.style.transform = 'translateX(' + walkX + 'px)'; } }
   }
@@ -885,6 +948,398 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(standOnTabBar);
   launcher.addEventListener('click', stopWalking);
   scheduleWalk(6500);
+
+  /* ------------------------------------------------------------ play: taps, carrying, walking home (owner, 2026-12-12)
+     Both Tildas can be picked up and carried from the very spot the visitor grabs:
+     the corner one (chat closed) and the one standing on the chat (chat open). She
+     dangles and swings while carried; dropped, she falls to the floor, walks along
+     it and hops up to her place (on a phone's full-screen chat she just hops back).
+     Taps only count while the chat is open: three cute reactions, then from the
+     fourth tap she gets angry, and calms down a few seconds later. On the desktop
+     chat she also strolls along the top of the panel when she has nothing to do.
+     While she is carried, walking home or reacting to a tap, the guide's own
+     gestures wait in a queue (the director) and play once she is back. */
+  var FEET = 0.905;                    // her shoe soles, as a share of her drawing's height
+  var figureDir = null, figureBody = null;
+  function natural() { return html.dir === 'rtl' ? -1 : 1; }   // RTL draws her mirrored (style.css)
+
+  /** Wrap a rig's play(): while held, outside calls are queued (the latest wins). */
+  function director(rig) {
+    var raw = rig.play, d = { held: false, queued: null, saved: null };
+    rig.play = function (name, target) { if (d.held) { d.queued = [name, target]; return; } raw.call(rig, name, target); };
+    d.act = function (name, target) { raw.call(rig, name, target); };
+    d.hold = function () { if (!d.held) { d.saved = rig.gesture; d.queued = null; d.held = true; } };
+    d.release = function (pick) {
+      if (!d.held) return;
+      d.held = false;
+      var next = d.queued || pick(d.saved);
+      d.queued = null;
+      if (next) raw.call(rig, next[0], next[1]);
+    };
+    return d;
+  }
+  var PLAY_GESTURES = /^(walk|sleepy|dangle|land|leap|giggle|twirl|huff|angry|listen|wave)$/;
+  function resumeFigure(saved) {
+    if (saved === 'point' && pointTarget && pointTarget.isConnected) return ['point', aimPoint(pointTarget)];
+    if (!saved || PLAY_GESTURES.test(saved)) return [listening ? 'listen' : busy ? 'typeKeys' : 'idle'];
+    return [saved];
+  }
+
+  /** One carried, falling, walking Tilda: `el` moves, `flipEl` faces left or right. */
+  function Body(o) { this.o = o; this.x = 0; this.y = 0; this.rot = 0; this.face = 1; this.vx = 0; this.run = 0; this.moving = false; }
+  Body.prototype.baseX = function () { return this.o.baseX ? this.o.baseX() : 0; };
+  Body.prototype.apply = function () {
+    var o = this.o, bx = this.baseX(), t = '';
+    if (bx || this.x || this.y) t = 'translate(' + (bx + this.x).toFixed(1) + 'px,' + this.y.toFixed(1) + 'px)';
+    if (this.rot) t += ' rotate(' + this.rot.toFixed(2) + 'deg)';
+    var flip = this.face < 0 ? 'scaleX(-1)' : '';
+    if (o.flipEl === o.el) o.el.style.transform = (t + ' ' + flip).trim();
+    else { o.el.style.transform = t; o.flipEl.style.transform = flip; }
+    if (quipBody === this) placeQuip();
+  };
+  /** Her feet at home, in viewport pixels (measured with the move taken off). */
+  Body.prototype.home = function () {
+    var el = this.o.el, keep = el.style.transform, bx = this.baseX();
+    el.style.transform = bx ? 'translateX(' + bx + 'px)' : '';
+    var r = el.getBoundingClientRect();
+    el.style.transform = keep;
+    return { x: r.left + r.width / 2, y: r.top + r.height * FEET, rect: r };
+  };
+  Body.prototype.bind = function (handle) {
+    var self = this, press = null;
+    handle.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 || !self.o.enabled()) return;
+      press = { id: e.pointerId, x0: e.clientX, y0: e.clientY, drag: false };
+      try { handle.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    });
+    handle.addEventListener('pointermove', function (e) {
+      if (!press || e.pointerId !== press.id) return;
+      var dx = e.clientX - press.x0, dy = e.clientY - press.y0;
+      if (!press.drag) { if (dx * dx + dy * dy < 36) return; press.drag = true; self.grab(press); }   // 6px: a tap stays a tap
+      self.drag(press, e);
+    });
+    var up = function (e) {
+      if (!press || e.pointerId !== press.id) return;
+      var p = press; press = null;
+      if (p.drag) { justDragged = true; setTimeout(function () { justDragged = false; }, 400); self.drop(); }
+      else if (e.type === 'pointerup' && self.o.onTap) self.o.onTap();
+    };
+    handle.addEventListener('pointerup', up);
+    handle.addEventListener('pointercancel', up);
+  };
+  Body.prototype.grab = function (press) {
+    var o = this.o, r = o.el.getBoundingClientRect();
+    this.run++;                                   // stops a walk home or a stroll
+    this.moving = true; this.face = 1; this.rot = 0; this.vx = 0;
+    o.dir.hold(); o.dir.act('dangle');
+    press.sx = this.x; press.sy = this.y; press.lastX = press.x0; press.lastT = performance.now();
+    // She hangs from the point the visitor took hold of.
+    o.el.style.transformOrigin = (press.x0 - r.left).toFixed(1) + 'px ' + (press.y0 - r.top).toFixed(1) + 'px';
+    o.el.classList.add('is-held', 'is-moving'); html.classList.add('tilda-grabbing');
+    this.apply();
+    if (o.onGrab) o.onGrab(this);
+    this.sway();
+  };
+  Body.prototype.drag = function (press, e) {
+    var cx = Math.min(Math.max(e.clientX, 0), window.innerWidth), cy = Math.min(Math.max(e.clientY, 0), window.innerHeight);
+    var now = performance.now(), dt = Math.max(8, now - press.lastT);
+    this.vx = this.vx * 0.6 + ((cx - press.lastX) / dt) * 0.4;   // px per ms, smoothed
+    press.lastX = cx; press.lastT = now;
+    this.x = press.sx + cx - press.x0; this.y = press.sy + cy - press.y0;
+    this.apply();
+  };
+  /** While she hangs: her body trails behind the pull, then settles when still. */
+  Body.prototype.sway = function () {
+    if (reduced) return;
+    var self = this, run = this.run;
+    var step = function () {
+      if (run !== self.run || !self.o.el.classList.contains('is-held')) return;
+      self.vx *= 0.9;
+      self.rot += (Math.max(-35, Math.min(35, self.vx * 28)) - self.rot) * 0.2;
+      self.apply();
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  Body.prototype.drop = function () {
+    var o = this.o;
+    o.el.classList.remove('is-held'); html.classList.remove('tilda-grabbing');
+    track('guide-tilda-drop', { page: currentPage, open: !!state.open });
+    if (reduced) { this.arrive(); return; }
+    this.runSteps(o.plan(this));
+  };
+  Body.prototype.runSteps = function (steps, done) {
+    var self = this, run = ++this.run, i = 0;
+    var next = function () {
+      if (run !== self.run) return;
+      var s = steps[i++];
+      if (!s) { if (done) done(); else self.arrive(); return; }
+      self[s.kind](s, run, next);
+    };
+    next();
+  };
+  /* Steps. Each one moves her with requestAnimationFrame and gives up as soon as
+     `run` changes (she was grabbed again, or the chat closed). */
+  Body.prototype.settle = function (s, run, next) {       // stop swinging before the fall
+    var self = this;
+    var f = function () {
+      if (run !== self.run) return;
+      self.rot *= 0.7;
+      if (Math.abs(self.rot) < 0.5) { self.rot = 0; self.o.el.style.transformOrigin = ''; self.apply(); next(); return; }
+      self.apply(); requestAnimationFrame(f);
+    };
+    f();
+  };
+  Body.prototype.fall = function (s, run, next) {
+    var self = this, v = 0, last = performance.now();
+    this.o.el.classList.add('is-airborne');
+    var f = function (now) {
+      if (run !== self.run) return;
+      var dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now;
+      v += 2600 * dt; self.y += v * dt;               // gravity, px/s²
+      if (self.y < s.to) { self.apply(); requestAnimationFrame(f); return; }
+      self.y = s.to; self.apply();
+      self.o.el.classList.remove('is-airborne');
+      self.o.dir.act('land');
+      if (v > 700 && self.o.onLand) self.o.onLand(self);
+      setTimeout(function () { if (run === self.run) next(); }, 380);
+    };
+    requestAnimationFrame(f);
+  };
+  Body.prototype.walk = function (s, run, next) {
+    var self = this, from = this.x, dist = s.to - from;
+    if (Math.abs(dist) < 2) { this.x = s.to; this.apply(); next(); return; }
+    var dur = Math.abs(dist) / (s.speed || 150) * 1000, t0 = performance.now();
+    this.face = (dist > 0 ? 1 : -1) * natural();
+    this.o.dir.act('walk');
+    var f = function (now) {
+      if (run !== self.run) return;
+      if (s.stopIf && s.stopIf()) { self.face = 1; self.apply(); return; }   // a stroll the guide interrupted: stay put
+      var k = Math.min(1, Math.max(0, now - t0) / dur);
+      self.x = from + dist * k; self.apply();
+      if (k < 1) { requestAnimationFrame(f); return; }
+      self.face = 1; self.apply(); next();
+    };
+    requestAnimationFrame(f);
+  };
+  Body.prototype.jump = function (s, run, next) {
+    var self = this, x0 = this.x, y0 = this.y, dx = s.x - x0, dy = s.y - y0;
+    var arc = Math.max(0, -dy) / 4 + 36;               // high enough to come down onto the ledge
+    var dur = (0.42 + Math.sqrt(Math.abs(dy)) / 55) * 1000, t0 = performance.now();
+    if (Math.abs(dx) > 2) this.face = (dx > 0 ? 1 : -1) * natural();
+    this.o.el.classList.add('is-airborne');
+    this.o.dir.act('leap');
+    var f = function (now) {
+      if (run !== self.run) return;
+      var k = Math.min(1, Math.max(0, now - t0) / dur);
+      self.x = x0 + dx * k; self.y = y0 + dy * k - 4 * arc * k * (1 - k); self.apply();
+      if (k < 1) { requestAnimationFrame(f); return; }
+      self.face = 1; self.apply(); self.o.el.classList.remove('is-airborne'); self.o.dir.act('land');
+      setTimeout(function () { if (run === self.run) next(); }, 300);
+    };
+    requestAnimationFrame(f);
+  };
+  /** Home: clear the move and let the guide's queued gesture (or the one from before) play. */
+  Body.prototype.arrive = function () {
+    var o = this.o;
+    this.x = this.y = this.rot = 0; this.face = 1; this.moving = false;
+    o.el.style.transformOrigin = ''; o.el.classList.remove('is-held', 'is-moving', 'is-airborne'); html.classList.remove('tilda-grabbing');
+    this.apply();
+    o.dir.release(o.resume);
+    if (o.onHome) o.onHome(this);
+  };
+  /** Back home at once (the chat opened or closed under her). */
+  Body.prototype.reset = function () {
+    this.run++;
+    if (this.moving || this.x || this.y || this.rot) this.arrive();
+  };
+
+  /* The way home. `surface(home)` gives where her feet can stand at home level
+     ({ left, right } in viewport px) and the page floor below it (`floor`, px below
+     home; 0 when home is the floor). */
+  function planReturn(body, surface) {
+    var home = body.home(), span = surface(home), x = body.x, y = body.y, fx = home.x + x;
+    var steps = [{ kind: 'settle' }];
+    if (span.floor <= 0 || (y <= 0 && fx >= span.left && fx <= span.right)) {
+      if (y < 0) steps.push({ kind: 'fall', to: 0 });
+      else if (y > 0) steps.push({ kind: 'jump', x: x, y: 0 });
+      steps.push({ kind: 'walk', to: 0 });
+      return steps;
+    }
+    // Off the side of the chat, or dropped in front of it: down to the floor, along it
+    // to below the chat, a big hop up onto it, then home along the top.
+    if (y < span.floor) steps.push({ kind: 'fall', to: span.floor });
+    else if (y > span.floor) steps.push({ kind: 'jump', x: x, y: span.floor });
+    var under = Math.min(Math.max(fx, span.left), span.right) - home.x;
+    steps.push({ kind: 'walk', to: under });
+    steps.push({ kind: 'jump', x: under - Math.sign(under) * Math.min(60, Math.abs(under)), y: 0 });
+    steps.push({ kind: 'walk', to: 0 });
+    return steps;
+  }
+  function planFigure(body) {
+    if (phone.matches) return [{ kind: 'settle' }, { kind: 'jump', x: 0, y: 0 }];   // full-screen chat: hop back to the app bar
+    return planReturn(body, function (home) {
+      var p = panel.getBoundingClientRect();
+      return { left: p.left + 30, right: p.right - 30, floor: window.innerHeight - 10 - home.y };
+    });
+  }
+  function planMini(body) {
+    return planReturn(body, function () {
+      var bar = phone.matches && navbar ? navbar.getBoundingClientRect() : { left: 0, right: window.innerWidth };
+      return { left: bar.left + 24, right: bar.right - 24, floor: 0 };
+    });
+  }
+
+  /* Her little speech bubble for taps and carrying (decorative: the chat log stays the record). */
+  var quipBody = null, quipTimer = null;
+  function quip(text, body) {
+    if (!text) return;
+    quipEl.textContent = text; quipEl.hidden = false; quipBody = body;
+    quipEl.classList.remove('is-pop'); void quipEl.offsetWidth; quipEl.classList.add('is-pop');
+    placeQuip();
+    clearTimeout(quipTimer);
+    quipTimer = setTimeout(function () { quipEl.hidden = true; quipBody = null; }, 1800);
+  }
+  function placeQuip() {
+    if (!quipBody || quipEl.hidden) return;
+    var r = quipBody.o.el.getBoundingClientRect(), half = quipEl.offsetWidth / 2 + 8;
+    var x = Math.min(Math.max(r.left + r.width / 2, half), window.innerWidth - half);
+    quipEl.style.left = x + 'px';
+    quipEl.style.top = Math.max(quipEl.offsetHeight + 8, r.top - 4) + 'px';
+  }
+
+  /* Taps on the open chat's Tilda: giggle, twirl, huff, then angry from the 4th. */
+  var taps = 0, tapTimer = null, calmTimer = null;
+  var TAP_MOODS = ['giggle', 'twirl', 'huff'];
+  function onFigureTap() {
+    if (!tilda || figureBody.moving) return;
+    wake();
+    taps++;
+    var mood = taps <= 3 ? TAP_MOODS[taps - 1] : 'angry';
+    figureDir.hold(); figureDir.act(mood);
+    figure.setAttribute('data-mood', mood);
+    quip(taps <= 3 ? TXT['quipTap' + taps] : taps === 4 ? TXT.quipAngry : TXT.quipAngrier, figureBody);
+    if (taps === 4) track('guide-tilda-angry', { page: currentPage, lang: lang });
+    clearTimeout(tapTimer); clearTimeout(calmTimer);
+    if (mood !== 'angry') tapTimer = setTimeout(function () { taps = 0; }, 3000);   // a pause starts the count again
+    calmTimer = setTimeout(calmDown, mood === 'angry' ? 3200 : mood === 'twirl' ? 1300 : 1500);
+  }
+  function calmDown() {
+    if (figure.getAttribute('data-mood') === 'angry') { taps = 0; quip(TXT.quipForgive, figureBody); }
+    figure.removeAttribute('data-mood');
+    if (!figureBody.moving) figureDir.release(resumeFigure);
+  }
+  function onFigureGrab(body) {
+    clearTimeout(calmTimer); figure.removeAttribute('data-mood');
+    quip(TXT.quipGrab, body);
+    wake();
+    track('guide-tilda-drag', { page: currentPage, open: true });
+  }
+
+  /* Desktop chat: she strolls along the top of the panel when she has nothing to do. */
+  var figureStrollTimer = null;
+  function scheduleFigureStroll(delay) { clearTimeout(figureStrollTimer); figureStrollTimer = setTimeout(figureStroll, delay); }
+  function figureStroll() {
+    scheduleFigureStroll(6000 + Math.random() * 6000);
+    if (!tilda || !state.open || phone.matches || reduced || navigator.webdriver || busy || listening || asleep ||
+        figureBody.moving || figureDir.held || document.visibilityState !== 'visible' || tilda.gesture !== 'idle') return;
+    var home = figureBody.home().rect, p = panel.getBoundingClientRect();
+    var min = p.left + 6 - home.left, max = p.right - 6 - home.right;
+    if (max - min < 60) return;
+    var to = min + Math.random() * (max - min);
+    if (Math.abs(to - figureBody.x) < 50) to = Math.abs(min - figureBody.x) > Math.abs(max - figureBody.x) ? min : max;
+    figureBody.runSteps([{ kind: 'walk', to: to, speed: 45, stopIf: function () { return tilda.gesture !== 'walk'; } }],
+      function () { if (tilda.gesture === 'walk') figureDir.act('idle'); });
+  }
+
+  // The corner Tilda (chat closed): carried by the whole button, faces with the drawing inside.
+  var miniDir = director(mini);
+  var miniBody = new Body({
+    el: walker, flipEl: launcherFace, dir: miniDir, plan: planMini,
+    baseX: function () { return walkX; },
+    resume: function () { return ['idle']; },
+    enabled: function () { return !state.open; },
+    onGrab: function (body) { hideNudge(); stopWalking(); clearTimeout(walkTimer); quip(TXT.quipGrab, body); track('guide-tilda-drag', { page: currentPage, open: false }); },
+    onLand: function (body) { quip(TXT.quipLand, body); },
+    onHome: function () { scheduleWalk(3000); }
+  });
+  miniBody.bind(launcher);
+
+  /* ------------------------------------------------------------ voice (owner, 2026-12-12)
+     A mic button, like an AI chat site. Tap it and speak: the words appear in the box
+     as they are recognised, and when the visitor stops talking the message is sent
+     (a voice order). Tapping the mic again stops listening and leaves the words in
+     the box to edit (dictation). Recognition is the browser's own speech service
+     (Chrome sends the audio to Google, Safari to Apple); this site only ever sees
+     the text, and no analytics event carries it. No button where the browser has no
+     speech recognition (Firefox). */
+  var recognizer = null, listening = false;
+  function setMic(on) {
+    listening = on;
+    if (!micBtn) return;
+    micBtn.classList.toggle('is-listening', on);
+    micBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    micBtn.setAttribute('aria-label', on ? TXT.micStop : TXT.micStart);
+    micBtn.title = on ? TXT.micStop : TXT.micStart;
+    input.placeholder = on ? TXT.listening : TXT.input;
+  }
+  function startVoice() {
+    if (listening || !Recognition) return;
+    var rec;
+    try { rec = new Recognition(); } catch (e) { return; }
+    var before = input.value.trim(), heard = false, failed = null;
+    recognizer = rec;
+    rec.lang = lang === 'ar' ? 'ar-SA' : 'en-US';
+    rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;   // iOS Safari's continuous mode is unreliable
+    rec.onresult = function (e) {
+      if (recognizer !== rec) return;
+      var text = '';
+      for (var i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
+      text = text.trim();
+      if (!text) return;
+      heard = true;
+      input.value = ((before ? before + ' ' : '') + text).slice(0, 500);
+      autoGrow();
+    };
+    rec.onerror = function (e) { failed = (e && e.error) || 'unknown'; };
+    rec.onend = function () {
+      if (recognizer !== rec) return;   // cancelled: nothing to do
+      recognizer = null; setMic(false);
+      if (tilda && tilda.gesture === 'listen') tilda.play('idle');
+      if (failed && failed !== 'no-speech' && failed !== 'aborted') {
+        track('guide-voice-error', { code: failed, page: currentPage });
+        var line = failed === 'not-allowed' || failed === 'service-not-allowed' ? TXT.micBlocked : failed === 'audio-capture' ? TXT.micMissing : TXT.micNetwork;
+        // Mid-answer, a new chat line would cut into the bubble being typed: use her speech bubble.
+        if (busy) { if (figureBody) quip(line, figureBody); return; }
+        say(line, { local: true });
+        if (tilda) tilda.play('oops');
+        return;
+      }
+      if (heard && !rec.stoppedByVisitor && !busy && input.value.trim()) {
+        track('guide-voice-send', { page: currentPage, lang: lang });
+        submit();
+      } else if (!touch) input.focus({ preventScroll: true });
+    };
+    setMic(true);
+    track('guide-voice-start', { page: currentPage, lang: lang });
+    wake();
+    if (tilda && !busy) tilda.play('listen');   // mid-answer she keeps typing
+    try { rec.start(); } catch (e) { recognizer = null; setMic(false); if (tilda && tilda.gesture === 'listen') tilda.play('idle'); }
+  }
+  /** The visitor tapped the mic again: stop, keep the words in the box (dictation). */
+  function stopVoice() {
+    if (!recognizer) return;
+    recognizer.stoppedByVisitor = true;
+    try { recognizer.stop(); } catch (e) { cancelVoice(); }
+  }
+  function cancelVoice() {
+    if (!recognizer) return;
+    var rec = recognizer; recognizer = null; setMic(false);
+    try { rec.abort(); } catch (e) { /* ignore */ }
+    if (tilda && tilda.gesture === 'listen') tilda.play('idle');
+  }
+  if (micBtn) micBtn.addEventListener('click', function () { if (listening) stopVoice(); else startVoice(); });
+  window.addEventListener('pagehide', cancelVoice);
 
   /* ------------------------------------------------------------ resume after a page change */
   var pending = state.pending;

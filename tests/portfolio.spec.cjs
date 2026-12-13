@@ -415,6 +415,71 @@ test('On a phone Tilda is a full-screen chat and only leaves it when the visitor
   await expect(page.locator('.tilda-msg.is-user')).toHaveCount(2);
 });
 
+test('Tilda can be carried off without opening the chat, and walks back home', async ({ page }) => {
+  await page.goto('/');
+  const launcher = page.locator('.tilda-launcher');
+  const box = await launcher.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + 40);
+  await page.mouse.down();
+  for (let i = 1; i <= 10; i++) await page.mouse.move(box.x + box.width / 2 - i * 30, box.y + 40 - i * 20);
+  await expect(page.locator('.tilda-walker')).toHaveClass(/is-held/);
+  await page.mouse.up();
+  await expect(page.locator('.tilda-panel')).toBeHidden();          // a drag is not a click
+  await expect(page.locator('.tilda-walker')).not.toHaveClass(/is-moving/, { timeout: 15000 });
+  expect(await page.locator('.tilda-walker').evaluate(el => el.style.transform)).toBe('');
+  // A plain click still opens the chat.
+  await launcher.click();
+  await expect(page.locator('.tilda-panel')).toBeVisible();
+});
+
+test('Tapping the open Tilda: three reactions, then she gets angry', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.tilda-launcher').click();
+  const figure = page.locator('.tilda-figure');
+  const moods = [];
+  for (let i = 0; i < 4; i++) {
+    const b = await figure.locator('.t-screen').boundingBox();
+    await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+    moods.push(await figure.getAttribute('data-mood'));
+  }
+  expect(moods).toEqual(['giggle', 'twirl', 'huff', 'angry']);
+  await expect(page.locator('.tilda-quip')).toBeVisible();
+  await expect(figure).not.toHaveAttribute('data-mood', /./, { timeout: 6000 });   // she calms down
+  await expect(page.locator('.tilda-msg.is-user')).toHaveCount(0);                // taps never write in the chat
+});
+
+test('Tilda takes a voice order: the words fill the box and are sent', async ({ page }) => {
+  // A stand-in for the browser's speech recognition: hears one sentence, then stops.
+  await page.addInitScript(() => {
+    window.SpeechRecognition = class {
+      start() {
+        setTimeout(() => {
+          const heard = Object.assign([{ transcript: 'What did Anas build for Sfere?' }], { isFinal: true });
+          this.onresult({ resultIndex: 0, results: [heard] });
+          this.onend();
+        }, 100);
+      }
+      stop() { this.onend(); }
+      abort() {}
+    };
+  });
+  let sent = null;
+  await page.route('**/api/chat', route => {
+    sent = route.request().postDataJSON();
+    route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: sse([['text', { t: 'He wrote the MCP server.' }], ['done', {}]]) });
+  });
+  await page.goto('/projects/');
+  await page.locator('.tilda-launcher').click();
+  const mic = page.locator('.tilda-mic');
+  await expect(mic).toHaveAttribute('aria-pressed', 'false');
+  await mic.click();
+  await expect(page.locator('.tilda-msg.is-user')).toHaveText('What did Anas build for Sfere?');
+  await expect(page.locator('.tilda-msg.is-bot .tilda-bubble').last()).toHaveText('He wrote the MCP server.');
+  expect(sent.messages.at(-1)).toEqual({ role: 'user', text: 'What did Anas build for Sfere?' });
+  await expect(mic).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.tilda-input')).toHaveValue('');
+});
+
 for (const lang of ['en', 'ar']) {
   test(`Tilda's open panel passes WCAG AA (${lang})`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
