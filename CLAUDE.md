@@ -427,9 +427,18 @@ README) — not part of this repo.
   a `VoicePipeline` voices them two at a time in order and sends an SSE `audio`
   event `{i, key}` as each is ready, and the stream stays open after `done` until
   the audio is out (at most 25 s). The browser fetches each file at once and plays
-  them strictly in order; a page reached by her mid-answer walk carries on from
-  the next unheard sentence (`state.resume.heard`, keys from
-  `/api/chat/result`). Measured in Chrome: first sentence plays about 0.7 to
+  them strictly in order. **Talk, then walk (owner, 2026-12-14):** a page change
+  unloads the page and her voice with it, so when she has a move to another page
+  while talking, `leaveAtSentenceEnd()` waits for the sentence she is saying to
+  end (at least the usual 850 ms walk, at most 9 s, and only 3 s if no audio has
+  come at all), then goes. Every page change (her walk, a tapped link, a phone's
+  "Show me") calls `rememberVoice()`: the sentences not yet heard and their audio
+  keys go to `state.voiceResume`, and the next page talks on at once from there;
+  the rest arrives with `/api/chat/result`. If the browser blocks sound on the new
+  page (Safari always, Chrome sometimes, until a tap), the sentence is kept, her
+  bubble says `TXT.tapToListen` ("Tap me to keep listening") on whichever Tilda is
+  visible, and the next tap in the chat, on her, or opening the chat plays it;
+  sentences are never skipped silently. Measured in Chrome: first sentence plays about 0.7 to
   1.4 s after her first words appear, the rest back to back.
   **Saved voices (R2)**: every sentence is stored in the R2 bucket
   `noiceanas-tilda-voice` (binding `VOICE_BUCKET`) under `v1/<sha256 of model,
@@ -806,14 +815,16 @@ property. Umami tagging is split in two, and
 
 `npm test` = `npm run build` + **Playwright** (`playwright.config.cjs`,
 `tests/portfolio.spec.cjs`), which serves **`_site/`** on `127.0.0.1:8765` and
-runs 35 tests (the last 11 are Tilda's: intents and point-after-navigation, a
+runs 36 tests (the last 12 are Tilda's: intents and point-after-navigation, a
 streamed answer with a rejected bogus action, an answer that starts on one page
 and is finished by the next (`/api/chat/result` mocked), the tour fallback when the
 chat is down, the phone full-screen chat at 390px (no navigation until the visitor
 taps "Show me on the site"), carrying the corner Tilda (no chat opens, she walks
 home), four taps (giggle, twirl, huff, angry), a voice order split by a pause with a stand-in
 `SpeechRecognition` (`addInitScript`), a spoken answer streamed with `audio` events
-(`/api/voice/*` and the voice manifest mocked) and the speaker button turning it off, axe on the open panel (mic included) in EN and AR; `/api/chat` is always mocked with
+(`/api/voice/*` and the voice manifest mocked) and the speaker button turning it off, talk-then-walk
+(a real one-second WAV: the page changes only after it ends, and the next page plays
+her next sentence), axe on the open panel (mic included) in EN and AR; `/api/chat` is always mocked with
 `page.route`, so tests never call the model, and a mock sends the whole stream at
 once, so timing "mid-answer" is checked live, not in the suite). The axe page tests wait for margin
 notes to finish fading (`settleAnimations`), because a label caught mid-fade
