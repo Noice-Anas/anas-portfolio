@@ -8,10 +8,12 @@ name: Build, release & deploy to Cloudflare
 #
 # Deployment branch: live-deploy. ONE-TIME SETUP (required): repo secret
 # CLOUDFLARE_API_TOKEN, a Cloudflare API token with Workers Scripts Edit,
-# Workers Routes Edit, D1 Edit and Account Settings Read on the account, and Zone
-# Read + Workers Routes Edit on the noiceanas.com zone. The account id is not a
-# secret, so it is set below. The Worker secret PORTFOLIO_CHAT_ANTHROPIC_API_KEY
-# lives in Cloudflare (`npx wrangler secret put …`), never in GitHub.
+# Workers Routes Edit, D1 Edit, Workers R2 Storage Edit (Tilda's saved voice,
+# bucket noiceanas-tilda-voice; added 2026-12-14) and Account Settings Read on
+# the account, and Zone Read + Workers Routes Edit on the noiceanas.com zone. The
+# account id is not a secret, so it is set below. The Worker secrets
+# PORTFOLIO_CHAT_ANTHROPIC_API_KEY and PORTFOLIO_CHAT_ORQ_API_KEY (her voice, via
+# orq.ai) live in Cloudflare (`npx wrangler secret put …`), never in GitHub.
 
 on:
   push:

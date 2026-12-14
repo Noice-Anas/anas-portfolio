@@ -6,7 +6,9 @@
  *
  *   const tilda = window.Tilda.create(containerEl);   // draws her, starts idling
  *   tilda.play('wave' | 'talk' | 'think' | 'typeKeys' | 'type' | 'explain' |
- *              'point' | 'walk' | 'celebrate' | 'oops' | 'sleepy' | 'idle', target?)
+ *              'point' | 'walk' | 'celebrate' | 'oops' | 'sleepy' | 'idle' |
+ *              'giggle' | 'twirl' | 'huff' | 'angry' |      // taps 1, 2, 3, then 4+
+ *              'dangle' | 'land' | 'leap' | 'listen', target?) // held, dropped, hopping up, mic on
  *   tilda.setFace('happy' | 'proud' | 'sorry' | 'love' | 'wink' | ...)
  *
  * Every colour is a site token (style.css #GUIDE), so dark mode is automatic.
@@ -82,7 +84,7 @@
     [[78, 46], [118, 40], [98, 34], [132, 52], [66, 54], [106, 46]].forEach(function (p) { hearts += heartPath(p[0], p[1], .55, 't-accent heart'); });
     return '<svg viewBox="0 0 200 240" aria-hidden="true" focusable="false">' +
       '<ellipse class="t-shadow g-shadow" cx="100" cy="226" rx="48" ry="6"/>' +
-      '<g class="g-shift">' +
+      '<g class="g-spin" style="transform-origin:100px 130px"><g class="g-shift">' +
       '<g class="g-root" style="transform-origin:100px 222px">' +
         leg('l', 84) + leg('r', 116) +
         '<g class="g-torso" style="transform-origin:100px 150px">' +
@@ -102,6 +104,10 @@
                 '<rect class="t-face-fill wink-open" x="115.5" y="86" width="9.5" height="16" rx="1.8"/>' +
                 '<path class="t-face wink-closed" style="display:none" d="M113 95 Q120 101 127 95"/></g>' +
               '<g data-eyes="sad"><rect class="t-face-fill" x="75" y="92" width="9.5" height="10" rx="1.8"/><rect class="t-face-fill" x="115.5" y="92" width="9.5" height="10" rx="1.8"/><path class="t-face-thin" d="M72 84 L86 80"/><path class="t-face-thin" d="M114 80 L128 84"/></g>' +
+              // Angry: short eyes under brows that slope down toward the middle (the mirror of sad).
+              '<g data-eyes="angry"><rect class="t-face-fill" x="75" y="91" width="9.5" height="11" rx="1.8"/><rect class="t-face-fill" x="115.5" y="91" width="9.5" height="11" rx="1.8"/><path class="t-face-thin" d="M71 80 L88 87"/><path class="t-face-thin" d="M129 80 L112 87"/></g>' +
+              // Annoyed: half-shut eyes, a flat lid on top.
+              '<g data-eyes="flat"><rect class="t-face-fill" x="75" y="95" width="9.5" height="7" rx="1.5"/><rect class="t-face-fill" x="115.5" y="95" width="9.5" height="7" rx="1.5"/><path class="t-face-thin" d="M72 92 H88"/><path class="t-face-thin" d="M112 92 H128"/></g>' +
               '<g data-eyes="up"><rect class="t-face-fill" x="77" y="81" width="9.5" height="13" rx="1.8"/><rect class="t-face-fill" x="117.5" y="81" width="9.5" height="13" rx="1.8"/></g>' +
               '<g data-eyes="down"><rect class="t-face-fill" x="75" y="92" width="9.5" height="12" rx="1.8"/><rect class="t-face-fill" x="115.5" y="92" width="9.5" height="12" rx="1.8"/></g>' +
             '</g></g>' +
@@ -113,6 +119,7 @@
             '<g data-mouth="flat"><line class="t-face" x1="92" y1="120" x2="108" y2="120"/></g>' +
             '<g data-mouth="frown"><path class="t-face" d="M90 125 Q100 116 110 125"/></g>' +
             '<g data-mouth="dots" class="m-dots"><circle class="t-face-fill" cx="90" cy="121" r="3"/><circle class="t-face-fill" cx="100" cy="121" r="3"/><circle class="t-face-fill" cx="110" cy="121" r="3"/></g>' +
+            '<g data-mouth="grit"><rect class="t-face-fill" x="88" y="114" width="24" height="10" rx="2.5"/><path class="t-teeth" d="M88 119 H112 M96 114 V124 M104 114 V124"/></g>' +
             '<g data-mouth="small-o"><ellipse class="t-face-thin" cx="100" cy="121" rx="3" ry="3.6"/></g>' +
             '<g class="blush" style="display:none"><ellipse class="t-blush" cx="66" cy="111" rx="6.5" ry="3.2"/><ellipse class="t-blush" cx="134" cy="111" rx="6.5" ry="3.2"/></g>' +
             '<g class="tear" style="display:none"><path class="t-accent" d="M124 104 q-4 6 0 8 q4 -2 0 -8 Z"/></g>' +
@@ -121,8 +128,12 @@
           arm('l', 44) + arm('r', 156) +
         '</g>' +
         '<g class="hearts" style="display:none">' + hearts + '</g>' +
+        '<g class="steam" style="display:none">' +
+          '<g class="puff puff-l"><circle class="t-steam" cx="40" cy="34" r="6"/><circle class="t-steam" cx="33" cy="27" r="4.5"/><circle class="t-steam" cx="44" cy="25" r="4"/></g>' +
+          '<g class="puff puff-r"><circle class="t-steam" cx="160" cy="34" r="6"/><circle class="t-steam" cx="167" cy="27" r="4.5"/><circle class="t-steam" cx="156" cy="25" r="4"/></g>' +
+        '</g>' +
         '<g class="zzz" style="display:none"><path class="t-z" d="M150 30 h8 l-8 8 h8"/><path class="t-z" d="M162 18 h6 l-6 6 h6"/><path class="t-z" d="M171 8 h5 l-5 5 h5"/></g>' +
-      '</g></g></svg>';
+      '</g></g></g></svg>';
   }
 
   /* ===================================================================== */
@@ -137,7 +148,10 @@
     proud:    { eyes: 'cursor', mouth: 'grin',   blush: true },
     sorry:    { eyes: 'sad',    mouth: 'frown',  tear: true },
     sleepy:   { eyes: 'closed', mouth: 'small-o', zzz: true },
-    focused:  { eyes: 'down',   mouth: 'smile' }
+    focused:  { eyes: 'down',   mouth: 'smile' },
+    annoyed:  { eyes: 'flat',   mouth: 'flat' },
+    angry:    { eyes: 'angry',  mouth: 'grit',   steam: true },
+    listening:{ eyes: 'wide',   mouth: 'small-o' }
   };
 
   /* =====================================================================
@@ -150,16 +164,31 @@
     this.svg = svg;
     var q = function (s) { return svg.querySelector(s); };
     var hands = svg.querySelectorAll('.g-hand');
-    this.j = { shift: q('.g-shift'), root: q('.g-root'), torso: q('.g-torso'), armL: q('.g-arm-l'), foreL: q('.g-fore-l'), handL: hands[0],
+    this.j = { spin: q('.g-spin'), shift: q('.g-shift'), root: q('.g-root'), torso: q('.g-torso'), armL: q('.g-arm-l'), foreL: q('.g-fore-l'), handL: hands[0],
                armR: q('.g-arm-r'), foreR: q('.g-fore-r'), handR: hands[1], legL: q('.g-leg-l'), legR: q('.g-leg-r'), look: q('.g-look'), blink: q('.g-blink') };
     this.cur = { torso: 0, armL: 8, foreL: -6, handL: 0, armR: -8, foreR: 6, handR: 0, legL: 0, legR: 0, shift: 0 };
     this.lookAt = { x: 0, y: 0 };
+    this.steam = svg.querySelectorAll('.puff');
     this.anims = []; this.timers = []; this.face = 'neutral'; this.eyes = 'cursor';
     var self = this;
     JOINTS.forEach(function (k) { self.j[k].style.transform = 'rotate(' + self.cur[k] + 'deg)'; });
     this.setFace('neutral');
     if (!opts.still) this.scheduleBlink();
   }
+  /* A one-shot squash, spin or puff on any part (not tracked as a loop, so it plays out). */
+  Rig.prototype.once = function (el, frames, dur, ease) {
+    if (reduced()) return;
+    this.track(el.animate(frames, { duration: dur, easing: ease || 'ease-in-out' }));
+  };
+  /* Steam rising off her head while she is angry. */
+  Rig.prototype.fume = function () {
+    if (reduced()) return;
+    var self = this;
+    this.steam.forEach(function (p, i) {
+      self.track(p.animate([{ transform: 'translateY(6px) scale(.5)', opacity: 0 }, { transform: 'translateY(-2px) scale(1)', opacity: 1, offset: .35 }, { transform: 'translateY(-14px) scale(1.25)', opacity: 0 }],
+        { duration: 700, iterations: Infinity, delay: i * 350, easing: 'ease-out' }));
+    });
+  };
   Rig.prototype.track = function (a) { this.anims.push(a); return a; };
   Rig.prototype.later = function (fn, ms) { this.timers.push(setTimeout(fn, ms)); };
   Rig.prototype.stop = function () {
@@ -221,6 +250,7 @@
     svg.querySelector('.tear').style.display = f.tear ? '' : 'none';
     svg.querySelector('.zzz').style.display = f.zzz ? '' : 'none';
     svg.querySelector('.hearts').style.display = f.hearts ? '' : 'none';
+    svg.querySelector('.steam').style.display = f.steam ? '' : 'none';
     clearInterval(this.talkTimer); this.talkTimer = null;
     if (f.mouth === 'talk') this.talk(true);
     if (name === 'wink') this.wink();
@@ -234,6 +264,15 @@
     if (!on) { var m = FACES[this.face].mouth; this.showMouth(m === 'talk' ? 'smile' : m); return; }
     if (reduced()) { this.showMouth('talk-a'); return; }
     this.talkTimer = setInterval(function () { self.showMouth(frames[i++ % frames.length]); }, 105);
+  };
+  /* Her mouth follows the loudness of her voice (0 = silence). Changes at most every
+     70 ms, so it reads as talking, not flicker. */
+  Rig.prototype.speakLevel = function (level) {
+    var now = Date.now();
+    if (this.mouthAt && now - this.mouthAt < 70) return;
+    this.mouthAt = now;
+    var rest = FACES[this.face].mouth === 'talk' ? 'smile' : FACES[this.face].mouth;
+    this.showMouth(level > 0.11 ? 'talk-a' : level > 0.035 ? 'talk-b' : rest);
   };
   /* The right eye squashes shut, shows a closed curve for a beat, then reopens. */
   Rig.prototype.wink = function () {
@@ -363,6 +402,57 @@
       r.base(); r.setFace('sorry'); r.look(0, 2);
       r.rot('armL', 38); r.rot('foreL', 105); r.rot('armR', -38); r.rot('foreR', -105);
       r.swing('armL', 34, 44, 900); r.swing('armR', -34, -44, 900); r.rot('torso', 2);
+    } },
+    /* ---- taps (owner, 2026-12-12): giggle, twirl, huff, then angry from the 4th tap ---- */
+    giggle: { run: function (r) {
+      r.base(); r.setFace('happy'); r.look(0, 0); r.hop(10, 1);
+      // Gloves to her mouth, giggling.
+      r.rot('armL', -30, 260); r.rot('foreL', -120, 260); r.rot('armR', 30, 260); r.rot('foreR', 120, 260);
+      r.swing('torso', -5, 5, 110); r.swing('foreL', -112, -126, 140); r.swing('foreR', 112, 126, 140, 70);
+    } },
+    twirl: { run: function (r) {
+      r.base(); r.setFace('surprised'); r.look(0, -1); r.hop(26, 1);
+      r.rot('armL', 120, 260); r.rot('foreL', 20, 260); r.rot('armR', -120, 260); r.rot('foreR', -20, 260);
+      // A full spin: squeeze to a sliver, show her back (mirrored), squeeze, face front.
+      r.once(r.j.spin, [{ transform: 'scaleX(1)' }, { transform: 'scaleX(.08)', offset: .25 }, { transform: 'scaleX(-1)', offset: .5 },
+        { transform: 'scaleX(-.08)', offset: .75 }, { transform: 'scaleX(1)' }], 620);
+      r.later(function () { r.setFace('happy'); r.rot('armL', 10, 300); r.rot('foreL', -6, 300); r.rot('armR', -10, 300); r.rot('foreR', 6, 300); }, 640);
+    } },
+    huff: { run: function (r) {
+      r.base(); r.setFace('annoyed'); r.look(-2, 0);
+      // Hands on hips, tapping one foot.
+      r.rot('armL', 40, 300); r.rot('foreL', -98, 300); r.rot('armR', -40, 300); r.rot('foreR', 98, 300);
+      r.rot('torso', -3, 300); r.swing('legR', 0, -9, 170, 100); r.bob(1, 340);
+    } },
+    angry: { run: function (r) {
+      r.base(); r.setFace('angry'); r.look(0, 1);
+      r.rot('armL', 40, 200); r.rot('foreL', -98, 200); r.rot('armR', -40, 200); r.rot('foreR', 98, 200);
+      // Stomping and shaking, steam off the top.
+      r.hop(7, 3); r.swing('torso', -4, 4, 80); r.swing('legL', 0, 10, 160); r.swing('legR', 0, -10, 160, 80); r.fume();
+    } },
+    /* ---- picked up, dropped, hopping back up ---- */
+    dangle: { run: function (r) {
+      r.base(); r.setFace('surprised'); r.look(0, -2);
+      r.rot('armL', 150, 220); r.rot('foreL', 25, 220); r.rot('armR', -150, 220); r.rot('foreR', -25, 220);
+      r.swing('armL', 135, 165, 260); r.swing('armR', -135, -165, 260, 130); r.swing('handL', -15, 15, 200); r.swing('handR', 15, -15, 200);
+      r.swing('legL', -16, 16, 240); r.swing('legR', 16, -16, 240, 120);
+    } },
+    land: { run: function (r) {
+      r.base(); r.setFace('surprised'); r.look(0, 2);
+      r.rot('armL', 60, 160); r.rot('foreL', 30, 160); r.rot('armR', -60, 160); r.rot('foreR', -30, 160);
+      r.once(r.j.root, [{ transform: 'scale(1,1)' }, { transform: 'scale(1.16,.8)', offset: .3 }, { transform: 'scale(.96,1.05)', offset: .65 }, { transform: 'scale(1,1)' }], 380);
+    } },
+    leap: { run: function (r) {
+      r.base(); r.setFace('happy'); r.look(0, -2);
+      r.rot('armL', 155, 200); r.rot('foreL', 15, 200); r.rot('armR', -155, 200); r.rot('foreR', -15, 200);
+      r.rot('legL', 22, 200); r.rot('legR', -22, 200);
+    } },
+    /* ---- the mic is on: a glove cupped to her ear ---- */
+    listen: { run: function (r) {
+      r.base(); r.setFace('listening'); r.look(3, -1);
+      r.rot('armL', 10); r.rot('foreL', -6);
+      r.rot('armR', -168, 380); r.rot('foreR', -58, 380); r.swing('handR', -6, 6, 600, 200);
+      r.rot('torso', 5, 380); r.bob(1.2, 900);
     } },
     sleepy: { run: function (r) {
       r.base(); r.setFace('sleepy'); r.look(0, 0);

@@ -5,8 +5,10 @@
  * code; every other path is served straight from the static assets in _site/.
  */
 import { handleChat, handleChatResult, purgeOldChats, type ChatEnv } from './chat';
+import { handleVoiceFile, type VoiceEnv } from './voice';
+import { purgeOldReplies } from './replycache';
 
-export interface Env extends ChatEnv {
+export interface Env extends ChatEnv, VoiceEnv {
   ASSETS: Fetcher;
 }
 
@@ -28,11 +30,13 @@ export default {
     if (url.pathname.endsWith('/index-ar.html')) return serveArabicPage(request, env, url);
     if (url.pathname === '/api/chat') return handleChat(request, env, ctx);
     if (url.pathname === '/api/chat/result') return handleChatResult(request, env);
+    if (url.pathname.startsWith('/api/voice/')) return handleVoiceFile(request, env, url.pathname.slice('/api/voice/'.length));
     if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
     return env.ASSETS.fetch(request);
   },
   // Daily cron (wrangler.jsonc "triggers"): drop chat rows past the retention window.
   async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     ctx.waitUntil(purgeOldChats(env));
+    ctx.waitUntil(purgeOldReplies(env));
   },
 } satisfies ExportedHandler<Env>;
