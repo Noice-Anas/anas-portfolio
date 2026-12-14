@@ -535,6 +535,48 @@ test('Tilda talks while she writes when spoken to, and her speaker button turns 
   expect(result.violations.map(v => v.id)).toEqual([]);
 });
 
+test('Talk, then walk: Tilda finishes her sentence before changing page, and the next page talks on', async ({ page }) => {
+  // A real one-second WAV, so playback has a length.
+  const rate = 16000, samples = rate, wav = Buffer.alloc(44 + samples * 2);
+  wav.write('RIFF', 0); wav.writeUInt32LE(36 + samples * 2, 4); wav.write('WAVE', 8); wav.write('fmt ', 12);
+  wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(rate, 24);
+  wav.writeUInt32LE(rate * 2, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(samples * 2, 40);
+  await page.addInitScript(() => {
+    try { localStorage.setItem('tilda-voice', 'on'); } catch (e) { /* ignore */ }
+    const log = () => JSON.parse(sessionStorage.getItem('voice-log') || '[]');
+    const add = entry => sessionStorage.setItem('voice-log', JSON.stringify([...log(), entry]));
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.buffer && this.buffer.duration > 0.5) add({ play: location.pathname, at: Date.now(), ms: Math.round(this.buffer.duration * 1000) });
+      return start.apply(this, args);
+    };
+    addEventListener('pagehide', () => add({ leave: location.pathname, at: Date.now() }));
+  });
+  await page.route('**/assets/audio/tilda/manifest.json', route => route.fulfill({ status: 200, contentType: 'application/json',
+    body: JSON.stringify({ voice: 'test-voice', voices: {}, lines: { en: {}, ar: {} } }) }));
+  const key = n => 'v1/' + String(n).repeat(64).slice(0, 64) + '.wav';
+  const fetched = [];
+  await page.route('**/api/voice/**', route => { fetched.push(new URL(route.request().url()).pathname.split('/api/voice/')[1]); route.fulfill({ status: 200, contentType: 'audio/wav', body: wav }); });
+  await page.route('**/api/chat', route => route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: sse([
+    ['text', { t: 'Let me show you. ' }], ['audio', { i: 0, key: key(1) }],
+    ['action', { type: 'show', page: 'project-sferecli', anchor: 'key:pd.role' }],
+    ['text', { t: 'He wrote the MCP server.' }], ['audio', { i: 1, key: key(2) }], ['done', {}],
+  ]) }));
+  await page.route('**/api/chat/result**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+    answer: 'Let me show you. He wrote the MCP server.', actions: [], error: null, voice: [{ i: 0, key: key(1) }, { i: 1, key: key(2) }] }) }));
+  await page.goto('/projects/');
+  await page.locator('.tilda-launcher').click();
+  await page.locator('.tilda-input').fill('What did Anas build for Sfere?');
+  await page.locator('.tilda-input').press('Enter');
+  await expect(page).toHaveURL(/\/projects\/sfere-cli\/$/, { timeout: 15000 });
+  await expect.poll(() => fetched.filter(k => k === key(2)).length, { timeout: 10000 }).toBeGreaterThan(0);
+  const log = await page.evaluate(() => JSON.parse(sessionStorage.getItem('voice-log') || '[]'));
+  const firstPlay = log.find(e => e.play === '/projects/'), left = log.find(e => e.leave === '/projects/');
+  expect(firstPlay, JSON.stringify(log)).toBeTruthy();
+  expect(left.at - firstPlay.at).toBeGreaterThanOrEqual(firstPlay.ms - 100);   // the sentence ended before the page changed
+  await expect.poll(async () => (await page.evaluate(() => JSON.parse(sessionStorage.getItem('voice-log') || '[]'))).some(e => e.play === '/projects/sfere-cli/'), { timeout: 10000 }).toBe(true);
+});
+
 for (const lang of ['en', 'ar']) {
   test(`Tilda's open panel passes WCAG AA (${lang})`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
