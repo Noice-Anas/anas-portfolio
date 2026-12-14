@@ -36,11 +36,21 @@
     "PORTFOLIO_CHAT_ALLOWED_ORIGINS": "",
     "PORTFOLIO_CHAT_POSTHOG_KEY": "phc_woXYvnyddX72uTyzPhesftPShBB5sAssaxELHHAa7n9r",
     "PORTFOLIO_CHAT_POSTHOG_HOST": "https://eu.i.posthog.com",
-    "PORTFOLIO_CHAT_POSTHOG_CONTENT": "true"
+    "PORTFOLIO_CHAT_POSTHOG_CONTENT": "true",
+    // Tilda's voice (worker/src/voice.ts), through orq.ai's AI router: Groq's Orpheus
+    // Arabic Saudi, voice Lulwa (owner, 2026-12-14). Orpheus is Arabic only; the English
+    // model and voice (Hannah, owner 2026-12-14; empty = English answers stay silent). Key: the secret
+    // PORTFOLIO_CHAT_ORQ_API_KEY. The recording script reads these same four values.
+    "PORTFOLIO_CHAT_VOICE_ENABLED": "true",
+    "PORTFOLIO_CHAT_VOICE_MODEL": "groq/canopylabs/orpheus-arabic-saudi",
+    "PORTFOLIO_CHAT_VOICE_ID": "lulwa",
+    "PORTFOLIO_CHAT_VOICE_MODEL_EN": "groq/canopylabs/orpheus-v1-english",
+    "PORTFOLIO_CHAT_VOICE_ID_EN": "hannah"
   },
   // At most 8 chat messages per visitor IP per minute, per Cloudflare location.
   "ratelimits": [
-    { "name": "CHAT_RATE_LIMITER", "namespace_id": "4801", "simple": { "limit": 8, "period": 60 } }
+    { "name": "CHAT_RATE_LIMITER", "namespace_id": "4801", "simple": { "limit": 8, "period": 60 } },
+    { "name": "VOICE_RATE_LIMITER", "namespace_id": "4802", "simple": { "limit": 10, "period": 60 } }
   ],
   // Tilda's chat log (one row per question and answer, per anonymous visitor).
   // Created on Cloudflare 2026-12-10 (region WEUR). After adding a migration, apply it to

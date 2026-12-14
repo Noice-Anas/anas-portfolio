@@ -5,8 +5,9 @@
  * code; every other path is served straight from the static assets in _site/.
  */
 import { handleChat, handleChatResult, purgeOldChats, type ChatEnv } from './chat';
+import { handleSpeak, type VoiceEnv } from './voice';
 
-export interface Env extends ChatEnv {
+export interface Env extends ChatEnv, VoiceEnv {
   ASSETS: Fetcher;
 }
 
@@ -28,6 +29,7 @@ export default {
     if (url.pathname.endsWith('/index-ar.html')) return serveArabicPage(request, env, url);
     if (url.pathname === '/api/chat') return handleChat(request, env, ctx);
     if (url.pathname === '/api/chat/result') return handleChatResult(request, env);
+    if (url.pathname === '/api/speak') return handleSpeak(request, env);
     if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
     return env.ASSETS.fetch(request);
   },

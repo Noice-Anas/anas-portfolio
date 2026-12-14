@@ -448,18 +448,20 @@ test('Tapping the open Tilda: three reactions, then she gets angry', async ({ pa
   await expect(page.locator('.tilda-msg.is-user')).toHaveCount(0);                // taps never write in the chat
 });
 
-test('Tilda takes a voice order: the words fill the box and are sent', async ({ page }) => {
-  // A stand-in for the browser's speech recognition: hears one sentence, then stops.
+test('Tilda takes a voice order across a pause: the words fill the box and are sent', async ({ page }) => {
+  // A stand-in for the browser's speech recognition, behaving like Chrome: the first
+  // session hears half a sentence and ends at the pause; Tilda keeps listening in a
+  // new session, which hears the rest; she sends after her own silence timer.
   await page.addInitScript(() => {
+    let sessions = 0;
+    const result = (rec, text) => rec.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: text }], { isFinal: true })] });
     window.SpeechRecognition = class {
       start() {
-        setTimeout(() => {
-          const heard = Object.assign([{ transcript: 'What did Anas build for Sfere?' }], { isFinal: true });
-          this.onresult({ resultIndex: 0, results: [heard] });
-          this.onend();
-        }, 100);
+        const n = sessions++;
+        if (n === 0) setTimeout(() => { result(this, 'What did Anas'); this.onend(); }, 100);
+        if (n === 1) setTimeout(() => result(this, 'build for Sfere?'), 400);
       }
-      stop() { this.onend(); }
+      stop() { setTimeout(() => this.onend(), 0); }
       abort() {}
     };
   });
@@ -478,6 +480,53 @@ test('Tilda takes a voice order: the words fill the box and are sent', async ({ 
   expect(sent.messages.at(-1)).toEqual({ role: 'user', text: 'What did Anas build for Sfere?' });
   await expect(mic).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('.tilda-input')).toHaveValue('');
+});
+
+test('Tilda answers aloud when spoken to, and her speaker button turns it off', async ({ page }) => {
+  await page.addInitScript(() => {
+    let sessions = 0;
+    window.SpeechRecognition = class {
+      start() {
+        if (sessions++ === 0) setTimeout(() => {
+          this.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: 'What did Anas build?' }], { isFinal: true })] });
+          this.onend();
+        }, 100);
+      }
+      stop() { setTimeout(() => this.onend(), 0); }
+      abort() {}
+    };
+  });
+  // Her recorded voice exists (the manifest), and the Worker's speak endpoint answers.
+  await page.route('**/assets/audio/tilda/manifest.json', route => route.fulfill({ status: 200, contentType: 'application/json',
+    body: JSON.stringify({ voice: 'test-voice', model: 'eleven_v3', lines: { en: {}, ar: {} } }) }));
+  const spoken = [];
+  await page.route('**/api/speak**', route => { spoken.push(new URL(route.request().url()).searchParams.get('exchange')); route.fulfill({ status: 200, contentType: 'audio/mpeg', body: 'ID3' }); });
+  let exchanges = [];
+  await page.route('**/api/chat', route => {
+    exchanges.push(route.request().postDataJSON().exchangeId);
+    route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: sse([['text', { t: 'He builds AI tools and apps.' }], ['done', {}]]) });
+  });
+  await page.goto('/projects/');
+  await page.locator('.tilda-launcher').click();
+  const speaker = page.locator('.tilda-speaker');
+  await expect(speaker).toBeVisible();
+  await expect(speaker).toHaveAttribute('aria-pressed', 'false');
+  // Spoken to: the mic turns her voice on and the answer is read aloud.
+  await page.locator('.tilda-mic').click();
+  await expect(page.locator('.tilda-msg.is-bot .tilda-bubble').last()).toHaveText('He builds AI tools and apps.');
+  await expect(speaker).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => spoken.length).toBe(1);
+  expect(spoken[0]).toBe(exchanges[0]);
+  // Voice off: a typed question gets no spoken answer.
+  await speaker.click();
+  await expect(speaker).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('.tilda-input').fill('And what else?');
+  await page.locator('.tilda-input').press('Enter');
+  await expect(page.locator('.tilda-msg.is-bot')).toHaveCount(2 + 1);   // greeting + two answers
+  await page.waitForTimeout(500);
+  expect(spoken.length).toBe(1);
+  const result = await new AxeBuilder({ page }).include('.tilda-head').withTags(['wcag2a', 'wcag2aa']).analyze();
+  expect(result.violations.map(v => v.id)).toEqual([]);
 });
 
 for (const lang of ['en', 'ar']) {

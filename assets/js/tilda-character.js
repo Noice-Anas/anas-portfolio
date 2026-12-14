@@ -265,6 +265,15 @@
     if (reduced()) { this.showMouth('talk-a'); return; }
     this.talkTimer = setInterval(function () { self.showMouth(frames[i++ % frames.length]); }, 105);
   };
+  /* Her mouth follows the loudness of her voice (0 = silence). Changes at most every
+     70 ms, so it reads as talking, not flicker. */
+  Rig.prototype.speakLevel = function (level) {
+    var now = Date.now();
+    if (this.mouthAt && now - this.mouthAt < 70) return;
+    this.mouthAt = now;
+    var rest = FACES[this.face].mouth === 'talk' ? 'smile' : FACES[this.face].mouth;
+    this.showMouth(level > 0.11 ? 'talk-a' : level > 0.035 ? 'talk-b' : rest);
+  };
   /* The right eye squashes shut, shows a closed curve for a beat, then reopens. */
   Rig.prototype.wink = function () {
     var open = this.svg.querySelector('[data-eyes="wink"] .wink-open'), closed = this.svg.querySelector('[data-eyes="wink"] .wink-closed');

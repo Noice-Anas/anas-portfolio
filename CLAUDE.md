@@ -375,16 +375,74 @@ README) — not part of this repo.
   (`.tilda-mic`, ink, never a second vermilion fill) between the box and send. Tap
   and speak: the words appear in the box live; when the visitor stops talking the
   message is **sent** (a voice order; the owner chose auto-send over fill-the-box
-  on 2026-12-12, knowing Chrome stops at the first pause); tapping the mic again stops and **leaves the
-  words to edit** (dictation). She cups a glove to her ear while it listens. It is
-  the browser's Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`,
-  `lang` ar-SA or en-US by page, `continuous: false` for iOS): no server, no cost,
-  and **no button where it is missing (Firefox)**. Chrome sends the audio to Google
-  and Safari to Apple; the site only sees the text, the small print says so
-  (`TXT.smallVoice`), and the `guide-voice-*` events never carry the transcript.
-  Blocked / missing mic / network errors get a local line in the chat (not sent to
-  the model). `submit()` keeps the text in the box while an answer is still coming
-  (it used to clear it and `ask()` dropped it).
+  on 2026-12-12); tapping the mic again stops and **leaves the words to edit**
+  (dictation). She cups a glove to her ear while it listens. It is the browser's
+  Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`): no server, no
+  cost, and **no button where it is missing (Firefox)**. The owner chose to keep
+  the browser's recognition and fix it (2026-12-13) rather than move to a paid
+  transcription service: one "listen" now spans several recognition sessions
+  (continuous mode on desktop only: iOS is unreliable and Android repeats words in
+  it); a session that ends on its own at a pause is restarted with the words kept
+  (at most 8 times, never after one that died at once), and **Tilda decides when
+  the visitor has finished**: 1.8 s after the last word (`SILENCE_MS`), 8 s with
+  nothing heard, 45 s in all. The language follows what the visitor last typed
+  (Arabic letters: ar-SA), then the page. Contextual biasing (`phrases`) is left
+  out: Chrome supports it on-device only and fails the session otherwise. Chrome
+  sends the audio to Google and Safari to Apple; the site only sees the text, the
+  small print says so (`TXT.smallVoice`), and the `guide-voice-*` events never
+  carry the transcript. Blocked / missing mic / network errors get a local line in
+  the chat (not sent to the model). `submit()` keeps the text in the box while an
+  answer is still coming.
+- **Her voice: Groq Orpheus, through orq.ai (owner, 2026-12-14).** Arabic:
+  Canopy Labs **Orpheus Arabic Saudi, voice "Lulwa"**; English (Orpheus is
+  Arabic-only): **Orpheus English, voice "Hannah"**. Both are reached through
+  **orq.ai's AI router** (`https://api.orq.ai/v3/router/audio/speech`,
+  `groq/…` model ids), with the secret `PORTFOLIO_CHAT_ORQ_API_KEY`; the
+  four `PORTFOLIO_CHAT_VOICE_*` vars in `wrangler.jsonc` (model and voice per
+  language, empty English = silent English) are the single source for the
+  Worker and the recording script. Orpheus takes at most **200 characters per
+  request** and answers in **WAV only**, so text is cut at sentence ends and the
+  WAV pieces joined; orq.ai allows 20 requests a minute on the owner's account.
+  **Names get tashkeel before they are spoken** (owner's rule):
+  `worker/voice-pronunciations.json` maps plain names (Anas, Alhalabi, Tilda,
+  Marwa, Ibraheem, Saleh, Turathiyat, Wanas, Howamesh, Riyadh, Faisal, Mohanned)
+  to their voweled forms, keeping a leading و ف ب ل ك; add a name there when she
+  says one wrong. She speaks when the visitor talked to her (the mic turns her
+  voice on) or when the header's speaker button (`.tilda-speaker`,
+  `localStorage['tilda-voice']` = `on`/`off`) is on; a visitor's "off" is respected.
+  **Fixed lines** (greeting, intents, tour, errors, tap lines) are mp3s in
+  `assets/audio/tilda/<lang>/<key>.mp3` (64 kbps mono, about 40 KB each, 2.1 MB
+  in all, fetched only when played), recorded with `node
+  scripts/build-tilda-voice.mjs lines` (ffmpeg converts the WAV);
+  `assets/audio/tilda/manifest.json` holds each line's FNV-1a text hash plus the
+  voices and a hash of the name list, and the browser plays a line only when its
+  hash matches the current `TXT` text: **after editing a voiced line in `TXT`,
+  or the name list, re-run `lines`** (it re-records only what changed). No
+  manifest = no voice at all. **Live answers** come from `GET
+  /api/speak?exchange=…&session=…` (`worker/src/voice.ts`): it never reads text it
+  is sent, only her saved answer from D1, once (`voice_chars`, migration `0003`),
+  within 15 minutes, behind `VOICE_RATE_LIMITER` (10/min/IP), with link markup,
+  URLs and bullets stripped and a 600-character cap. Measured locally
+  (2026-12-14): audio ready 3.4 s (Arabic, 267 characters) and 5 s (English, 437)
+  after the answer; the WAV is about 48 KB per second of speech (1.1 MB for 23 s),
+  heavy on phones, a known limit. Playback is Web Audio, unlocked by the mic,
+  speaker, send and panel taps (Safari plays nothing not started by a gesture); a
+  page reached by her mid-answer walk may stay silent, quietly. Her mouth follows
+  the loudness (`rig.speakLevel`). She stops talking on a new question, the mic,
+  close, restart and page change. The small print adds `TXT.smallSpeech` once the
+  voice exists. Production needs the secret (`npx wrangler secret put
+  PORTFOLIO_CHAT_ORQ_API_KEY`, only with the owner's approval) and migration
+  `0003` (the deploy workflow applies it).
+  How she was chosen (2026-12-13/14): ElevenLabs first (the owner loved its library
+  voice **Noura**; ids in the owner's memory notes), but its free plan can't use
+  library voices through the API; research (git-ignored `ignored/reports/Saudi
+  Arabic TTS for Tilda.md`) then an ear test of Inworld and Groq
+  (`compare-providers`, `compare-english` in the script; pages in
+  `ignored/voice-review/`) picked Lulwa ("absolutely amazing") and Hannah;
+  Orpheus **Noura** is kept for later. The script's ElevenLabs modes (`library`,
+  `add`, `design`, `save`, `compare`, `lines-elevenlabs`) stay for a paid plan.
+  Everything that calls a provider spends credit, so it is manual, never in
+  `npm run build`.
 - **Every chat exchange is saved (owner's decision, 2026-12-09)** to Cloudflare D1
   `noiceanas-chat` (binding `CHAT_DB`, table `chat_messages`, migrations in
   `worker/migrations/`): anonymous visitor id + session id from the browser,
@@ -401,7 +459,9 @@ README) — not part of this repo.
   migrations 0001–0002 applied; apply every new migration with `--remote` as well.
   `wrangler dev` still uses the local copy. Wrangler is logged in on this Mac, and
   Cloudflare's Claude Code plugin (`cloudflare@cloudflare`, user scope) is installed.
-  Migration `0002` adds `exchange_id` (for `/api/chat/result`) and `client_left`.
+  Migration `0002` adds `exchange_id` (for `/api/chat/result`) and `client_left`;
+  `0003` adds `voice_chars` (Tilda's voice; applied locally, the deploy workflow
+  applies it to production).
 - **Stage 3 of the build, `scripts/build-guide.js`**, reads the generated English
   pages and writes `worker/generated/knowledge.ts` (git-ignored: knowledge base +
   page / anchor / technology whitelists), `_site/assets/js/guide-map.js` (the
@@ -717,13 +777,14 @@ property. Umami tagging is split in two, and
 
 `npm test` = `npm run build` + **Playwright** (`playwright.config.cjs`,
 `tests/portfolio.spec.cjs`), which serves **`_site/`** on `127.0.0.1:8765` and
-runs 34 tests (the last 10 are Tilda's: intents and point-after-navigation, a
+runs 35 tests (the last 11 are Tilda's: intents and point-after-navigation, a
 streamed answer with a rejected bogus action, an answer that starts on one page
 and is finished by the next (`/api/chat/result` mocked), the tour fallback when the
 chat is down, the phone full-screen chat at 390px (no navigation until the visitor
 taps "Show me on the site"), carrying the corner Tilda (no chat opens, she walks
-home), four taps (giggle, twirl, huff, angry), a voice order with a stand-in
-`SpeechRecognition` (`addInitScript`), axe on the open panel (mic included) in EN and AR; `/api/chat` is always mocked with
+home), four taps (giggle, twirl, huff, angry), a voice order split by a pause with a stand-in
+`SpeechRecognition` (`addInitScript`), a spoken answer (`/api/speak` and the
+voice manifest mocked) and the speaker button turning it off, axe on the open panel (mic included) in EN and AR; `/api/chat` is always mocked with
 `page.route`, so tests never call the model, and a mock sends the whole stream at
 once, so timing "mid-answer" is checked live, not in the suite). The axe page tests wait for margin
 notes to finish fading (`settleAnimations`), because a label caught mid-fade
