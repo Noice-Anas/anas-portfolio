@@ -418,21 +418,48 @@ README) — not part of this repo.
   voices and a hash of the name list, and the browser plays a line only when its
   hash matches the current `TXT` text: **after editing a voiced line in `TXT`,
   or the name list, re-run `lines`** (it re-records only what changed). No
-  manifest = no voice at all. **Live answers** come from `GET
-  /api/speak?exchange=…&session=…` (`worker/src/voice.ts`): it never reads text it
-  is sent, only her saved answer from D1, once (`voice_chars`, migration `0003`),
-  within 15 minutes, behind `VOICE_RATE_LIMITER` (10/min/IP), with link markup,
-  URLs and bullets stripped and a 600-character cap. Measured locally
-  (2026-12-14): audio ready 3.4 s (Arabic, 267 characters) and 5 s (English, 437)
-  after the answer; the WAV is about 48 KB per second of speech (1.1 MB for 23 s),
-  heavy on phones, a known limit. Playback is Web Audio, unlocked by the mic,
-  speaker, send and panel taps (Safari plays nothing not started by a gesture); a
-  page reached by her mid-answer walk may stay silent, quietly. Her mouth follows
+  manifest = no voice at all. **Live answers are spoken while she writes**
+  (owner, 2026-12-14: "it should speak as the text is being written and as the
+  user is being guided"): the browser sends `voice: true` with the question when
+  her speaker is on; in `/api/chat` a `SentenceSplitter` cuts the streamed text
+  into sentences (her first words at the first comma past 20 characters, and any
+  finished text block at once, since her opening line is followed by her move),
+  a `VoicePipeline` voices them two at a time in order and sends an SSE `audio`
+  event `{i, key}` as each is ready, and the stream stays open after `done` until
+  the audio is out (at most 25 s). The browser fetches each file at once and plays
+  them strictly in order; a page reached by her mid-answer walk carries on from
+  the next unheard sentence (`state.resume.heard`, keys from
+  `/api/chat/result`). Measured in Chrome: first sentence plays about 0.7 to
+  1.4 s after her first words appear, the rest back to back.
+  **Saved voices (R2)**: every sentence is stored in the R2 bucket
+  `noiceanas-tilda-voice` (binding `VOICE_BUCKET`) under `v1/<sha256 of model,
+  voice and the exact words>.wav`, so a sentence she said once, in any answer, is
+  never generated again; `GET /api/voice/<key>` serves it with a one-year
+  immutable cache and never makes new speech (only the Worker writes the bucket).
+  **Saved replies (D1 `reply_cache`, migration `0004`, `worker/src/replycache.ts`)**:
+  before calling Claude, `/api/chat` looks up a hash of the prompt and knowledge,
+  tools, model, page, language and the whole conversation (trimmed, spaces
+  collapsed, trailing `?!.` dropped, lower-cased); a hit streams the saved words,
+  moves and saved audio in about 10 ms with no model call and no new speech, so a
+  conversation that starts from a saved reply stays on saved replies; every clean
+  fresh reply (no error or refusal) is saved with its audio keys. A site rebuild
+  that changes the knowledge or prompt changes every key. `chat_messages` gains
+  `voice_keys` and `cached`; `voice_chars` now counts only newly generated
+  characters (the cost). The daily cron deletes replies unused for 90 days.
+  Voice names get tashkeel per sentence; a sentence's voice follows its script
+  (Arabic letters: Lulwa, otherwise Hannah). Playback is Web Audio, unlocked by
+  the mic, speaker, send and panel taps (Safari plays nothing not started by a
+  gesture); where sound is blocked the queue moves on quietly. Her mouth follows
   the loudness (`rig.speakLevel`). She stops talking on a new question, the mic,
   close, restart and page change. The small print adds `TXT.smallSpeech` once the
-  voice exists. Production needs the secret (`npx wrangler secret put
-  PORTFOLIO_CHAT_ORQ_API_KEY`, only with the owner's approval) and migration
-  `0003` (the deploy workflow applies it).
+  voice exists. **Production needs**: R2 switched on for the Cloudflare account
+  (dashboard, once) and the bucket created (`npx wrangler r2 bucket create
+  noiceanas-tilda-voice`), the secret `PORTFOLIO_CHAT_ORQ_API_KEY` (set
+  2026-12-14), and migrations `0003`/`0004` (the deploy workflow applies them).
+  **Mic errors**: the exact recognition error is logged to the console
+  (`[Tilda voice] recognition error`), a "network" drop is retried once, words
+  already heard are sent despite a late error, sessions restart after a 250 ms
+  gap, and the error line is said once per page (then only her speech bubble).
   How she was chosen (2026-12-13/14): ElevenLabs first (the owner loved its library
   voice **Noura**; ids in the owner's memory notes), but its free plan can't use
   library voices through the API; research (git-ignored `ignored/reports/Saudi
@@ -783,8 +810,8 @@ and is finished by the next (`/api/chat/result` mocked), the tour fallback when 
 chat is down, the phone full-screen chat at 390px (no navigation until the visitor
 taps "Show me on the site"), carrying the corner Tilda (no chat opens, she walks
 home), four taps (giggle, twirl, huff, angry), a voice order split by a pause with a stand-in
-`SpeechRecognition` (`addInitScript`), a spoken answer (`/api/speak` and the
-voice manifest mocked) and the speaker button turning it off, axe on the open panel (mic included) in EN and AR; `/api/chat` is always mocked with
+`SpeechRecognition` (`addInitScript`), a spoken answer streamed with `audio` events
+(`/api/voice/*` and the voice manifest mocked) and the speaker button turning it off, axe on the open panel (mic included) in EN and AR; `/api/chat` is always mocked with
 `page.route`, so tests never call the model, and a mock sends the whole stream at
 once, so timing "mid-answer" is checked live, not in the suite). The axe page tests wait for margin
 notes to finish fading (`settleAnimations`), because a label caught mid-fade

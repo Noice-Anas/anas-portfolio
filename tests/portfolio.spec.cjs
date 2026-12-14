@@ -482,7 +482,7 @@ test('Tilda takes a voice order across a pause: the words fill the box and are s
   await expect(page.locator('.tilda-input')).toHaveValue('');
 });
 
-test('Tilda answers aloud when spoken to, and her speaker button turns it off', async ({ page }) => {
+test('Tilda talks while she writes when spoken to, and her speaker button turns it off', async ({ page }) => {
   await page.addInitScript(() => {
     let sessions = 0;
     window.SpeechRecognition = class {
@@ -496,35 +496,41 @@ test('Tilda answers aloud when spoken to, and her speaker button turns it off', 
       abort() {}
     };
   });
-  // Her recorded voice exists (the manifest), and the Worker's speak endpoint answers.
+  // Her recorded voice exists (the manifest); each sentence's saved audio is served by key.
   await page.route('**/assets/audio/tilda/manifest.json', route => route.fulfill({ status: 200, contentType: 'application/json',
-    body: JSON.stringify({ voice: 'test-voice', model: 'eleven_v3', lines: { en: {}, ar: {} } }) }));
-  const spoken = [];
-  await page.route('**/api/speak**', route => { spoken.push(new URL(route.request().url()).searchParams.get('exchange')); route.fulfill({ status: 200, contentType: 'audio/mpeg', body: 'ID3' }); });
-  let exchanges = [];
+    body: JSON.stringify({ voice: 'test-voice', voices: {}, lines: { en: {}, ar: {} } }) }));
+  const fetched = [];
+  await page.route('**/api/voice/**', route => { fetched.push(new URL(route.request().url()).pathname.split('/api/voice/')[1]); route.fulfill({ status: 200, contentType: 'audio/wav', body: 'RIFF' }); });
+  const asked = [];
+  const key = n => 'v1/' + String(n).repeat(64).slice(0, 64) + '.wav';
   await page.route('**/api/chat', route => {
-    exchanges.push(route.request().postDataJSON().exchangeId);
-    route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: sse([['text', { t: 'He builds AI tools and apps.' }], ['done', {}]]) });
+    const body = route.request().postDataJSON();
+    asked.push(body.voice);
+    const events = [['text', { t: 'He builds AI tools. ' }], ...(body.voice ? [['audio', { i: 0, key: key(1) }]] : []),
+      ['text', { t: 'And apps.' }], ...(body.voice ? [['audio', { i: 1, key: key(2) }]] : []), ['done', {}]];
+    route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: sse(events) });
   });
   await page.goto('/projects/');
   await page.locator('.tilda-launcher').click();
   const speaker = page.locator('.tilda-speaker');
   await expect(speaker).toBeVisible();
   await expect(speaker).toHaveAttribute('aria-pressed', 'false');
-  // Spoken to: the mic turns her voice on and the answer is read aloud.
+  // Spoken to: the mic turns her voice on, the answer asks for voice, and every sentence's audio is fetched as it arrives.
   await page.locator('.tilda-mic').click();
-  await expect(page.locator('.tilda-msg.is-bot .tilda-bubble').last()).toHaveText('He builds AI tools and apps.');
+  await expect(page.locator('.tilda-msg.is-bot .tilda-bubble').last()).toHaveText('He builds AI tools. And apps.');
   await expect(speaker).toHaveAttribute('aria-pressed', 'true');
-  await expect.poll(() => spoken.length).toBe(1);
-  expect(spoken[0]).toBe(exchanges[0]);
-  // Voice off: a typed question gets no spoken answer.
+  expect(asked[0]).toBe(true);
+  await expect.poll(() => fetched.length).toBe(2);
+  expect(fetched).toEqual([key(1), key(2)]);
+  // Voice off: a typed question asks for no voice and fetches no audio.
   await speaker.click();
   await expect(speaker).toHaveAttribute('aria-pressed', 'false');
   await page.locator('.tilda-input').fill('And what else?');
   await page.locator('.tilda-input').press('Enter');
   await expect(page.locator('.tilda-msg.is-bot')).toHaveCount(2 + 1);   // greeting + two answers
   await page.waitForTimeout(500);
-  expect(spoken.length).toBe(1);
+  expect(asked[1]).toBe(false);
+  expect(fetched.length).toBe(2);
   const result = await new AxeBuilder({ page }).include('.tilda-head').withTags(['wcag2a', 'wcag2aa']).analyze();
   expect(result.violations.map(v => v.id)).toEqual([]);
 });

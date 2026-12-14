@@ -56,6 +56,10 @@
   // Created on Cloudflare 2026-12-10 (region WEUR). After adding a migration, apply it to
   // production too: `npx wrangler d1 migrations apply noiceanas-chat --remote`.
   // Local dev uses a local SQLite copy: `npx wrangler d1 migrations apply noiceanas-chat --local`.
+  // Tilda's saved voice: one audio file per sentence, keyed by a hash of its words and voice.
+  "r2_buckets": [
+    { "binding": "VOICE_BUCKET", "bucket_name": "noiceanas-tilda-voice" }
+  ],
   "d1_databases": [
     { "binding": "CHAT_DB", "database_name": "noiceanas-chat", "database_id": "c2d2750a-256a-491c-a1ed-b7c2b3acd6ac", "migrations_dir": "worker/migrations" }
   ],

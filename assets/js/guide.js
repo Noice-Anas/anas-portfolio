@@ -481,13 +481,14 @@
     // The next page reads this flag in its <head> and crossfades more softly.
     try { sessionStorage.setItem('tilda-nav', '1'); } catch (e) { /* storage denied */ }
     // Still answering? The next page collects the rest (GET api/chat/result).
-    if (busy && current) { current.msg.exchange = current.id; current.msg.streaming = true; state.resume = { exchange: current.id, speak: !!current.speak }; save(); }
+    if (busy && current) { current.msg.exchange = current.id; current.msg.streaming = true; state.resume = { exchange: current.id, speak: !!current.speak, heard: heardSoFar(current.id) }; save(); }
     // The latest move wins: a link the visitor taps replaces a move Tilda queued herself.
     clearTimeout(navTimer);
     navTimer = setTimeout(function () {
       leaving = true;
       // Remember how much of the answer was on screen, so the next page types on from there.
       if (current && current.msg.streaming) current.msg.typed = current.typed();
+      if (state.resume && current && state.resume.exchange === current.id) state.resume.heard = heardSoFar(current.id);
       save(); location.href = pageURL(page, technology).href;
     }, reduced ? 250 : 850);
   }
@@ -523,7 +524,7 @@
     state.open = false;
     state.pending = { page: page, anchor: anchor || '', gesture: '' };
     // Still answering? The next page collects the rest, so the chat holds it when reopened.
-    if (busy && current) { current.msg.exchange = current.id; current.msg.streaming = true; current.msg.typed = current.typed(); state.resume = { exchange: current.id, speak: !!current.speak }; }
+    if (busy && current) { current.msg.exchange = current.id; current.msg.streaming = true; current.msg.typed = current.typed(); state.resume = { exchange: current.id, speak: !!current.speak, heard: heardSoFar(current.id) }; }
     leaving = true; save();
     try { sessionStorage.setItem('tilda-nav', '1'); } catch (e) { /* storage denied */ }
     location.href = pageURL(page, technology).href;
@@ -621,6 +622,7 @@
     var started = Date.now(), firstWord = null, actions = [], errorCode = null, gotDone = false, movedNow = false;
     current = { id: randomId(), msg: msg, speak: speakerOn() };
     var exchange = current;
+    if (exchange.speak) voiceQueueStart(exchange.id, 0);
     /* The words go on screen through a small typing buffer at a steady, fast pace,
        so an answer types out evenly even when the server sends a big chunk at once
        (the part after her walk often arrives in one piece). */
@@ -641,8 +643,11 @@
     var finishWhenTyped = function () { if (typer && !leaving) { setTimeout(finishWhenTyped, 40); return; } finish(); };
     var typingGesture = Math.random() < 0.75 ? 'typeKeys' : 'type';   // owner: "mostly with the keyboard"
 
+    var finished = false;
     var finish = function () {
+      if (finished) return;
       if (leaving) return;   // walking to another page: that page collects the rest
+      finished = true;
       // The stream ended early while a walk to another page is queued: let that page collect it.
       if (!gotDone && !errorCode && state.resume && state.resume.exchange === current.id) { busy = false; return; }
       busy = false;
@@ -661,12 +666,12 @@
       track('guide-answer', { ms: Date.now() - started, firstWordMs: firstWord, actions: actions.map(function (a) { return a.type; }).join(',') || 'none', lang: lang });
       live.textContent = plainText(msg.text);
       runActions(actions, msg, movedNow);
-      if (exchange.speak) { if (msg.local) speakLine(msg.text); else if (msg.text) speakExchange(exchange.id); }
+      if (exchange.speak && msg.local) speakLine(msg.text);   // a fixed error line (her answers are spoken as they stream)
     };
 
     fetch(API, {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ page: currentPage, lang: lang, visitorId: visitorId, sessionId: state.sessionId, exchangeId: current.id, messages: history() })
+      body: JSON.stringify({ page: currentPage, lang: lang, visitorId: visitorId, sessionId: state.sessionId, exchangeId: current.id, messages: history(), voice: !!exchange.speak })
     }).then(function (res) {
       if (!res.ok || !res.body) { errorCode = res.status === 429 ? 'rate_limited' : 'unavailable'; return; }
       var reader = res.body.getReader(), decoder = new TextDecoder(), buffer = '';
@@ -690,8 +695,12 @@
               actions.push(payload);
               // Walk and point right away, while the answer is still coming (owner, 2026-12-10).
               if (!movedNow && !visitorMoved && validMove(payload)) { movedNow = true; runMove(payload); }
+            } else if (ev[1] === 'audio' && payload && typeof payload.i === 'number') {
+              voiceQueueAdd(exchange.id, payload);   // one more sentence in her voice, ready to play
             } else if (ev[1] === 'done') {
               gotDone = true;
+              // The words are all here; her last sentences may still be coming on the stream.
+              finishWhenTyped();
             } else if (ev[1] === 'error') {
               errorCode = payload.code || 'unavailable';
             }
@@ -765,7 +774,10 @@
       var wrapUp = function () {
         runActions(actions, msg, true);
         // Finish the spoken answer here too (silently skipped if this page may not play sound yet).
-        if (r.speak && data && data.answer && !msg.local) speakExchange(r.exchange);
+        if (r.speak && data && Array.isArray(data.voice) && data.voice.length && voiceReady) {
+          voiceQueueStart(r.exchange, r.heard || 0);
+          data.voice.forEach(function (item) { voiceQueueAdd(r.exchange, item); });
+        }
       };
       if (!bubble || reduced || msg.text.length <= before.length) { wrapUp(); return; }
       // Type the new part at the same fast pace as her pre-written lines.
@@ -1310,6 +1322,7 @@
      supports it on-device and fails the whole session otherwise. */
   var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var SILENCE_MS = 1800, NO_SPEECH_MS = 8000, MAX_LISTEN_MS = 45000, MAX_RESTARTS = 8;
+  var micErrorSaid = false;
   var listen = null;   // the current listen: { before, committed, current, heard, failed, endBy, started, timer, rec }
   function speechLang() {
     for (var i = state.messages.length - 1; i >= 0; i--) {
@@ -1363,6 +1376,8 @@
     };
     rec.onerror = function (e) {
       var code = (e && e.error) || 'unknown';
+      // The exact error, for whoever debugs a mic that "doesn't work" (no words are logged).
+      if (window.console && console.info) console.info('[Tilda voice] recognition error:', code, (e && e.message) || '', 'session', l.restarts, 'heard', l.heard);
       if (code !== 'no-speech' && code !== 'aborted') l.failed = code;
     };
     rec.onend = function () {
@@ -1371,9 +1386,13 @@
       l.current = ''; l.rec = null;
       // Ended on its own (a pause, or iOS's one-shot mode): keep listening in a new session.
       var diedAtOnce = !gotResult && Date.now() - opened < 300;   // e.g. the mic is busy in another tab
+      // Google's speech service drops a session now and then ("network"): try once more, quietly.
+      if (l.failed === 'network' && !l.retriedNetwork && !l.endBy) { l.retriedNetwork = true; l.failed = null; diedAtOnce = false; }
       if (!l.endBy && !l.failed && !diedAtOnce && l.restarts < MAX_RESTARTS && Date.now() - l.started < MAX_LISTEN_MS) {
         l.restarts++;
-        if (openSession(l)) return;
+        // A short gap first: Chrome can refuse a session started the instant the last one ended.
+        setTimeout(function () { if (listen === l && !l.rec && !l.endBy) { if (!openSession(l)) finishListen(l); } }, 250);
+        return;
       }
       finishListen(l);
     };
@@ -1384,11 +1403,15 @@
     if (listen !== l) return;
     listen = null; recognizer = null; clearTimeout(l.timer); clearTimeout(l.maxTimer); setMic(false);
     if (tilda && tilda.gesture === 'listen') tilda.play('idle');
+    // Words already heard win over a late error: send them (a blocked mic hears nothing, so it still reports).
+    if (l.failed && l.heard && l.failed !== 'not-allowed' && l.failed !== 'service-not-allowed') l.failed = null;
     if (l.failed) {
       track('guide-voice-error', { code: l.failed, page: currentPage });
       var line = l.failed === 'not-allowed' || l.failed === 'service-not-allowed' ? TXT.micBlocked : l.failed === 'audio-capture' ? TXT.micMissing : TXT.micNetwork;
-      // Mid-answer, a new chat line would cut into the bubble being typed: use her speech bubble.
-      if (busy) { if (figureBody) quip(line, figureBody); return; }
+      // Mid-answer, a new chat line would cut into the bubble being typed, and the same
+      // error twice is noise: her speech bubble says it then. Once per page in the chat.
+      if (busy || micErrorSaid) { if (figureBody) quip(line, figureBody); return; }
+      micErrorSaid = true;
       say(line, { local: true });
       if (tilda) tilda.play('oops');
       return;
@@ -1424,8 +1447,8 @@
      tap lines, errors) are static mp3s made once by scripts/build-tilda-voice.mjs
      and listed with a hash of their text in assets/audio/tilda/manifest.json, so a
      line whose text changed is skipped until it is recorded again. Live answers
-     come from GET api/speak (worker/src/voice.ts), which only reads out her own
-     saved answer, once. Sound plays through Web Audio, which the mic, speaker,
+     stream with the answer: the Worker voices each sentence as it is written and
+     sends an `audio` event with its saved file (R2, GET api/voice/…), see the queue below. Sound plays through Web Audio, which the mic, speaker,
      send and panel taps unlock (Safari plays nothing that wasn't started by a
      gesture); a page reached by her mid-answer walk may stay silent, quietly.
      Her mouth follows the loudness of what she says. No manifest = no voice at
@@ -1477,8 +1500,12 @@
     setTimeout(function () { done = true; }, 400);
   }
   function speakingRig() { return state.open && tilda ? tilda : mini; }
-  function playBuffer(bytes, run) {
+  function playBuffer(bytes, run, onEnded) {
+    var done = onEnded || noop;
+    var given = false;
+    var gaveUp = setTimeout(function () { if (!given) done(); }, 1500);   // no sound allowed on this page: move on
     withAudio(run, function () {
+      given = true; clearTimeout(gaveUp);
       audioCtx.decodeAudioData(bytes).then(function (buffer) {
         if (run !== voiceRun) return;
         stopSource();
@@ -1487,7 +1514,7 @@
         src.buffer = buffer; src.connect(analyser); analyser.connect(audioCtx.destination);
         var rig = speakingRig(), me = { src: src, rig: rig };
         playing = me;
-        src.onended = function () { if (playing === me) { playing = null; rig.talk(false); } };
+        src.onended = function () { if (playing === me) { playing = null; rig.talk(false); done(); } };
         src.start(0);
         rig.talk(false);
         var samples = new Uint8Array(analyser.fftSize);
@@ -1500,7 +1527,7 @@
           requestAnimationFrame(frame);
         };
         requestAnimationFrame(frame);
-      }).catch(noop);
+      }).catch(function () { done(); });
     });
   }
   function stopSource() {
@@ -1509,7 +1536,7 @@
     try { p.src.stop(); } catch (e) { /* already stopped */ }
     p.rig.talk(false);
   }
-  function stopSpeaking() { voiceRun++; stopSource(); }
+  function stopSpeaking() { voiceRun++; queue = null; stopSource(); }
   /** The same 32-bit FNV-1a hash scripts/build-tilda-voice.mjs writes in the manifest. */
   function textHash(text) {
     var h = 0x811c9dc5;
@@ -1532,23 +1559,38 @@
       .then(function (bytes) { if (bytes && run === voiceRun) playBuffer(bytes, run); })
       .catch(noop);
   }
-  /** One of her live answers, read aloud by the Worker (it waits for the saved answer). */
-  function speakExchange(id) {
-    if (!voiceReady) return;
-    var run = ++voiceRun, tries = 0;
-    track('guide-voice-reply', { page: currentPage, lang: lang });
-    var attempt = function () {
-      fetch('api/speak?exchange=' + encodeURIComponent(id) + '&session=' + encodeURIComponent(state.sessionId), { cache: 'no-store' })
-        .then(function (res) {
-          if (run !== voiceRun) return null;
-          if (res.status === 404 && ++tries < 4) { setTimeout(attempt, 600); return null; }
-          return res.ok ? res.arrayBuffer() : null;
-        })
-        .then(function (bytes) { if (bytes && run === voiceRun) playBuffer(bytes, run); })
-        .catch(noop);
-    };
-    attempt();
+  /* Her answer, sentence by sentence, while it is still being written (owner,
+     2026-12-14: "it should speak as the text is being written and as the user is
+     being guided"). The Worker sends an `audio` event {i, key} for each sentence
+     the moment its audio is ready (saved in R2, so a sentence she said before
+     costs nothing); each file is fetched at once and played strictly in order. */
+  var queue = null;   // { exchange, next, items: { i: Promise<bytes> | 'skip' }, busy, run }
+  function voiceQueueStart(exchangeId, from) {
+    stopSource();
+    queue = { exchange: exchangeId, next: from || 0, items: {}, busy: false, run: ++voiceRun };
   }
+  function voiceQueueAdd(exchangeId, item) {
+    if (!queue || queue.exchange !== exchangeId || item.i < queue.next || queue.items[item.i]) return;
+    queue.items[item.i] = item.skip || typeof item.key !== 'string' || !/^v1\/[0-9a-f]{64}\.(wav|mp3)$/.test(item.key) ? 'skip'
+      : fetch('api/voice/' + item.key).then(function (res) { return res.ok ? res.arrayBuffer() : null; }).catch(function () { return null; });
+    voicePump();
+  }
+  function voicePump() {
+    var q = queue;
+    if (!q || q.busy || q.items[q.next] === undefined) return;
+    var item = q.items[q.next];
+    var advance = function () { if (queue !== q) return; q.busy = false; q.next++; voicePump(); };
+    q.busy = true;
+    if (item === 'skip') { advance(); return; }
+    item.then(function (bytes) {
+      if (queue !== q || q.run !== voiceRun) return;
+      if (!bytes) { advance(); return; }
+      playBuffer(bytes, q.run, advance);
+    });
+  }
+  /** How many of this answer's sentences were heard in full (the next page goes on from there). */
+  function heardSoFar(exchangeId) { return queue && queue.exchange === exchangeId ? queue.next : 0; }
+
   speakerBtn.addEventListener('click', function () {
     unlockAudio();
     var on = voicePref() !== 'on';
