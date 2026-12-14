@@ -12,6 +12,14 @@
  * the visitor is told in the chat that conversations are saved. Rows older than
  * 180 days are deleted by `purgeOldChats` (daily cron).
  *
+ * Saved replies (replycache.ts): the exact same situation (prompt and knowledge,
+ * model, page, language, whole conversation) is answered from the store with no
+ * model call; every clean fresh reply is saved. Her voice (voice.ts): when the
+ * browser asks for it (`voice: true`), each sentence is voiced as soon as it is
+ * written and announced with an `audio` event {i, key}, so she talks while the
+ * answer is still coming; the stream stays open after `done` until the audio is
+ * ready (at most VOICE_WAIT_MS).
+ *
  * Each model round is also sent to PostHog's AI observability as one
  * `$ai_generation` (tokens, cost, latency, and the conversation unless
  * PORTFOLIO_CHAT_POSTHOG_CONTENT is "false"; never the system prompt). See posthog.ts.
@@ -21,8 +29,10 @@ import { SYSTEM_PROMPT } from './prompt';
 import { TOOLS, runTool, type Action } from './tools';
 import { PAGE_KEYS } from '../generated/knowledge';
 import { captureGeneration, posthogContentEnabled, type PostHogEnv, type PostHogMessage } from './posthog';
+import { SentenceSplitter, VoicePipeline, voiceAvailable, voiceSignature, type VoiceEnv, type VoiceItem } from './voice';
+import { findReply, replyKey, saveReply, type ReplyCacheEnv } from './replycache';
 
-export interface ChatEnv extends PostHogEnv {
+export interface ChatEnv extends PostHogEnv, VoiceEnv, ReplyCacheEnv {
   PORTFOLIO_CHAT_ANTHROPIC_API_KEY?: string;
   PORTFOLIO_CHAT_MODEL?: string;
   PORTFOLIO_CHAT_ENABLED?: string;
@@ -32,13 +42,14 @@ export interface ChatEnv extends PostHogEnv {
 }
 
 interface IncomingMessage { role: 'user' | 'assistant'; text: string }
-interface Parsed { messages: IncomingMessage[]; page: string; lang: 'en' | 'ar'; visitorId: string; sessionId: string; exchangeId: string | null }
+interface Parsed { messages: IncomingMessage[]; page: string; lang: 'en' | 'ar'; visitorId: string; sessionId: string; exchangeId: string | null; voice: boolean }
 
 const MAX_TURNS = 12;            // messages of history kept (6 exchanges)
 const MAX_USER_CHARS = 500;
 const MAX_ASSISTANT_CHARS = 1500;
 const MAX_TOOL_ROUNDS = 3;
 const RETENTION_DAYS = 180;
+const VOICE_WAIT_MS = 25_000;    // how long the stream stays open after `done` for her last sentences
 
 // USD per million tokens, for the cost column in the reports. Unknown models log no cost.
 // Haiku 5.5's rate is for prompts up to 100K tokens ($0.50 / $2.50 above that); Tilda's
@@ -96,11 +107,12 @@ function readBody(body: unknown): Parsed | null {
   const page = typeof b.page === 'string' && (PAGE_KEYS as readonly string[]).includes(b.page) ? b.page : 'about';
   const lang = b.lang === 'ar' ? 'ar' : 'en';
   const exchangeId = safeId(b.exchangeId);
-  return { messages, page, lang, visitorId: safeId(b.visitorId), sessionId: safeId(b.sessionId), exchangeId: exchangeId === 'anonymous' ? null : exchangeId };
+  return { messages, page, lang, visitorId: safeId(b.visitorId), sessionId: safeId(b.sessionId), exchangeId: exchangeId === 'anonymous' ? null : exchangeId, voice: b.voice === true };
 }
 
 interface Exchange extends TokenCounts {
   answer: string; actions: Action[]; error: string | null; model: string; firstWordMs: number | null; totalMs: number; clientLeft: boolean;
+  cached: boolean; voiceKeys: VoiceItem[]; voiceChars: number;
 }
 
 async function saveExchange(env: ChatEnv, p: Parsed, country: string | null, x: Exchange) {
@@ -109,11 +121,12 @@ async function saveExchange(env: ChatEnv, p: Parsed, country: string | null, x: 
   try {
     await env.CHAT_DB.prepare(
       'INSERT INTO chat_messages (visitor_id, session_id, page, lang, country, question, answer, actions, error, model, ' +
-      'input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_usd, first_word_ms, total_ms, exchange_id, client_left) ' +
-      'VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19)'
+      'input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_usd, first_word_ms, total_ms, exchange_id, client_left, ' +
+      'voice_keys, voice_chars, cached) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,?20,?21,?22)'
     ).bind(p.visitorId, p.sessionId, p.page, p.lang, country, p.messages[p.messages.length - 1].text, x.answer || null,
       x.actions.length ? JSON.stringify(x.actions) : null, x.error, x.model, x.input, x.output, x.cacheRead, x.cacheWrite,
-      cost, x.firstWordMs, x.totalMs, p.exchangeId, x.clientLeft ? 1 : 0).run();
+      x.cached ? 0 : cost, x.firstWordMs, x.totalMs, p.exchangeId, x.clientLeft ? 1 : 0,
+      x.voiceKeys.length ? JSON.stringify(x.voiceKeys) : null, x.voiceKeys.length ? x.voiceChars : null, x.cached ? 1 : 0).run();
   } catch (error) {
     console.log(JSON.stringify({ chat: 'log-failed', message: String((error as Error).message).slice(0, 200) }));
   }
@@ -153,12 +166,13 @@ export async function handleChatResult(request: Request, env: ChatEnv): Promise<
   const exchangeId = safeId(url.searchParams.get('exchange')), sessionId = safeId(url.searchParams.get('session'));
   if (exchangeId === 'anonymous' || sessionId === 'anonymous') return json(400, { error: 'bad_request' });
   if (!env.CHAT_DB) return json(503, { error: 'unavailable' });
-  const row = await env.CHAT_DB.prepare('SELECT answer, actions, error FROM chat_messages WHERE exchange_id = ?1 AND session_id = ?2 LIMIT 1')
-    .bind(exchangeId, sessionId).first<{ answer: string | null; actions: string | null; error: string | null }>();
+  const row = await env.CHAT_DB.prepare('SELECT answer, actions, error, voice_keys FROM chat_messages WHERE exchange_id = ?1 AND session_id = ?2 LIMIT 1')
+    .bind(exchangeId, sessionId).first<{ answer: string | null; actions: string | null; error: string | null; voice_keys: string | null }>();
   if (!row) return json(404, { pending: true });
-  let actions: unknown = [];
+  let actions: unknown = [], voice: unknown = [];
   try { actions = row.actions ? JSON.parse(row.actions) : []; } catch { actions = []; }
-  return json(200, { answer: row.answer || '', actions, error: row.error });
+  try { voice = row.voice_keys ? JSON.parse(row.voice_keys) : []; } catch { voice = []; }
+  return json(200, { answer: row.answer || '', actions, error: row.error, voice });
 }
 
 export async function handleChat(request: Request, env: ChatEnv, ctx: ExecutionContext): Promise<Response> {
@@ -190,6 +204,44 @@ export async function handleChat(request: Request, env: ChatEnv, ctx: ExecutionC
     writer.write(encoder.encode('event: ' + event + '\ndata: ' + JSON.stringify(data) + '\n\n')).catch(() => { clientGone = true; });
   };
 
+  // Her voice for this answer (the browser asks when her speaker is on), and the saved reply, if any.
+  const chatModel = env.PORTFOLIO_CHAT_MODEL || 'claude-haiku-5-5';
+  const pipeline = p.voice && voiceAvailable(env) ? new VoicePipeline(env, send) : null;
+  const splitter = new SentenceSplitter();
+  const cacheKey = await replyKey(chatModel, p.page, p.lang, p.messages);
+  const saved = await findReply(env, cacheKey);
+  const responseHeaders = { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
+  if (saved) {
+    // A saved reply: the same words, moves and (when it was spoken before) the same audio, with no model call.
+    ctx.waitUntil((async () => {
+      const started = Date.now();
+      const x: Exchange = { answer: saved.answer, actions: [], error: null, model: chatModel, input: 0, output: 0, cacheRead: 0, cacheWrite: 0,
+        firstWordMs: 0, totalMs: 0, clientLeft: false, cached: true, voiceKeys: [], voiceChars: 0 };
+      try {
+        const first = /^[\s\S]*?[.!?؟](?=\s)|^[\s\S]+?\n/.exec(saved.answer);
+        const opening = first ? first[0] : saved.answer, rest = saved.answer.slice(opening.length);
+        send('text', { t: opening });
+        for (const action of saved.actions) { x.actions.push(action); send('action', action); }
+        for (let i = 0; i < rest.length; i += 40) send('text', { t: rest.slice(i, i + 40) });   // every character, spaces included
+        if (pipeline) {
+          if (saved.voice && saved.voice.signature === voiceSignature(env) && saved.voice.items.length) pipeline.replay(saved.voice.items);
+          else for (const sentence of [...splitter.push(saved.answer), ...splitter.flush()]) pipeline.add(sentence);
+        }
+        send('done', {});
+        if (pipeline) await pipeline.settle(VOICE_WAIT_MS);
+      } finally {
+        x.clientLeft = clientGone;
+        writer.close().catch(() => { /* visitor left */ });
+        x.totalMs = Date.now() - started;
+        if (pipeline) { x.voiceKeys = pipeline.items; x.voiceChars = pipeline.generatedChars; }
+        await saveExchange(env, p, country, x);
+        if (pipeline && pipeline.generatedChars) await saveReply(env, cacheKey, p.page, p.lang, { answer: saved.answer, actions: saved.actions, voice: { signature: voiceSignature(env), items: pipeline.items } });
+        console.log(JSON.stringify({ chat: 'cache-hit', voice: !!pipeline, generatedChars: pipeline ? pipeline.generatedChars : 0 }));
+      }
+    })());
+    return new Response(readable, { headers: responseHeaders });
+  }
+
   // The per-request context goes in the last user turn, after the cached system prompt.
   const apiMessages: Anthropic.Beta.BetaMessageParam[] = p.messages.map((m, i) => ({
     role: m.role,
@@ -198,8 +250,9 @@ export async function handleChat(request: Request, env: ChatEnv, ctx: ExecutionC
 
   const run = async () => {
     const started = Date.now();
-    const model = env.PORTFOLIO_CHAT_MODEL || 'claude-haiku-5-5';
-    const x: Exchange = { answer: '', actions: [], error: null, model, input: 0, output: 0, cacheRead: 0, cacheWrite: 0, firstWordMs: null, totalMs: 0, clientLeft: false };
+    const model = chatModel;
+    const x: Exchange = { answer: '', actions: [], error: null, model, input: 0, output: 0, cacheRead: 0, cacheWrite: 0, firstWordMs: null, totalMs: 0, clientLeft: false,
+      cached: false, voiceKeys: [], voiceChars: 0 };
     const client = new Anthropic({ apiKey: env.PORTFOLIO_CHAT_ANTHROPIC_API_KEY, maxRetries: 1, timeout: 30_000 });
 
     // PostHog: one trace per exchange, one generation per round. Its input is the
@@ -273,11 +326,15 @@ export async function handleChat(request: Request, env: ChatEnv, ctx: ExecutionC
           if (roundFirstTokenMs === null) roundFirstTokenMs = Date.now() - roundStarted;
           x.answer += delta;
           send('text', { t: delta });
+          if (pipeline) for (const sentence of splitter.push(delta)) pipeline.add(sentence);   // talk while writing
         });
         // Run each tool the moment its block is complete, so the browser can walk
         // and point while the answer is still being written (owner, 2026-12-10).
         const outcomes = new Map<string, ReturnType<typeof runTool>>();
         stream.on('contentBlock', block => {
+          // A finished text block is a natural pause (her opening line, before she moves): voice it now
+          // rather than waiting for the next words, which only come after the move.
+          if (block.type === 'text' && pipeline) { for (const sentence of splitter.flush()) pipeline.add(sentence); return; }
           if (block.type !== 'tool_use') return;
           const outcome = runTool(block.name, (block.input || {}) as Record<string, unknown>);
           outcomes.set(block.id, outcome);
@@ -323,7 +380,9 @@ export async function handleChat(request: Request, env: ChatEnv, ctx: ExecutionC
         conversationForPostHog.push(toPostHogOutput(final.content));
         conversationForPostHog.push({ role: 'user', content: results.map(r => ({ type: 'text' as const, text: '[tool result] ' + r.content })) });
       }
+      if (pipeline) for (const sentence of splitter.flush()) pipeline.add(sentence);
       send('done', {});
+      if (pipeline) await pipeline.settle(VOICE_WAIT_MS);   // her last sentences still go out on this stream
     } catch (error) {
       const code = error instanceof Anthropic.RateLimitError ? 'rate_limited' : 'unavailable';
       x.error = code;
@@ -334,12 +393,16 @@ export async function handleChat(request: Request, env: ChatEnv, ctx: ExecutionC
       x.clientLeft = clientGone;
       writer.close().catch(() => { /* visitor left */ });
       x.totalMs = Date.now() - started;
+      if (pipeline) { x.voiceKeys = pipeline.items; x.voiceChars = pipeline.generatedChars; }
       await saveExchange(env, p, country, x);
+      // Save a clean reply (and its audio) so the same situation never needs the model again.
+      if (!x.error && x.answer.trim()) {
+        await saveReply(env, cacheKey, p.page, p.lang, { answer: x.answer, actions: x.actions,
+          voice: pipeline && pipeline.items.length ? { signature: voiceSignature(env), items: pipeline.items } : null });
+      }
     }
   };
   ctx.waitUntil(run());
 
-  return new Response(readable, {
-    headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
-  });
+  return new Response(readable, { headers: responseHeaders });
 }

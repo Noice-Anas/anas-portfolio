@@ -1,4 +1,9 @@
 # Copy to .dev.vars (gitignored) for `npx wrangler dev`.
 # Production: npx wrangler secret put PORTFOLIO_CHAT_ANTHROPIC_API_KEY
+#             npx wrangler secret put PORTFOLIO_CHAT_ORQ_API_KEY   (Tilda's voice, through orq.ai)
+# ElevenLabs and Inworld: only for the voice script's other modes (local).
 PORTFOLIO_CHAT_ANTHROPIC_API_KEY=
 PORTFOLIO_CHAT_OPENAI_API_KEY=
+PORTFOLIO_CHAT_ELEVENLABS_API_KEY=
+PORTFOLIO_CHAT_INWORLD_API_KEY=
+PORTFOLIO_CHAT_ORQ_API_KEY=

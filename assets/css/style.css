@@ -1156,7 +1156,7 @@ html.tilda-nav::view-transition-old(root), html.tilda-nav::view-transition-new(r
   #GUIDE — Tilda, Anas's AI assistant (assets/js/guide.js + tilda-character.js)
   A corner button (live mini Tilda) and a chat panel with the full-body Tilda
   standing on it. Mascot exception to the accent budget: her title-bar dot, shoe
-  soles, blush, hearts and glove twinkle are vermilion. In the panel, vermilion
+  soles, blush, hearts, anger steam and glove twinkle are vermilion. In the panel, vermilion
   stays on the one primary (send) and the ring on the section she points at.
 \*-----------------------------------*/
 
@@ -1179,6 +1179,7 @@ html.lb-open .tilda { visibility: hidden; }
 /* The corner button IS Tilda: the full standing character, no circle behind her. */
 .tilda-launcher {
   display: block; width: 110px; height: 132px; padding: 0; overflow: visible;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;   /* she can be picked up and carried */
   background: none; border: 0; border-radius: var(--r); cursor: pointer;
   transition: transform var(--dur-fast) var(--ease-out);
 }
@@ -1212,7 +1213,14 @@ html.lb-open .tilda { visibility: hidden; }
 .tilda-panel:focus { outline: none; }
 /* The full-body Tilda stands on the panel's top edge. */
 /* On the outer corner, so she covers as little of the page as possible (mirrors in RTL). */
-.tilda-figure { position: absolute; bottom: calc(100% - 8px); inset-inline-end: 14px; width: 96px; height: 115px; pointer-events: none; }
+.tilda-figure { position: absolute; bottom: calc(100% - 8px); inset-inline-end: 14px; width: 96px; height: 115px; pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+/* Only her drawn body catches taps and grabs, never the empty box around her
+   (it would block the page behind). Her shadow stays out of it. */
+.tilda-figure .g-root { pointer-events: auto; cursor: grab; }
+/* Carried, falling or walking home: above the panel's content. */
+.tilda-figure.is-moving, .tilda-walker.is-moving { z-index: 5; }
+.is-held .g-shadow, .is-airborne .g-shadow { opacity: 0; }   /* no shadow on the ground while she is in the air */
+html.tilda-grabbing, html.tilda-grabbing * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
 .tilda-figure svg { width: 100%; height: 100%; overflow: visible; }
 [dir="rtl"] .tilda-figure svg, [dir="rtl"] .tilda-launcher svg { transform: scaleX(-1); }
 
@@ -1226,6 +1234,7 @@ html.lb-open .tilda { visibility: hidden; }
 .tilda-title span { font-size: var(--t-label); color: color-mix(in srgb, var(--canvas) 72%, var(--ink)); }
 .tilda-head-actions { display: flex; gap: 2px; }
 .tilda-icon-btn:hover { background: color-mix(in srgb, var(--canvas) 14%, var(--ink)); }
+.tilda-icon-btn[hidden] { display: none; }
 .tilda-icon-btn:focus-visible { outline: 2px solid var(--canvas); outline-offset: 1px; }
 
 .tilda-log { flex: 1 1 auto; overflow-y: auto; padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-3); overscroll-behavior: contain; }
@@ -1278,6 +1287,29 @@ html.lb-open .tilda { visibility: hidden; }
 .tilda-send:hover { background: var(--accent-press); }
 .tilda-send:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 [dir="rtl"] .tilda-send .icon { transform: scaleX(-1); }
+/* The mic: ink, never a second vermilion fill (send is the one primary). While it
+   listens it turns solid ink with a pulsing ring. */
+.tilda-mic {
+  display: grid; place-items: center; width: 42px; height: 42px; flex: none; padding: 0; font-size: 20px;
+  color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r); cursor: pointer;
+}
+.tilda-mic:hover { background: var(--wash); }
+.tilda-mic:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tilda-mic.is-listening { color: var(--canvas); background: var(--ink); border-color: var(--ink); animation: tildaMic 1.2s var(--ease-out) infinite; }
+@keyframes tildaMic {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ink) 35%, transparent); }
+  to { box-shadow: 0 0 0 10px transparent; }
+}
+/* Her speech bubble for taps and carrying, placed over her head by guide.js. */
+.tilda-quip {
+  position: fixed; z-index: 6; left: 0; top: 0; transform: translate(-50%, -100%);
+  max-width: 200px; padding: 6px 12px; font-size: var(--t-label); font-weight: 600; line-height: 1.35; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r); box-shadow: var(--float);
+  pointer-events: none; white-space: nowrap;
+}
+.tilda-quip[hidden] { display: none; }
+.tilda-quip.is-pop { animation: tildaQuip 260ms cubic-bezier(.3,1.5,.5,1); }
+@keyframes tildaQuip { from { transform: translate(-50%, -80%) scale(.6); opacity: 0; } }
 .tilda-small { margin: 0; padding: 6px var(--s-3) var(--s-3); font-size: 11.5px; line-height: 1.4; color: var(--ink-2); }
 .tilda-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -1338,6 +1370,8 @@ html.lb-open .tilda { visibility: hidden; }
 .tilda .t-face-fill { fill: var(--surface); }
 .tilda .t-face-thin { stroke: var(--surface); stroke-width: 3.6; stroke-linecap: round; fill: none; }
 .tilda .t-blush { fill: var(--accent); opacity: .85; }
+.tilda .t-teeth { stroke: var(--screen); stroke-width: 1.6; fill: none; }
+.tilda .t-steam { fill: var(--accent); opacity: .75; }
 .tilda .t-z { stroke: var(--ink-2); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; fill: none; }
 .tilda .t-kb { fill: var(--surface); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
 .tilda .t-key { fill: var(--line); transition: fill .08s; }
