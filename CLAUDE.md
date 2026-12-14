@@ -452,10 +452,12 @@ README) — not part of this repo.
   gesture); where sound is blocked the queue moves on quietly. Her mouth follows
   the loudness (`rig.speakLevel`). She stops talking on a new question, the mic,
   close, restart and page change. The small print adds `TXT.smallSpeech` once the
-  voice exists. **Production needs**: R2 switched on for the Cloudflare account
-  (dashboard, once) and the bucket created (`npx wrangler r2 bucket create
-  noiceanas-tilda-voice`), the secret `PORTFOLIO_CHAT_ORQ_API_KEY` (set
-  2026-12-14), and migrations `0003`/`0004` (the deploy workflow applies them).
+  voice exists. **Production**: R2 is on and the bucket `noiceanas-tilda-voice`
+  exists (both 2026-12-14), the secret `PORTFOLIO_CHAT_ORQ_API_KEY` is set
+  (2026-12-14), migrations `0003`/`0004` are applied by the deploy workflow, and
+  the workflow's `CLOUDFLARE_API_TOKEN` has **Workers R2 Storage Edit** (added by
+  the owner 2026-12-14; without it the deploy can fail on the R2 binding). orq.ai is also noted in `~/Desktop/Projects/github-repo-tryouts/
+  research/orq-ai-router-for-voice.md` (the owner: "orq.ai is amazing").
   **Mic errors**: the exact recognition error is logged to the console
   (`[Tilda voice] recognition error`), a "network" drop is retried once, words
   already heard are sent despite a late error, sessions restart after a 250 ms
