@@ -229,8 +229,14 @@ README) — not part of this repo.
 - **`wrangler.jsonc`** serves `_site/` as static assets (`html_handling:
   auto-trailing-slash`, `not_found_handling: 404-page`). Only the paths in
   `run_worker_first` wake **`worker/src/index.ts`**: `/api/*` (the guide's chat),
-  `/relay/*` (the PostHog proxy, see **Analytics**) and `/index-ar.html` /
-  `/*/index-ar.html`. The Arabic canonicals,
+  `/relay/*` (the PostHog proxy, see **Analytics**), `/assets/video/*` (byte
+  ranges, below) and `/index-ar.html` / `/*/index-ar.html`. **Videos need the
+  Worker:** static assets answer a `Range` request with `200` and the whole file
+  (a documented Workers limit), and Safari will not play MP4 without `206`, so
+  `worker/src/video-range.ts` fetches the asset and returns the bytes asked for
+  (`206` + `Content-Range`, `416` past the end, a `304` or a plain `200` passed
+  through). `wrangler dev` shows the same; the plain `preview-server.py` sends no
+  ranges, so judge Safari only through the Worker. The Arabic canonicals,
   hreflang and sitemap all end in `index-ar.html`; Cloudflare's asset router would
   307 those to `/index-ar`, so the Worker fetches the extensionless asset and
   answers the `.html` URL with a 200, as GitHub did. **Don't change the canonical
@@ -488,7 +494,24 @@ README) — not part of this repo.
   **highlighted**: first under "Selected work" on Home and first card in Projects
   (`data-category="fullstack"`), with a `.launch-flag` ("Live on this site"), and
   its primary button is a `[data-tilda-open]` link that opens her chat (handled in
-  `guide.js`). Sections: Overview, My role, What shipped, "How I built it"
+  `guide.js`). **Her cartoon (owner, 2026-12-15)** sits beside the title and facts on
+  wide panels (`.pd-top`, container ≥ 58rem) and under the facts on narrow ones: an
+  81 s vertical Arabic ink cartoon with a narrator, `assets/video/tilda-cartoon.mp4`
+  (720×1280 H.264 CRF 28, mono AAC 64k, `+faststart`, 8.2 MB; Workers assets cap a
+  file at 25 MiB) and poster `assets/images/tilda-cartoon-poster.webp`, re-encoded
+  from `~/Desktop/Projects/github-repo-tryouts/portfolio-toon/renders/short.mp4`.
+  `muted playsinline` stay in the HTML (iOS autoplays only then); `tildaFilm()` in
+  `script.js` plays it muted once a quarter of it is on screen, pauses it when it
+  leaves, skips autoplay for reduced motion and Save-Data, and its button
+  (`[data-tilda-film-full]`, `pd.tilda.filmFull`) restarts it full screen with
+  sound (`webkitEnterFullscreen` on iOS), mutes it again on exit and fires
+  `tilda-film-sound`, which makes Tilda stop talking. The page's Escape handler
+  ignores Escape while anything is full screen. **Tilda guides to it:** on this page
+  her nudge is `nudgeFilm` and tapping it points at the film; "What can you do?",
+  "Just looking around" and the end of the tour offer a "Show me your cartoon" chip
+  (`intentFilm`, intent `film`), which says `replyFilm` (voiced) and walks to
+  `project-tilda` / `key:pd.tilda.filmT`; the model finds it through her knowledge
+  base (no prompt change). Sections: Overview, My role, What shipped, "How I built it"
   (`pd.tilda.howT`), Worth a closer look, Screens. Screenshots are real answers from
   the local site, cropped to leave out the profile card (phone number):
   `project-tilda.webp` (pointing at a section, chat open), `tilda-phone-ar.webp`
@@ -847,7 +870,8 @@ property. Umami tagging is split in two, and
 
 `npm test` = `npm run build` + **Playwright** (`playwright.config.cjs`,
 `tests/portfolio.spec.cjs`), which serves **`_site/`** on `127.0.0.1:8765` and
-runs 36 tests (the last 12 are Tilda's: intents and point-after-navigation, a
+runs 37 tests (the last 13 are Tilda's: her cartoon (muted inline autoplay attributes, the
+full-screen button stubbed, the film chip walking from Home to it and pointing), intents and point-after-navigation, a
 streamed answer with a rejected bogus action, an answer that starts on one page
 and is finished by the next (`/api/chat/result` mocked), the tour fallback when the
 chat is down, the phone full-screen chat at 390px (no navigation until the visitor

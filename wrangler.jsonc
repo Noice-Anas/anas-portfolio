@@ -18,7 +18,9 @@
     // auto-trailing-slash would 307 those to /index-ar, so the Worker serves
     // them itself with a 200 and the indexed URLs stay exactly as they are.
     // /relay/* is the first-party PostHog proxy (worker/src/analytics-proxy.ts).
-    "run_worker_first": ["/api/*", "/relay/*", "/index-ar.html", "/*/index-ar.html"]
+    // /assets/video/* gets byte ranges (206) from the Worker: static assets always answer
+    // a Range request with the whole file, and Safari won't play video without ranges.
+    "run_worker_first": ["/api/*", "/relay/*", "/assets/video/*", "/index-ar.html", "/*/index-ar.html"]
   },
   // The SDK runs on the edge; nodejs_compat covers the few Node APIs it touches.
   "compatibility_flags": ["nodejs_compat"],
