@@ -228,8 +228,9 @@ README) — not part of this repo.
   The Cloudflare Claude Code plugin is signed in with read scopes plus DNS write.
 - **`wrangler.jsonc`** serves `_site/` as static assets (`html_handling:
   auto-trailing-slash`, `not_found_handling: 404-page`). Only the paths in
-  `run_worker_first` wake **`worker/src/index.ts`**: `/api/*` (the guide's chat,
-  still to come) and `/index-ar.html` / `/*/index-ar.html`. The Arabic canonicals,
+  `run_worker_first` wake **`worker/src/index.ts`**: `/api/*` (the guide's chat),
+  `/relay/*` (the PostHog proxy, see **Analytics**) and `/index-ar.html` /
+  `/*/index-ar.html`. The Arabic canonicals,
   hreflang and sitemap all end in `index-ar.html`; Cloudflare's asset router would
   307 those to `/index-ar`, so the Worker fetches the extensionless asset and
   answers the `.html` URL with a 200, as GitHub did. **Don't change the canonical
@@ -237,7 +238,7 @@ README) — not part of this repo.
 - **`_headers`** (copied into `_site/` by `build-site.js`): fonts cache 30 days,
   images 1 day; HTML/CSS/JS keep Cloudflare's default `max-age=0,
   must-revalidate` + ETag (file names aren't fingerprinted). `robots.txt`
-  disallows `/api/`. `CNAME` / `.nojekyll` still ship until the cutover.
+  disallows `/api/` and `/relay/`. `CNAME` / `.nojekyll` still ship until the cutover.
 - **Secrets:** the chat key lives in a gitignored `.dev.vars` (`chmod 600`) for
   `wrangler dev`, and as the Worker secret `PORTFOLIO_CHAT_ANTHROPIC_API_KEY` in
   production (`npx wrangler secret put PORTFOLIO_CHAT_ANTHROPIC_API_KEY`).
@@ -774,13 +775,32 @@ Clarity** (session recordings + heatmaps, added 2026-12-01, project
 **PostHog** (EU cloud, `https://eu.i.posthog.com`; the project key is public by
 design). GA4 and PostHog are loaded by `assets/js/track.js` (on every page,
 including the standalone ones), late like Clarity, and skipped for automated
-browsers. PostHog's session replay is off (Clarity records), and it registers
-`tilda_visitor_id` so its journeys join Tilda's D1 chat log. The chat Worker
+browsers. **PostHog's session replay is on too since 2026-12-15** (owner: both
+recorders run; it was off in code with `disable_session_recording: true`, which
+overrode the dashboard's "Recording is on"). Its switch and sampling now live in
+the PostHog project settings, not in `track.js`. **The browser reaches PostHog
+through a first-party reverse proxy since 2026-12-15** (owner: "so we collect even
+on browsers that have ad blockers"): `track.js` sets `api_host: '/relay'` and
+`ui_host: 'https://eu.posthog.com'`, and `worker/src/analytics-proxy.ts` (in the
+site Worker, `run_worker_first` `/relay/*`) forwards `/relay/static/*` and
+`/relay/array/*` to `eu-assets.i.posthog.com` (kept in Cloudflare's cache) and
+everything else to `eu.i.posthog.com`, with the visitor's IP in
+`X-Forwarded-For` (GeoIP), the site's cookies stripped and only `Bearer ph?_`
+Authorization headers kept (PostHog's Cloudflare guide). It is our own Worker
+path, not PostHog's managed proxy (no subdomain, no extra DNS). Keep the path
+name neutral (blocklists match "posthog", "analytics", "track", "ingest"). Each
+proxied request is a Worker invocation (free plan: 100k a day). The plain
+`preview-server.py` has no `/relay/`, so PostHog stays silent in that preview;
+use `npm run preview:cloudflare` to try it. The chat Worker's server-side
+`$ai_generation` events still go straight to `PORTFOLIO_CHAT_POSTHOG_HOST` (no
+blocker there). It registers
+`tilda_visitor_id`, so its journeys and replays join Tilda's D1 chat log. The chat Worker
 also sends every Claude round to PostHog's AI observability (`$ai_generation`,
 carrying the same `tilda_visitor_id`; never the system prompt), see **PostHog
 AI observability** under the Cloudflare section. **PostHog drops
 events from user agents that look like bots, Playwright included**: check it
-from a real browser, or send a test event to `/i/v0/e/`. GA4 sets cookies. Both sit on every page: the `index.html` template (so every
+from a real browser, or send a test event to `/i/v0/e/` (in a Playwright check,
+`posthog.set_config({ opt_out_useragent_filter: true })` lets one through). GA4 sets cookies. Both sit on every page: the `index.html` template (so every
 generated route, EN and AR), `/working-with-me/`, `/portfolio-pricing/` and
 `404.html`.
 

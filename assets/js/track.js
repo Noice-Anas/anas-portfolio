@@ -22,7 +22,10 @@
   'use strict';
   var CONFIG = {
     posthogKey: 'phc_woXYvnyddX72uTyzPhesftPShBB5sAssaxELHHAa7n9r',  // public project key (meant for browsers)
-    posthogHost: 'https://eu.i.posthog.com',                          // the project lives in PostHog's EU cloud
+    // First-party proxy on this site's Worker (worker/src/analytics-proxy.ts), so ad blockers
+    // that drop *.posthog.com still let events and replays through. The project is in the EU cloud.
+    posthogHost: '/relay',
+    posthogUiHost: 'https://eu.posthog.com',
     ga4Id: 'G-GWHC04N6HS'
   };
 
@@ -55,9 +58,11 @@
     /* eslint-enable */
     window.posthog.init(key, {
       api_host: host,
-      defaults: '2026-08-30',
-      // Clarity already records sessions; keep PostHog's replay off so its quota goes to events.
-      disable_session_recording: true
+      ui_host: CONFIG.posthogUiHost,
+      defaults: '2026-08-30'
+      // Session replay is on (owner, 2026-12-15) alongside Clarity: PostHog's recordings carry
+      // tilda_visitor_id, so a visit can be watched next to its Tilda chat. The on/off switch and
+      // sampling live in the PostHog project settings (Session replay), not here.
     });
     // Join PostHog journeys with Tilda's chat log (same anonymous id as in D1).
     try { var tildaId = localStorage.getItem('tilda-visitor'); if (tildaId) window.posthog.register({ tilda_visitor_id: tildaId }); } catch (e) { /* storage denied */ }
