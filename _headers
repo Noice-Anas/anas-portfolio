@@ -14,6 +14,9 @@
 /assets/images/*
   Cache-Control: public, max-age=86400
 
+/assets/video/*
+  Cache-Control: public, max-age=86400
+
 # Preview hosts (the same site before the noiceanas.com cutover): keep them out
 # of search results. These rules never match noiceanas.com itself.
 https://preview.noiceanas.com/*

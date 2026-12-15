@@ -36,7 +36,7 @@ const AUDIO_DIR = join(ROOT, 'assets', 'audio', 'tilda');
 // Her lines that get a recording (keys of TXT in assets/js/guide.js).
 const VOICE_LINES = ['greet', 'back', 'replyCV', 'replyAbilities', 'replyHiring', 'replyClient', 'replyBrowsing',
   'tour1', 'tour2', 'tour3', 'tour4', 'tourDone', 'errBusy', 'errDown', 'errRefused', 'micBlocked', 'micMissing', 'micNetwork',
-  'quipTap1', 'quipTap2', 'quipTap3', 'quipAngry', 'quipAngrier', 'quipForgive', 'quipGrab', 'quipLand'];
+  'quipTap1', 'quipTap2', 'quipTap3', 'quipAngry', 'quipAngrier', 'quipForgive', 'quipGrab', 'quipLand', 'replyFilm'];
 // Eleven v3 audio tags for the playful lines (only sent when the line model is eleven_v3).
 const V3_TAGS = { quipTap1: '[giggles] ', quipTap2: '[excited] ', quipTap3: '[sighs] ', quipAngry: '[annoyed] ',
   quipAngrier: '[angry] ', quipForgive: '[sighs] ', quipGrab: '[surprised] ', greet: '[cheerful] ', tourDone: '[happy] ' };
