@@ -467,7 +467,8 @@ if (staticRoute) {
 document.addEventListener('keydown', e => {
   // The lightbox and Tilda's chat panel each take Esc first (one Esc closes them).
   const root = document.documentElement;
-  if (e.key !== 'Escape' || root.classList.contains('lb-open') || root.classList.contains('tilda-open')) return;
+  // A full-screen video (Tilda's cartoon) owns Escape too: it only leaves full screen.
+  if (e.key !== 'Escape' || root.classList.contains('lb-open') || root.classList.contains('tilda-open') || document.fullscreenElement || document.webkitFullscreenElement) return;
   if (currentPage.startsWith('project-')) closeProjectDetail();
 });
 
@@ -843,5 +844,61 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
   const langToggle = document.querySelector('[data-lang-toggle]');
   if (langToggle) langToggle.addEventListener('click', () => {
     if (!overlay.hidden) { labelControls(); render(); }
+  });
+})();
+
+/**
+ * Tilda's cartoon on her case study (owner, 2026-12-15): `video[data-tilda-film]`.
+ *
+ * "Start it as soon as the visitor enters": it plays MUTED the moment it is on
+ * screen, because browsers only allow sound after a tap (`muted` and
+ * `playsinline` sit in the HTML, as iOS requires). It pauses when scrolled away
+ * and picks up again when back. Reduced motion or Save-Data: no autoplay, the
+ * poster and the native controls wait for a tap.
+ *
+ * `[data-tilda-film-full]` is the tap that may play sound: it restarts the film
+ * full screen with sound (iOS: webkitEnterFullscreen, its only video full
+ * screen) and tells Tilda to stop talking (`tilda-film-sound`, guide.js).
+ * Leaving full screen mutes it again, back to the silent loop.
+ */
+(function tildaFilm() {
+  const video = document.querySelector('video[data-tilda-film]');
+  if (!video) return;
+  const fullButton = document.querySelector('[data-tilda-film-full]');
+  const saveData = !!(navigator.connection && navigator.connection.saveData);
+  const autoplay = !reduceMotion && !saveData;
+  let pausedByScroll = false;
+  let watchingFullScreen = false;
+
+  const play = () => { const p = video.play(); if (p && p.catch) p.catch(() => {}); };
+
+  if (autoplay && 'IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => {
+      const visible = entries[entries.length - 1].isIntersecting;
+      if (visible && (pausedByScroll || video.currentTime === 0) && video.paused) { pausedByScroll = false; video.preload = 'auto'; play(); }
+      else if (!visible && !video.paused && !watchingFullScreen) { pausedByScroll = true; video.pause(); }
+    }, { threshold: 0.25 }).observe(video);
+  }
+
+  const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+  const leaveFullScreen = () => {
+    if (!watchingFullScreen) return;
+    watchingFullScreen = false;
+    video.muted = true;
+    if (!autoplay) video.pause();
+  };
+  document.addEventListener('fullscreenchange', () => { if (!fullscreenElement()) leaveFullScreen(); });
+  document.addEventListener('webkitfullscreenchange', () => { if (!fullscreenElement()) leaveFullScreen(); });
+  video.addEventListener('webkitendfullscreen', leaveFullScreen); // iOS
+
+  if (fullButton) fullButton.addEventListener('click', () => {
+    document.dispatchEvent(new CustomEvent('tilda-film-sound'));
+    watchingFullScreen = true;
+    video.currentTime = 0;
+    video.muted = false;
+    play();
+    if (video.requestFullscreen) video.requestFullscreen().catch(() => {});
+    else if (video.webkitRequestFullscreen) video.webkitRequestFullscreen();
+    else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
   });
 })();

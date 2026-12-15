@@ -8,6 +8,7 @@ import { handleChat, handleChatResult, purgeOldChats, type ChatEnv } from './cha
 import { handleVoiceFile, type VoiceEnv } from './voice';
 import { purgeOldReplies } from './replycache';
 import { ANALYTICS_PROXY_PREFIX, handleAnalyticsProxy } from './analytics-proxy';
+import { serveVideoWithRanges } from './video-range';
 
 export interface Env extends ChatEnv, VoiceEnv {
   ASSETS: Fetcher;
@@ -34,6 +35,7 @@ export default {
     if (url.pathname.startsWith('/api/voice/')) return handleVoiceFile(request, env, url.pathname.slice('/api/voice/'.length));
     if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
     if (url.pathname.startsWith(ANALYTICS_PROXY_PREFIX + '/')) return handleAnalyticsProxy(request, url, ctx);
+    if (url.pathname.startsWith('/assets/video/')) return serveVideoWithRanges(request, env.ASSETS);
     return env.ASSETS.fetch(request);
   },
   // Daily cron (wrangler.jsonc "triggers"): drop chat rows past the retention window.
