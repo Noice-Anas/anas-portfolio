@@ -26,7 +26,8 @@
     'project-seedance': 'projects/seedance-studio/',
     'project-sferecli': 'projects/sfere-cli/',
     'project-wanas': 'projects/wanas-tea/',
-    'project-ibraheem': 'projects/ibraheem/'
+    'project-ibraheem': 'projects/ibraheem/',
+    'project-tilda': 'projects/tilda/'
   };
   return Object.fromEntries(Object.entries(paths).map(([page, path]) => [page, {
     en: path,
