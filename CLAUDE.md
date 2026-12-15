@@ -481,6 +481,18 @@ README) — not part of this repo.
   `add`, `design`, `save`, `compare`, `lines-elevenlabs`) stay for a paid plan.
   Everything that calls a provider spends credit, so it is manual, never in
   `npm run build`.
+- **Her own case study (owner, 2026-12-15): `/projects/tilda/`** ("Tilda, my AI
+  assistant", route `project-tilda`, keys `title/cat/part/flag/desc/seo.tilda`,
+  `feat.tilda.*`, `pd.tilda.*`, `fact.langs`, images `image.174-176`). It is
+  **highlighted**: first under "Selected work" on Home and first card in Projects
+  (`data-category="fullstack"`), with a `.launch-flag` ("Live on this site"), and
+  its primary button is a `[data-tilda-open]` link that opens her chat (handled in
+  `guide.js`). Sections: Overview, My role, What shipped, "How I built it"
+  (`pd.tilda.howT`), Worth a closer look, Screens. Screenshots are real answers from
+  the local site, cropped to leave out the profile card (phone number):
+  `project-tilda.webp` (pointing at a section, chat open), `tilda-phone-ar.webp`
+  (Arabic phone chat), `tilda-angry.webp` (fourth tap). When her features change,
+  update this page too; she reads it herself (it is in her knowledge base).
 - **Every chat exchange is saved (owner's decision, 2026-12-09)** to Cloudflare D1
   `noiceanas-chat` (binding `CHAT_DB`, table `chat_messages`, migrations in
   `worker/migrations/`): anonymous visitor id + session id from the browser,
@@ -840,7 +852,7 @@ PostHog (add a new tracker's host to both `route(...abort)` lines), so it does *
 the analytics trap above. `@axe-core/playwright` and `lighthouse` are dev-only
 deps; nothing here ships.
 
-Two tests hard-code project counts: the skills-filter test expects **18** cards
+Two tests hard-code project counts: the skills-filter test expects **19** cards
 after clearing the filter, and **2** for the Swift filter. Adding a project, or
 a `data-technologies` entry such as "Swift", means updating those numbers. Cards
 moved to the **Archive** (below) are not filter items, so archiving one lowers
@@ -1211,7 +1223,7 @@ on the project page, is no longer covered by a test.
 Content, images and links are real and the deploy URL is final (Cloudflare,
 above). The profile photo (`my-avatar.webp`), project thumbnails and app
 screenshots (`project-*.webp`, `mykarage-*`, `jamaatna-*`, `saleh-*`,
-`turathiyat-*`, `kidsstory-*`, `howamesh-*`, `alnajim-*`, `seedance-*`, `wanas-*`, `ibraheem-*`, `sferecli-*`, `4service-mobile.webp`) and the social-share card
+`turathiyat-*`, `kidsstory-*`, `howamesh-*`, `alnajim-*`, `seedance-*`, `wanas-*`, `ibraheem-*`, `sferecli-*`, `tilda-*`, `4service-mobile.webp`) and the social-share card
 (`og-image.jpg`, 1200×630) are all real image assets;
 **one exception:** `project-telegram-bots.webp` is a mock-up with sample data
 (the bots have no UI and their real chats hold personal finances), labelled as

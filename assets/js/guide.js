@@ -865,6 +865,15 @@
   launcher.addEventListener('mouseenter', function () { if (!miniBody.moving) mini.setFace('wink'); });
   launcher.addEventListener('mouseleave', function () { if (!miniBody.moving) mini.setFace('neutral'); });
   closeBtn.addEventListener('click', close);
+  // Any "Talk to Tilda" link on the site (her case study) opens her chat.
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest && e.target.closest('[data-tilda-open]');
+    if (!link) return;
+    e.preventDefault();
+    if (!state.open) open('link');
+    else if (!touch) input.focus({ preventScroll: true });
+    if (tilda && !busy) waveHello();
+  });
   restartBtn.addEventListener('click', function () {
     track('guide-restart', { page: currentPage });
     state = { open: true, messages: [], sessionId: randomId(), greeted: true };
