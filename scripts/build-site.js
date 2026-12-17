@@ -20,6 +20,23 @@ for (const file of ['assets', 'working-with-me', 'portfolio-pricing', 'formal', 
 const escape = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const sources = { en: fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), ar: fs.readFileSync(path.join(ROOT, 'index-ar.html'), 'utf8') };
 const urls = [];
+/* Every case study ends with two ways on: WhatsApp with the project already named,
+   and the next project in the order of the Projects page (wrapping; an archived one,
+   which has no card there, goes to the first). */
+function addCaseStudyEnding(root, page, dict) {
+  const order = root.querySelectorAll('.project-item [data-project-open]').map(el => el.getAttribute('data-project-open'));
+  const next = order[(order.indexOf(page) + 1) % order.length];
+  const article = root.querySelector('article[data-page="' + page + '"]');
+  const title = key => root.querySelector('article[data-page="' + key + '"] h1').textContent.trim();
+  const icon = name => '<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-' + name + '"></use></svg>';
+  // One filled button per view: a case study whose headline link is filled keeps that one.
+  const style = article.querySelector('.is-primary, .btn-primary') ? 'btn-secondary' : 'btn-primary';
+  article.insertAdjacentHTML('beforeend', '<footer class="pd-end"><div class="pd-end-ask"><h2 class="pd-section-title" data-i18n="pd.end.ask">' + escape(dict['pd.end.ask']) +
+    '</h2><a class="btn ' + style + ' js-wa" href="mailto:anas.alhalabi.official@gmail.com" data-wa-project="' + escape(title(page)).replace(/"/g, '&quot;') +
+    '" data-track-event="project-end-whatsapp" data-track-event-project="' + page.slice(8) + '">' + icon('logo-whatsapp') + '<span data-i18n="pd.end.wa">' + escape(dict['pd.end.wa']) + '</span></a></div>' +
+    '<a class="pd-next" data-project-open="' + next + '" data-track-event="project-next" data-track-event-project="' + next.slice(8) + '"><span class="pd-next-label" data-i18n="pd.end.next">' + escape(dict['pd.end.next']) +
+    '</span><span class="pd-next-title">' + escape(title(next)) + '</span>' + icon('chevron-forward') + '</a></footer>');
+}
 for (const [page, route] of Object.entries(routes)) {
   for (const lang of ['en', 'ar']) {
     const root = parse(sources[lang], { comment: true });
@@ -50,6 +67,7 @@ for (const [page, route] of Object.entries(routes)) {
     meta('og:description', description); meta('twitter:description', description); meta('og:url', url);
     root.querySelector('link[rel="canonical"]').setAttribute('href', url);
     root.querySelectorAll('link[hreflang]').forEach(el => el.setAttribute('href', SITE + route[el.getAttribute('hreflang') === 'ar' ? 'ar' : 'en']));
+    if (page.startsWith('project-')) addCaseStudyEnding(root, page, dict);
     root.querySelectorAll('[data-nav-link], [data-project-open], [data-project-back]').forEach(el => {
       const target = el.getAttribute('data-target') || el.getAttribute('data-project-open') || 'projects';
       el.setAttribute('href', routes[target][lang] || './');

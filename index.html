@@ -323,7 +323,7 @@
               </figure>
               <div class="feat-body">
                 <p class="launch-flag" data-i18n="flag.tilda">Live on this site: she is in the corner</p>
-                <p class="meta" data-i18n="feat.tilda.meta">AI · Claude, Cloudflare Workers · 2026</p>
+                <p class="meta" data-i18n="feat.tilda.meta">AI · Claude API · 2026</p>
                 <h3><a href="projects/tilda/" data-project-open="project-tilda" data-track-event="project-open" data-track-event-project="Tilda" data-i18n="title.tilda">Tilda, my AI assistant</a></h3>
                 <p class="feat-desc" data-i18n="feat.tilda.d">The AI assistant on this site: she answers in Saudi Arabic and English, walks you to the right page, points at the part she means and talks in her own voice.</p>
                 <p class="part" data-i18n-html="feat.tilda.part"><b>My part:</b> all of it, from her character to her voice.</p>
@@ -469,7 +469,7 @@
           <!-- Proof order: public scale first, then whole systems, then the rest. -->
           <ul class="project-list">
 
-            <li class="project-item card active" data-filter-item data-category="fullstack" data-technologies="[&quot;Claude API&quot;,&quot;TypeScript&quot;,&quot;JavaScript&quot;,&quot;Cloudflare Workers&quot;,&quot;D1&quot;,&quot;R2&quot;,&quot;SVG&quot;,&quot;Web Audio&quot;,&quot;Web Speech API&quot;,&quot;Groq&quot;,&quot;orq.ai&quot;,&quot;PostHog&quot;,&quot;Playwright&quot;]">
+            <li class="project-item card active" data-filter-item data-category="fullstack" data-technologies="[&quot;Claude API&quot;]">
               <figure class="thumb"><img width="1280" height="800" src="./assets/images/project-tilda.webp" alt="Tilda pointing at the My role section of the Sfere case study, with her answer in the chat panel beside her" loading="lazy" data-i18n-alt="image.174"></figure>
               <div class="card-body">
                 <p class="launch-flag" data-i18n="flag.tilda">Live on this site: she is in the corner</p>
@@ -1648,7 +1648,7 @@
               <h1 class="pd-title" id="pd-tilda-title" data-pd-title tabindex="-1" data-i18n="title.tilda">Tilda, my AI assistant</h1>
               <p class="pd-answer" data-i18n="pd.tilda.answer">Tilda is the AI assistant in the corner of this site. Ask her about my work in Saudi Arabic or English: she answers in a few sentences, opens the right page and points at the part she means while she is still talking, and offers WhatsApp or my CV when that is the next step. She speaks in her own voice, listens when you talk to her, and reacts when you tap her or pick her up.</p>
               <ul class="pd-chips" aria-label="Technologies used" data-i18n-aria="pd.tech">
-                <li class="pd-chip">Claude API</li><li class="pd-chip">TypeScript</li><li class="pd-chip">JavaScript</li><li class="pd-chip">Cloudflare Workers</li><li class="pd-chip">D1</li><li class="pd-chip">R2</li><li class="pd-chip">SVG</li><li class="pd-chip">Web Audio</li><li class="pd-chip">Web Speech API</li><li class="pd-chip">Groq</li><li class="pd-chip">orq.ai</li><li class="pd-chip">PostHog</li><li class="pd-chip">Playwright</li>
+                <li class="pd-chip">Claude API</li>
               </ul>
               <div class="pd-links">
                 <a class="is-primary" href="#tilda" data-tilda-open data-track-event="tilda-open" data-track-event-source="case-study"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mic-outline"></use></svg><span data-i18n="pd.tilda.talk">Talk to Tilda</span></a>
@@ -1682,15 +1682,15 @@
         <section class="pd-section">
           <h2 class="pd-section-title" data-i18n="pd.overview">Overview</h2>
           <div class="ann">
-            <p data-i18n="pd.tilda.overview">I wanted visitors to reach the right project without reading every page, so the site got a guide with a personality. Tilda is a terminal window with a face, white gloves and legs, drawn in SVG and animated in the browser with no libraries. Her answers come from Claude through a Cloudflare Worker that also serves the site, and what she knows is generated from the site’s own pages on every build.</p>
+            <p data-i18n="pd.tilda.overview">I wanted visitors to reach the right project without reading every page, so the site got a guide with a personality. Tilda is a terminal window with a face, white gloves and legs, drawn in SVG and animated in the browser with no libraries. Her answers come from the Claude API, and what she knows is generated from the site’s own pages on every build.</p>
             <p class="note"><span class="note-label" data-i18n="note.decision">Decision</span><span data-i18n="pd.tilda.n.overview">Every page and section she can open or point at comes from the same build, and each move is checked again in the browser, so she can never send a visitor to something that isn’t on the site.</span></p>
           </div>
         </section>
         <section class="pd-section">
           <h2 class="pd-section-title" data-i18n="pd.role">My role</h2>
           <div class="ann">
-            <p data-i18n="pd.tilda.role">I designed her look and her voice in review rounds, wrote her persona and rules in both languages, and built the chat backend, the character and its animations, her voice, the logging and the tests. She runs on Claude Haiku 5.5, chosen after reading the real cost of her answers in her own logs.</p>
-            <p class="note"><span class="note-label" data-i18n="note.decision">Decision</span><span data-i18n="pd.tilda.n.role">With her long instructions cached, a typical answer costs a fraction of a cent, and a question she has already answered costs nothing.</span></p>
+            <p data-i18n="pd.tilda.role">I designed her look and her voice in review rounds, wrote her persona and rules in both languages, and built the chat backend, the character and its animations, her voice, the logging and the tests.</p>
+            <p class="note"><span class="note-label" data-i18n="note.decision">Decision</span><span data-i18n="pd.tilda.n.role">She talks only about my work and leaves prices and availability to me, so every hard question ends in a real conversation with me on WhatsApp.</span></p>
           </div>
         </section>
         <section class="pd-section">
@@ -1699,7 +1699,7 @@
             <ul class="pd-feature-list">
               <li data-i18n="pd.tilda.f1">Answers that act: she opens the right page, scrolls to the section and points at it with her glove while she is still talking, and the next page finishes her answer.</li>
               <li data-i18n="pd.tilda.f2">Saudi Arabic and English. Technical terms stay in English inside her Arabic, the way developers here speak.</li>
-              <li data-i18n="pd.tilda.f3">Her own voice: Groq’s Orpheus Arabic Saudi model for Arabic and Orpheus English for English, reached through orq.ai. Each sentence is spoken as soon as it is written, and names get their vowels so she says them right.</li>
+              <li data-i18n="pd.tilda.f3">Her own voice, in Saudi Arabic and English. Each sentence is spoken as soon as it is written, and names get their vowels so she says them right.</li>
               <li data-i18n="pd.tilda.f4">Voice input: tap the mic and talk. She keeps listening through short pauses and sends when you finish.</li>
               <li data-i18n="pd.tilda.f5">Saved replies and saved voice: the same question in the same situation comes back instantly with no new model call, and a sentence she has said once is never generated again.</li>
               <li data-i18n="pd.tilda.f6">A character to play with: she giggles, twirls and huffs when tapped, gets angry on the fourth tap, and can be picked up and carried. Dropped, she walks back home.</li>
@@ -1711,15 +1711,15 @@
         <section class="pd-section">
           <h2 class="pd-section-title" data-i18n="pd.tilda.howT">How I built it</h2>
           <div class="ann">
-            <p data-i18n="pd.tilda.how">I worked in short rounds, each reviewed on a local page before it reached the site: her look, her tone in both languages, then the chat. Before any change to her instructions, a script asks her 28 test questions, on topic, off topic, rude and manipulative, and I read every answer. Her voice was picked by ear: twelve library voices first, then an ear test of six voices from two providers on her real lines. Twelve automated browser tests cover her chat, her moves, her voice and her play, with the model mocked so tests never spend credit.</p>
+            <p data-i18n="pd.tilda.how">I worked in short rounds, each reviewed on a local page before it reached the site: her look, her tone in both languages, then the chat. Before any change to her instructions, a script asks her 33 test questions, on topic, off topic, rude and manipulative, and I read every answer. Her voice was picked by ear: twelve library voices first, then an ear test of six voices from two providers on her real lines. Twelve automated browser tests cover her chat, her moves, her voice and her play, with the model mocked so tests never spend credit.</p>
             <p class="note"><span class="note-label" data-i18n="note.decision">Decision</span><span data-i18n="pd.tilda.n.how">Her voice is part of her character, so it was chosen the way a person would choose it: by listening to her real answers, not from a spec sheet.</span></p>
           </div>
         </section>
         <section class="pd-section">
           <h2 class="pd-section-title" data-i18n="pd.highlights">Worth a closer look</h2>
           <div class="ann">
-            <p data-i18n="pd.tilda.highlight">Talking while she writes. The Worker cuts her streamed answer into sentences, voices each one the moment it is complete and saves it, and the browser plays them in order while the text is still typing out. Her voice starts about a second after her first words appear. When she walks the visitor to another page, she finishes her sentence first and the next page carries on.</p>
-            <p class="note"><span class="note-label" data-i18n="note.limit">Limit</span><span data-i18n="pd.tilda.n.hl">Her voice model only returns WAV audio, so spoken answers use more mobile data than the text.</span></p>
+            <p data-i18n="pd.tilda.highlight">Talking while she writes. The server cuts her streamed answer into sentences, voices each one the moment it is complete and saves it, and the browser plays them in order while the text is still typing out. Her voice starts about a second after her first words appear. When she walks the visitor to another page, she finishes her sentence first and the next page carries on.</p>
+            <p class="note"><span class="note-label" data-i18n="note.limit">Limit</span><span data-i18n="pd.tilda.n.hl">Spoken answers use more mobile data than text, so she speaks only after you talk to her or turn her speaker on.</span></p>
           </div>
         </section>
         <section class="pd-section">
@@ -2429,7 +2429,8 @@
         <div class="save-contact">
           <div class="save-contact-body">
             <p class="save-contact-title" data-i18n="contact.save.title">Save my contact</p>
-            <p class="save-contact-hint" data-i18n="contact.save.hint">Scan with a phone camera, or download the card.</p>
+            <p class="save-contact-hint is-scan" data-i18n="contact.save.hint">Scan with a phone camera, or download the card.</p>
+            <p class="save-contact-hint is-tap" data-i18n="contact.save.hintTap">One tap puts my number and email in your phone.</p>
             <a class="btn btn-secondary save-contact-btn" href="./assets/anas-alhalabi.vcf" type="text/vcard" data-track-event="save-contact-vcf">
               <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-person-add-outline"></use></svg>
               <span data-i18n="contact.save.btn">Add me to contacts</span>

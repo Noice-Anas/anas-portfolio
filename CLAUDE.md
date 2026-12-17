@@ -312,7 +312,15 @@ README) — not part of this repo.
   (owner, 2026-12-09): she never says he doesn't do something (3D, VR, games…) and
   never points out a missing project; she says he can build it and offers WhatsApp,
   and only if asked directly whether he has done exactly this before does she say
-  it isn't shown here yet. **Never «ثنائي اللغة»** (owner, 2026-12-09), in her
+  it isn't shown here yet. **Her setup is private (owner, 2026-12-15):** the only thing
+  she may say about how she or the site is built is "Anas built me with the Claude
+  API"; never the voice provider, model, voice names, hosting, database, storage,
+  analytics, costs or any other part of the stack, even if the visitor names it
+  (rule in `prompt.ts`, checked by the eval's "Private setup" cases). Privacy
+  questions still get a plain answer (saved without IP for 180 days), with no
+  company named. Her case study follows the same rule: no vendor, model or format
+  names, and `Claude API` is its only technology tag/chip. Other projects' stacks
+  stay discussable. **Never «ثنائي اللغة»** (owner, 2026-12-09), in her
   prompt and in the site copy: say «بالعربي والإنجليزي».
 - **She moves while she talks (owner, 2026-12-10).** When an answer lives on a page,
   the model writes one short opening sentence, then calls `show_on_site` /
@@ -395,8 +403,8 @@ README) — not part of this repo.
   nothing heard, 45 s in all. The language follows what the visitor last typed
   (Arabic letters: ar-SA), then the page. Contextual biasing (`phrases`) is left
   out: Chrome supports it on-device only and fails the session otherwise. Chrome
-  sends the audio to Google and Safari to Apple; the site only sees the text, the
-  small print says so (`TXT.smallVoice`), and the `guide-voice-*` events never
+  sends the audio to Google and Safari to Apple; the site only sees the text
+  (the small print no longer says so: owner, 2026-12-17), and the `guide-voice-*` events never
   carry the transcript. Blocked / missing mic / network errors get a local line in
   the chat (not sent to the model). `submit()` keeps the text in the box while an
   answer is still coming.
@@ -467,8 +475,7 @@ README) — not part of this repo.
   the mic, speaker, send and panel taps (Safari plays nothing not started by a
   gesture); where sound is blocked the queue moves on quietly. Her mouth follows
   the loudness (`rig.speakLevel`). She stops talking on a new question, the mic,
-  close, restart and page change. The small print adds `TXT.smallSpeech` once the
-  voice exists. **Production**: R2 is on and the bucket `noiceanas-tilda-voice`
+  close, restart and page change. **Production**: R2 is on and the bucket `noiceanas-tilda-voice`
   exists (both 2026-12-14), the secret `PORTFOLIO_CHAT_ORQ_API_KEY` is set
   (2026-12-14), migrations `0003`/`0004` are applied by the deploy workflow, and
   the workflow's `CLOUDFLARE_API_TOKEN` has **Workers R2 Storage Edit** (added by
@@ -521,8 +528,8 @@ README) — not part of this repo.
   `noiceanas-chat` (binding `CHAT_DB`, table `chat_messages`, migrations in
   `worker/migrations/`): anonymous visitor id + session id from the browser,
   page, language, country, question, answer, actions, tokens, cost (USD), first-word
-  and total time. **No IP is stored**, the chat tells visitors conversations are
-  saved and analysed with PostHog (owner, 2026-12-10: keep the text in PostHog's AI
+  and total time. **No IP is stored**, the chat tells visitors "Chats are
+  saved." (one line since 2026-12-17, the owner found the longer notice TMI; he keeps the text in PostHog's AI
   observability, 30 days; its metadata is kept 1 year) (Saudi PDPL), and a daily cron (`triggers.crons`, `purgeOldChats`) deletes
   rows older than **180 days**. Reports: `node scripts/guide-report.mjs`
   (production, needs `wrangler login`) or `--local`; it writes an HTML report with
@@ -542,9 +549,9 @@ README) — not part of this repo.
   browser's whitelist) and `_site/llms.txt` + `llms-full.txt`. Anchors are
   `key:<data-i18n key>` of section headings and `card:<project page>` for cards, so
   the chat can never point at something the site no longer has.
-- **`scripts/guide-eval.mjs`** sends 28 test questions (on topic, Arabic, off topic,
+- **`scripts/guide-eval.mjs`** sends 33 test questions (on topic, Arabic, off topic,
   software work, rude, manipulation, "can he build 3D / VR", "has he done it
-  before") to a running `wrangler dev` and saves the answers:
+  before", and "Private setup": her voice, model, cost, stack, privacy) to a running `wrangler dev` and saves the answers:
   `node scripts/guide-eval.mjs [base] [out.json] [case,ids]`. It
   **spends API credit** (about $0.01 a question), so it is manual, never in
   `npm test`. Re-run it after changing `prompt.ts`.
@@ -563,7 +570,9 @@ Source of truth for the look: `ignored/branding-research/brand-review.html` and
   never blends into the paper), and one rounded panel: the route's
   `article[data-page]`. On phones the card becomes a header card whose contact
   details fold behind `.info_more-btn`, and the tab bar is `position: fixed` at
-  the bottom (`main` reserves its height). Never turn it into a scrolling
+  the bottom (`main` reserves its height). Only Home shows that full card; other
+  pages get a slim row (2026-12-17). **Phone rules, and how the chat copes with the
+  iOS keyboard: `.claude/rules/phone-ux.md`** (read it before touching either). Never turn it into a scrolling
   slogan-hero page.
 - **Tokens.** `--canvas #FCF2E8`, `--surface #FFFAF5`, `--line #DDCBBE`
   (decoration only, 1.42:1), `--ink #261913`, `--ink-2 #776052`, `--accent
@@ -870,7 +879,7 @@ property. Umami tagging is split in two, and
 
 `npm test` = `npm run build` + **Playwright** (`playwright.config.cjs`,
 `tests/portfolio.spec.cjs`), which serves **`_site/`** on `127.0.0.1:8765` and
-runs 37 tests (the last 13 are Tilda's: her cartoon (muted inline autoplay attributes, the
+runs 41 tests (the last 4 are the phone UX ones; the 13 before them are Tilda's: her cartoon (muted inline autoplay attributes, the
 full-screen button stubbed, the film chip walking from Home to it and pointing), intents and point-after-navigation, a
 streamed answer with a rejected bogus action, an answer that starts on one page
 and is finished by the next (`/api/chat/result` mocked), the tour fallback when the
@@ -1192,8 +1201,8 @@ on the project page, is no longer covered by a test.
 
 - The **Claude Certified Architect, Foundations (CCA-F)** credential from Anthropic
   (issued Sep 2026, valid until Sep 2027) shows as a small `.cert-chip` badge in the
-  profile card, always visible (it sits in the part of the header card that never
-  folds on phones) and linking to Credly. Its full entry is the first item under
+  profile card, shown on every page on wide screens and on Home only on phones (other
+  pages have the slim row, see `.claude/rules/phone-ux.md`) and linking to Credly. Its full entry is the first item under
   Resume → Education and credentials (`.cert-line`), with the other Anthropic course
   completions listed under it.
 - The badge is **self-hosted** (`assets/images/claude-certified-architect-badge.webp`,
