@@ -312,7 +312,15 @@ README) — not part of this repo.
   (owner, 2026-12-09): she never says he doesn't do something (3D, VR, games…) and
   never points out a missing project; she says he can build it and offers WhatsApp,
   and only if asked directly whether he has done exactly this before does she say
-  it isn't shown here yet. **Never «ثنائي اللغة»** (owner, 2026-12-09), in her
+  it isn't shown here yet. **Her setup is private (owner, 2026-12-15):** the only thing
+  she may say about how she or the site is built is "Anas built me with the Claude
+  API"; never the voice provider, model, voice names, hosting, database, storage,
+  analytics, costs or any other part of the stack, even if the visitor names it
+  (rule in `prompt.ts`, checked by the eval's "Private setup" cases). Privacy
+  questions still get a plain answer (saved without IP for 180 days), with no
+  company named. Her case study follows the same rule: no vendor, model or format
+  names, and `Claude API` is its only technology tag/chip. Other projects' stacks
+  stay discussable. **Never «ثنائي اللغة»** (owner, 2026-12-09), in her
   prompt and in the site copy: say «بالعربي والإنجليزي».
 - **She moves while she talks (owner, 2026-12-10).** When an answer lives on a page,
   the model writes one short opening sentence, then calls `show_on_site` /
@@ -542,9 +550,9 @@ README) — not part of this repo.
   browser's whitelist) and `_site/llms.txt` + `llms-full.txt`. Anchors are
   `key:<data-i18n key>` of section headings and `card:<project page>` for cards, so
   the chat can never point at something the site no longer has.
-- **`scripts/guide-eval.mjs`** sends 28 test questions (on topic, Arabic, off topic,
+- **`scripts/guide-eval.mjs`** sends 33 test questions (on topic, Arabic, off topic,
   software work, rude, manipulation, "can he build 3D / VR", "has he done it
-  before") to a running `wrangler dev` and saves the answers:
+  before", and "Private setup": her voice, model, cost, stack, privacy) to a running `wrangler dev` and saves the answers:
   `node scripts/guide-eval.mjs [base] [out.json] [case,ids]`. It
   **spends API credit** (about $0.01 a question), so it is manual, never in
   `npm test`. Re-run it after changing `prompt.ts`.
