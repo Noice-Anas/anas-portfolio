@@ -125,7 +125,7 @@
 \*-----------------------------------*/
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-anchor: none; }
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-anchor: none; }
 /* overflow-anchor: none makes Back/Forward restore the plain scroll offset. With
    anchoring on, Chrome restores against an anchor element, and the hover lift
    and block reveal transforms moved that anchor, landing the visitor off target. */
@@ -179,6 +179,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .86em;
   text-underline-offset: .24em;
   transition: text-decoration-thickness var(--dur-fast) var(--ease-out);
 }
+.text-link:active, .panel-prose a:active, .offer-cta:active, .tilda-bubble a:active { opacity: .6; }
 .text-link:hover,
 .panel-prose a:hover,
 .guide-line a:hover,
@@ -428,6 +429,7 @@ html[lang="ar"] .contact-info [dir="ltr"] { text-align: end; }
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 .navbar-link:hover { color: var(--canvas); background: color-mix(in srgb, var(--canvas) 12%, var(--bar)); }
+.navbar-link:active { background: color-mix(in srgb, var(--canvas) 20%, var(--bar)); }
 .navbar-link:focus-visible { outline-color: var(--canvas); outline-offset: 2px; }
 .navbar-link.active,
 .navbar-link[aria-current="page"] { background: var(--canvas); color: var(--ink); }
@@ -667,6 +669,8 @@ html[lang="ar"] .article-title, html[lang="ar"] .pd-title { line-height: 1.4; }
   transition: border-color var(--dur-fast) var(--ease-out);
 }
 .card:hover { border-color: var(--line-strong); }
+.filter-item button:not(.active):active, .tilda-chip:active, .tilda-action:active, .pd-links a:not(.is-primary):active, .pd-back:active, .lang-toggle:active,
+.card:has(a:active), .pd-next:active, .contact-card > a:active { background: var(--wash); }
 .card .thumb { border: 0; border-radius: 0; border-block-end: 1px solid var(--line); }
 .card-body { padding: var(--s-4); display: grid; gap: var(--s-2); align-content: start; }
 .project-title { font-size: 1.0625rem; }
@@ -857,6 +861,29 @@ html[lang="ar"] .article-title, html[lang="ar"] .pd-title { line-height: 1.4; }
 figcaption { margin-block-start: var(--s-2); font-size: var(--t-label); color: var(--ink-2); line-height: 1.5; }
 
 
+/* The end of a case study (written by build-site.js): ask for something like it,
+   or read the next one, in the order of the Projects page. */
+.pd-end { display: grid; gap: var(--s-4); padding-block-start: var(--s-6); border-block-start: 1px solid var(--line); }
+.pd-end-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-5); }
+.pd-next {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px var(--s-4);
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--canvas);
+  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.pd-next:hover { border-color: var(--line-strong); }
+.pd-next-label { font-size: var(--t-label); color: var(--ink-2); }
+.pd-next-title { grid-column: 1; font-weight: 600; font-size: var(--t-sub); line-height: 1.35; }
+.pd-next .icon { grid-column: 2; grid-row: 1 / span 2; font-size: 20px; }
+[dir="rtl"] .pd-next .icon { transform: scaleX(-1); }
+
+
 /*-----------------------------------*\
   #SERVICES (the /skills/ route)
 \*-----------------------------------*/
@@ -985,7 +1012,7 @@ html[lang="ar"] .tool-list li:not(:last-child)::after { content: "،\00a0"; }
 .timeline-item-title { font-size: 1.0625rem; line-height: 1.35; }
 .when { display: block; font-size: var(--t-label); color: var(--ink-2); font-weight: 500; margin-block-start: 2px; }
 .timeline-text { font-size: var(--t-small); margin-block-start: var(--s-1); }
-.also-list { margin-block-start: var(--s-2); display: grid; gap: 2px; font-size: var(--t-label); color: var(--ink-2); }
+.also-list { margin-block-start: var(--s-2); font-size: var(--t-label); color: var(--ink-2); }
 .cert-line { display: flex; gap: var(--s-3); align-items: center; }
 .cert-line img { width: 40px; height: 40px; flex: none; }
 
@@ -1028,6 +1055,7 @@ html[lang="ar"] .contact-card-value[dir="ltr"] { text-align: end; }
 }
 .save-contact-body { display: grid; gap: var(--s-2); justify-items: start; }
 .save-contact-title { font-weight: 600; font-size: var(--t-sub); }
+.save-contact-hint.is-tap { display: none; }
 .save-contact-hint { font-size: var(--t-small); color: var(--ink-2); margin-block-end: var(--s-2); }
 /* The QR must stay dark-on-light to scan, in both themes. */
 .save-contact-qr img { background: #FFFAF5; border-radius: var(--r-sm); padding: 6px; border: 1px solid var(--line); }
@@ -1062,7 +1090,31 @@ details.disc > p { padding: 0 var(--s-4) var(--s-4) calc(var(--s-4) + 7px + var(
 @container (max-width: 34rem) {
   .offers-grid, .contact-cards, .recs { grid-template-columns: minmax(0, 1fr); }
   .save-contact { grid-template-columns: minmax(0, 1fr); }
-  .save-contact-qr { max-width: 8.5rem; }
+  /* On a phone the code would need a second phone to scan it: the button does the job. */
+  .save-contact-qr, .save-contact-hint.is-scan { display: none; }
+  .save-contact-hint.is-tap { display: block; }
+  .contact-card-value[dir="ltr"] { white-space: normal; overflow-wrap: anywhere; font-size: .9375rem; }
+
+  /* Filters stay on one line; if a language or a small phone needs more, the row scrolls. */
+  .projects { grid-template-columns: minmax(0, 1fr); }   /* or the filter row's width would push the page sideways */
+  .filter-list { min-width: 0; }
+  .filter-list { flex: 1 1 100%; flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding: 4px; }
+  .filter-list::-webkit-scrollbar { display: none; }
+  .filter-item { flex: 1 0 auto; }
+  .filter-item button { width: 100%; padding: 0 10px; text-align: center; white-space: nowrap; }
+
+  /* Projects: the first three shown keep their big picture, the rest are rows
+     (19 big cards made a page 15 screens long). ".active" = passes the filter. */
+  .project-list { gap: var(--s-3); }
+  .project-item:nth-child(n+4 of .active) { grid-template-columns: 6.5rem minmax(0, 1fr); grid-template-rows: minmax(7rem, auto); }
+  .project-item:nth-child(n+4 of .active) .thumb { aspect-ratio: auto; position: relative; border-block-end: 0; border-inline-end: 1px solid var(--line); }
+  .project-item:nth-child(n+4 of .active) .thumb img { position: absolute; inset: 0; }
+  .project-item:nth-child(n+4 of .active) .thumb.phones { padding: 0; }
+  .project-item:nth-child(n+4 of .active) .thumb.phones img { width: auto; max-width: none; height: auto; inset: 10px 14px auto; width: calc(100% - 28px); }
+  .project-item:nth-child(n+4 of .active) .thumb.phones img + img { display: none; }
+  .project-item:nth-child(n+4 of .active) .card-body { padding: var(--s-3) var(--s-4); gap: var(--s-1); align-content: center; }
+  .project-item:nth-child(n+4 of .active) .card-foot { display: none; }
+  .project-item:nth-child(n+4 of .active) .project-title { font-size: 1rem; }
   .tools > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
 
@@ -1097,6 +1149,16 @@ details.disc > p { padding: 0 var(--s-4) var(--s-4) calc(var(--s-4) + 7px + var(
   .sidebar.active .info_more-btn .icon { transform: rotate(180deg); }
   .sidebar-info_more { display: none; padding-block-start: var(--s-4); }
   .sidebar.active .sidebar-info_more { display: grid; }
+
+  /* Only Home opens with the full card. Every other page is one tap from the tab
+     bar, and the card filled half the screen before its title: there it is one
+     slim row (photo, name, language). Contact details have their own tab. */
+  html:not([data-page-default="about"]) .sidebar { padding: var(--s-2) var(--s-3); }
+  html:not([data-page-default="about"]) .sidebar-info { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s-3); }
+  html:not([data-page-default="about"]) .avatar-box img { width: 44px; height: 44px; border-radius: 11px; }
+  html:not([data-page-default="about"]) .mark-en, html:not([data-page-default="about"]) .mark-ar { font-size: .9375rem; line-height: 1.35; }
+  html:not([data-page-default="about"]) .card-controls { grid-column: 3; grid-row: 1; }
+  html:not([data-page-default="about"]) :is(.role, .status, .cert-chip, .info_more-btn, .sidebar-info_more) { display: none; }
 
   .main-content { display: flex; flex-direction: column; }
   /* Fixed, not sticky: it floats over the page like an app's tab bar, and
@@ -1223,6 +1285,15 @@ html.tilda-nav::view-transition-old(root), html.tilda-nav::view-transition-new(r
 }
 .tilda-walker { position: relative; }
 html.lb-open .tilda { visibility: hidden; }
+/* Phones: while the page scrolls down she ducks behind the tab bar, so she is not
+   standing on the words being read (guide.js ducking()). The clip ends at the bar's
+   top edge, where her soles are (about 91% of her drawing). */
+@media (max-width: 1000px) {
+  .tilda:not(.is-open) .tilda-walker { clip-path: inset(-120vh -120vw -120vh -120vw); transition: clip-path 0s 260ms; }
+  .tilda.is-ducked:not(.is-open) .tilda-walker { clip-path: inset(-120vh -120vw 9% -120vw); transition-delay: 0s; }
+  .tilda .tilda-launcher { transition: translate 240ms var(--ease-out); }
+  .tilda.is-ducked .tilda-launcher { translate: 0 100%; pointer-events: none; }
+}
 @media print { .tilda { display: none; } }
 
 /* The corner button IS Tilda: the full standing character, no circle behind her. */
@@ -1368,6 +1439,12 @@ html.tilda-grabbing, html.tilda-grabbing * { cursor: grabbing !important; user-s
    --tilda-vtop from the visual viewport so the box stays above the keyboard. */
 @media (max-width: 1000px) {
   html.tilda-open, html.tilda-open body { overflow: hidden; }
+  /* Nothing may show behind the chat: iOS 26 leaves a see-through strip around its
+     keyboard bar that no panel size can cover. The page is hidden and pinned where
+     it was (guide.js lockPage sets top), and what is left is the chat's own colour. */
+  html.tilda-locked, html.tilda-locked body { background: var(--surface); }
+  html.tilda-locked body { position: fixed; inset-inline: 0; width: 100%; }
+  html.tilda-locked main { visibility: hidden; }
   .tilda.is-open { z-index: 90; }
   .tilda.is-open .tilda-panel {
     position: fixed; inset: 0; top: var(--tilda-vtop, 0);
@@ -1392,6 +1469,9 @@ html.tilda-grabbing, html.tilda-grabbing * { cursor: grabbing !important; user-s
   /* 16px or iOS Safari zooms the whole page when the box gets focus. */
   .tilda.is-open .tilda-input { font-size: 16px; }
   .tilda.is-open .tilda-small { padding-bottom: max(var(--s-3), env(safe-area-inset-bottom)); }
+  /* Typing: the room goes to the conversation. The small print is back with the keyboard down. */
+  .tilda.is-open.is-keyboard .tilda-small { display: none; }
+  .tilda.is-open.is-keyboard .tilda-form { padding-bottom: var(--s-3); }
 }
 
 /* The section Tilda points at. */

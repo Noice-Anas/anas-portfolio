@@ -618,3 +618,76 @@ for (const lang of ['en', 'ar']) {
     expect(result.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }))).toEqual([]);
   });
 }
+
+test('On a phone the page is hidden, held still and silent behind the open chat', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/projects/tilda/');
+  await settle(page);
+  // A stand-in for the film: only whether it plays matters here.
+  await page.evaluate(() => {
+    const v = document.querySelector('video[data-tilda-film]');
+    let playing = false;
+    Object.defineProperty(v, 'paused', { get: () => !playing });
+    v.play = () => { playing = true; return Promise.resolve(); };
+    v.pause = () => { playing = false; };
+    v.scrollIntoView({ block: 'center', behavior: 'instant' });
+  });
+  const paused = () => page.evaluate(() => document.querySelector('video[data-tilda-film]').paused);
+  await expect.poll(paused).toBe(false);
+  const scroll = await page.evaluate(() => scrollY);
+  await page.locator('.tilda-launcher').dispatchEvent('click');
+  await expect(page.locator('.tilda-panel')).toBeVisible();
+  await expect(page.locator('main')).toHaveCSS('visibility', 'hidden');
+  expect(await paused()).toBe(true);
+  // One short line of small print, with no supplier named.
+  await expect(page.locator('.tilda-small')).toHaveText('Tilda is an AI and can get things wrong. Chats are saved.');
+  await page.locator('.tilda-head-actions button').last().click();
+  await expect(page.locator('main')).toHaveCSS('visibility', 'visible');
+  expect(await page.evaluate(() => scrollY)).toBe(scroll);
+  await expect.poll(paused).toBe(false);
+});
+
+test('On a phone Tilda ducks behind the tab bar while the page scrolls down', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/projects/mykarage/');
+  await settle(page);
+  const tilda = page.locator('.tilda');
+  await page.mouse.move(200, 400);
+  await page.mouse.wheel(0, 500);
+  await expect(tilda).toHaveClass(/is-ducked/);
+  await expect(tilda).not.toHaveClass(/is-ducked/, { timeout: 4000 });   // stopped for a moment
+  await page.mouse.wheel(0, 500);
+  await expect(tilda).toHaveClass(/is-ducked/);
+  await page.mouse.wheel(0, -200);
+  await expect(tilda).not.toHaveClass(/is-ducked/, { timeout: 1000 });
+});
+
+test('A case study ends with WhatsApp and the next project, and Back still reaches the list', async ({ page }) => {
+  await page.goto('/projects/');
+  await active(page).locator('[data-project-open="project-mykarage"]').click();
+  await expect(page).toHaveURL(/\/projects\/mykarage\/$/);
+  const ask = active(page).locator('.pd-end .js-wa');
+  expect(decodeURIComponent(await ask.getAttribute('href'))).toContain('I saw "My Karage" on your site');
+  await active(page).locator('.pd-next').click();
+  await expect(page).toHaveURL(/\/projects\/turathiyat\/$/);
+  await active(page).locator('[data-project-back]').click();
+  await expect(page).toHaveURL(/\/projects\/$/);
+  // Opened directly, with no list behind it: Back goes to Projects, not to the previous case study.
+  await page.evaluate(() => sessionStorage.clear());
+  await page.goto('/projects/mykarage/');
+  await active(page).locator('.pd-next').click();
+  await expect(page).toHaveURL(/\/projects\/turathiyat\/$/);
+  await active(page).locator('[data-project-back]').click();
+  await expect(page).toHaveURL(/\/projects\/$/);
+});
+
+test('On a phone only Home opens with the full profile card', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.locator('.sidebar .cert-chip')).toBeVisible();
+  for (const path of ['/projects/', '/contact/index-ar.html', '/projects/mykarage/']) {
+    await page.goto(path);
+    expect((await page.locator('.sidebar').boundingBox()).height).toBeLessThan(80);
+    await expect(page.locator('.sidebar [data-lang-toggle]')).toBeVisible();
+  }
+});

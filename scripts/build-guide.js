@@ -28,7 +28,7 @@ const en = dictionaries.en;
 // Nodes that carry no content for a reader (icons, controls, repeated CTAs,
 // the anti-scrape phone placeholder, filter buttons).
 const SKIP_SELECTOR = new Set(['svg', 'script', 'style', 'img', 'button', 'noscript', 'template']);
-const SKIP_CLASSES = ['icon', 'pd-back', 'offer-cta', 'filter-list', 'js-phone', 'js-phone-value', 'save-contact-qr', 'card-controls', 'lb'];
+const SKIP_CLASSES = ['icon', 'pd-back', 'offer-cta', 'filter-list', 'js-phone', 'js-phone-value', 'save-contact-qr', 'card-controls', 'lb', 'pd-end'];
 const BLOCK_TAGS = new Set(['p', 'li', 'figcaption', 'blockquote', 'summary', 'dd', 'dt', 'h1', 'h2', 'h3', 'h4']);
 
 const collapse = s => s.replace(/\s+/g, ' ').trim();

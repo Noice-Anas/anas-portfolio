@@ -265,6 +265,7 @@ function closeProjectDetail() {
       history.go(-savedReturn.depth);
       return;
     }
+    if (savedReturn && savedReturn.project === currentPage && savedReturn.toList) { location.href = routeURL('projects').href; return; }
     const referrer = document.referrer && new URL(document.referrer);
     if (!enteredByRedirect() && referrer && referrer.origin === location.origin && history.length > 1) history.back();
     else location.href = routeURL('projects').href;
@@ -288,6 +289,14 @@ if (staticRoute) document.querySelectorAll('[data-project-open]').forEach(link =
     if (!plainClick(e)) return;
     const project = link.dataset.projectOpen;
     history.replaceState({ ...history.state, focusProject: project }, '', location.href);
+    // "Next project", from one case study to another: Back still leads to the list the
+    // visitor came from (one step further away), or to Projects when there was none.
+    if (link.classList.contains('pd-next')) {
+      const saved = readProjectReturn();
+      writeProjectReturn(saved && saved.project === currentPage && saved.depth > 0
+        ? { project, depth: saved.depth + 1 } : { project, toList: true });
+      return;
+    }
     writeProjectReturn({ project, depth: 1 });
   });
 });
@@ -512,13 +521,17 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
   const topicGreeting = (topic) => isArabic
     ? 'مرحبًا أنس، أتواصل معك من موقعك بخصوص «' + topic + '». هذا ما أحتاجه: '
     : 'Hi Anas, I am reaching out from your site about "' + topic + '". Here is what I need: ';
+  const projectGreeting = (project) => isArabic
+    ? 'مرحبًا أنس، رأيت مشروع «' + project + '» في موقعك وأريد شيئًا مثله. هذا ما أحتاجه: '
+    : 'Hi Anas, I saw "' + project + '" on your site and I would like something like it. Here is what I need: ';
   const waBase = 'https://wa.me/' + phoneParts.join('').replace(/\D/g, '') + '?text=';
   // Tilda (guide.js) builds her WhatsApp buttons from the same parts.
   window.portfolioWhatsAppURL = text => waBase + encodeURIComponent(text);
   document.querySelectorAll('.js-wa').forEach((waLink) => {
+    const project = waLink.getAttribute('data-wa-project');   // the end of a case study
     const heading = waLink.hasAttribute('data-wa-topic') && waLink.closest('li') && waLink.closest('li').querySelector('h3');
     const topic = heading ? heading.textContent.trim() : '';
-    waLink.setAttribute('href', waBase + encodeURIComponent(topic ? topicGreeting(topic) : greeting));
+    waLink.setAttribute('href', waBase + encodeURIComponent(project ? projectGreeting(project) : topic ? topicGreeting(topic) : greeting));
     waLink.setAttribute('target', '_blank');
     waLink.setAttribute('rel', 'noopener');
   });
@@ -546,7 +559,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
   const blocks = document.querySelectorAll([
     '.main-content > article.active .feat', '.offer-tile', '.offer', '.project-item', '.facts > div',
     '.pd-hero', '.pd-section', '.pd-gallery figure', '.timeline-item', '.tools > div',
-    '.contact-card', '.save-contact', 'details.disc', '.guide-line', '.rec'
+    '.contact-card', '.save-contact', 'details.disc', '.guide-line', '.rec', '.pd-end'
   ].join(','));
   const observer = new IntersectionObserver(entries => {
     let batch = 0;
@@ -854,7 +867,8 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
  * screen, because browsers only allow sound after a tap (`muted` and
  * `playsinline` sit in the HTML, as iOS requires). It pauses when scrolled away
  * and picks up again when back. Reduced motion or Save-Data: no autoplay, the
- * poster and the native controls wait for a tap.
+ * poster and the native controls wait for a tap. It also pauses while the phone's
+ * full-screen chat covers the page (`tilda-chat-cover`, guide.js) and goes on after.
  *
  * `[data-tilda-film-full]` is the tap that may play sound: it restarts the film
  * full screen with sound (iOS: webkitEnterFullscreen, its only video full
@@ -869,16 +883,37 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
   const autoplay = !reduceMotion && !saveData;
   let pausedByScroll = false;
   let watchingFullScreen = false;
+  let onScreen = false;
+  let pausedByChat = false;
+  // The phone's full-screen chat covers the page (guide.js lockPage).
+  const chatCovers = () => document.documentElement.classList.contains('tilda-locked');
 
   const play = () => { const p = video.play(); if (p && p.catch) p.catch(() => {}); };
+
+  const playIfWaiting = () => {
+    if (video.paused && (pausedByScroll || video.currentTime === 0)) { pausedByScroll = false; video.preload = 'auto'; play(); }
+  };
 
   if (autoplay && 'IntersectionObserver' in window) {
     new IntersectionObserver((entries) => {
       const visible = entries[entries.length - 1].isIntersecting;
-      if (visible && (pausedByScroll || video.currentTime === 0) && video.paused) { pausedByScroll = false; video.preload = 'auto'; play(); }
+      onScreen = visible;
+      if (chatCovers()) return;   // hidden behind the chat: stays paused until it closes
+      if (visible) playIfWaiting();
       else if (!visible && !video.paused && !watchingFullScreen) { pausedByScroll = true; video.pause(); }
     }, { threshold: 0.25 }).observe(video);
   }
+
+  // A film playing under the chat is wrong: hold it, and carry on when the chat closes.
+  document.addEventListener('tilda-chat-cover', (event) => {
+    if (event.detail.covered) {
+      pausedByChat = !video.paused;
+      if (pausedByChat) video.pause();
+    } else if (pausedByChat) {
+      pausedByChat = false;
+      if (onScreen || !autoplay) play(); else pausedByScroll = true;
+    } else if (onScreen && autoplay) playIfWaiting();   // the chat was already open when the page loaded
+  });
 
   const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
   const leaveFullScreen = () => {
