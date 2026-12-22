@@ -797,7 +797,7 @@ html[lang="ar"] .article-title, html[lang="ar"] .pd-title { line-height: 1.4; }
 .pd-hero { margin: 0; }
 .pd-hero img { width: 100%; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--wash); }
 
-/* Tilda's cartoon (her case study): a 9:16 film in an ink phone-like frame, sized
+/* Tilda's film (her case study): a 9:16 film in an ink phone-like frame, sized
    so it never takes the whole panel; the text and the full-screen button sit
    beside it on wide panels and under it on narrow ones. */
 .pd-film { margin: 0; display: grid; gap: var(--s-4); align-items: center; }

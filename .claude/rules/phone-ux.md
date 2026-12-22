@@ -26,7 +26,7 @@ paths:
 - **Small print is one line** (owner: more is "TMI"): `TXT.small`, "Tilda is an AI and can
   get things wrong. Chats are saved." No suppliers or speech details. `smallVoice` and
   `smallSpeech` are gone; don't bring them back.
-- **The cartoon pauses under the chat**: `tilda-chat-cover` (`detail.covered`) from
+- **The film pauses under the chat**: `tilda-chat-cover` (`detail.covered`) from
   guide.js, handled in `tildaFilm()` in script.js. Desktop keeps playing (the chat is a
   corner panel there).
 

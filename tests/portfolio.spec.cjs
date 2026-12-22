@@ -535,15 +535,15 @@ test('Tilda talks while she writes when spoken to, and her speaker button turns 
   expect(result.violations.map(v => v.id)).toEqual([]);
 });
 
-test("Tilda's cartoon plays muted on her page, opens full screen with sound, and she walks visitors to it", async ({ page }) => {
+test("Tilda's film plays muted on her page, opens full screen with sound, and she walks visitors to it", async ({ page }) => {
   await page.goto('/projects/tilda/');
   const video = page.locator('video[data-tilda-film]');
   // Muted and inline in the HTML itself (iOS autoplays only then), with a poster and controls.
   await expect(video).toHaveAttribute('muted', '');
   await expect(video).toHaveAttribute('playsinline', '');
   await expect(video).toHaveAttribute('controls', '');
-  await expect(video).toHaveAttribute('poster', /tilda-cartoon-poster\.webp$/);
-  await expect(video.locator('source')).toHaveAttribute('src', /tilda-cartoon\.mp4$/);
+  await expect(video).toHaveAttribute('poster', /tilda-film-poster\.webp$/);
+  await expect(video.locator('source')).toHaveAttribute('src', /tilda-film\.mp4$/);
   // The full-screen button asks for full screen with sound and quiets Tilda (stubbed: headless has no real full screen).
   await page.evaluate(() => {
     const v = document.querySelector('video[data-tilda-film]');
@@ -555,12 +555,12 @@ test("Tilda's cartoon plays muted on her page, opens full screen with sound, and
   await page.locator('[data-tilda-film-full]').click();
   expect(await page.evaluate(() => ({ ...window.__film, muted: document.querySelector('video[data-tilda-film]').muted }))).toEqual({ fullscreen: 1, quiet: 1, muted: false });
 
-  // From the home page, "What can you do?" offers the cartoon; the chip walks there and points at it.
+  // From the home page, "What can you do?" offers the film; the chip walks there and points at it.
   await page.goto('/');
   await page.locator('.tilda-launcher').click();
   const panel = page.locator('.tilda-panel');
   await panel.locator('.tilda-chip', { hasText: 'What can you do, Tilda?' }).click();
-  await panel.locator('.tilda-chip', { hasText: 'Show me your cartoon' }).click();
+  await panel.locator('.tilda-chip', { hasText: 'Show me your film' }).click();
   await expect(page).toHaveURL(/\/projects\/tilda\/$/);
   await expect(page.locator('.tilda-highlight [data-i18n="pd.tilda.filmT"]')).toHaveCount(1);
 });

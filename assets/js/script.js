@@ -476,7 +476,7 @@ if (staticRoute) {
 document.addEventListener('keydown', e => {
   // The lightbox and Tilda's chat panel each take Esc first (one Esc closes them).
   const root = document.documentElement;
-  // A full-screen video (Tilda's cartoon) owns Escape too: it only leaves full screen.
+  // A full-screen video (Tilda's film) owns Escape too: it only leaves full screen.
   if (e.key !== 'Escape' || root.classList.contains('lb-open') || root.classList.contains('tilda-open') || document.fullscreenElement || document.webkitFullscreenElement) return;
   if (currentPage.startsWith('project-')) closeProjectDetail();
 });
@@ -861,7 +861,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 })();
 
 /**
- * Tilda's cartoon on her case study (owner, 2026-12-15): `video[data-tilda-film]`.
+ * Tilda's film on her case study (owner, 2026-12-15, new film 2026-12-22): `video[data-tilda-film]`.
  *
  * "Start it as soon as the visitor enters": it plays MUTED the moment it is on
  * screen, because browsers only allow sound after a tap (`muted` and

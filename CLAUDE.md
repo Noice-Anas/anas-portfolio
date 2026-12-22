@@ -502,12 +502,14 @@ README) — not part of this repo.
   **highlighted**: first under "Selected work" on Home and first card in Projects
   (`data-category="fullstack"`), with a `.launch-flag` ("Live on this site"), and
   its primary button is a `[data-tilda-open]` link that opens her chat (handled in
-  `guide.js`). **Her cartoon (owner, 2026-12-15)** sits beside the title and facts on
-  wide panels (`.pd-top`, container ≥ 58rem) and under the facts on narrow ones: an
-  81 s vertical Arabic ink cartoon with a narrator, `assets/video/tilda-cartoon.mp4`
-  (720×1280 H.264 CRF 28, mono AAC 64k, `+faststart`, 8.2 MB; Workers assets cap a
-  file at 25 MiB) and poster `assets/images/tilda-cartoon-poster.webp`, re-encoded
-  from `~/Desktop/Projects/github-repo-tryouts/portfolio-toon/renders/short.mp4`.
+  `guide.js`). **Her film (owner, 2026-12-22: "it is amazing"; it replaced the 81 s ink
+  cartoon)** sits beside the title and facts on wide panels (`.pd-top`, container ≥
+  58rem) and under the facts on narrow ones: 34.8 s, vertical, code-made 3D, told by
+  Tilda in Saudi Arabic, `assets/video/tilda-film.mp4` (720×1280, 60 fps, H.264 CRF 25,
+  AAC 128k, `+faststart`, 7.6 MB; Workers assets cap a file at 25 MiB) and poster
+  `assets/images/tilda-film-poster.webp`. Source, full-size master and sound design are
+  git-ignored in `ignored/tilda-video/`; the way it was made is the user skill
+  `punchy-3d-film`. Its raw sound files must stay private (licence).
   `muted playsinline` stay in the HTML (iOS autoplays only then); `tildaFilm()` in
   `script.js` plays it muted once a quarter of it is on screen, pauses it when it
   leaves, skips autoplay for reduced motion and Save-Data, and its button
@@ -516,7 +518,7 @@ README) — not part of this repo.
   `tilda-film-sound`, which makes Tilda stop talking. The page's Escape handler
   ignores Escape while anything is full screen. **Tilda guides to it:** on this page
   her nudge is `nudgeFilm` and tapping it points at the film; "What can you do?",
-  "Just looking around" and the end of the tour offer a "Show me your cartoon" chip
+  "Just looking around" and the end of the tour offer a "Show me your film" chip
   (`intentFilm`, intent `film`), which says `replyFilm` (voiced) and walks to
   `project-tilda` / `key:pd.tilda.filmT`; the model finds it through her knowledge
   base (no prompt change). Sections: Overview, My role, What shipped, "How I built it"
@@ -880,7 +882,7 @@ property. Umami tagging is split in two, and
 
 `npm test` = `npm run build` + **Playwright** (`playwright.config.cjs`,
 `tests/portfolio.spec.cjs`), which serves **`_site/`** on `127.0.0.1:8765` and
-runs 41 tests (the last 4 are the phone UX ones; the 13 before them are Tilda's: her cartoon (muted inline autoplay attributes, the
+runs 41 tests (the last 4 are the phone UX ones; the 13 before them are Tilda's: her film (muted inline autoplay attributes, the
 full-screen button stubbed, the film chip walking from Home to it and pointing), intents and point-after-navigation, a
 streamed answer with a rejected bogus action, an answer that starts on one page
 and is finished by the next (`/api/chat/result` mocked), the tour fallback when the
