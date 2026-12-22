@@ -46,7 +46,7 @@
       salam: 'Salam! Let me help you.',
       intentAbilities: 'What can you do, Tilda?', intentCV: 'Give me his CV',
       replyCV: "Here's Anas's CV. Want me to show you his strongest projects too?",
-      replyAbilities: 'I can help you get to know Anas and his work:\n• Answer questions about his experience and projects, and which part of each was his\n• Take you to any page and point at the part you want\n• Show his projects by technology, like Swift or Next.js\n• Hand you his CV\n• Show you a short cartoon of me\n• If you have an idea or a role, get a WhatsApp message ready so you can reach him directly\nGo ahead, ask me anything!',
+      replyAbilities: 'I can help you get to know Anas and his work:\n• Answer questions about his experience and projects, and which part of each was his\n• Take you to any page and point at the part you want\n• Show his projects by technology, like Swift or Next.js\n• Hand you his CV\n• Show you a short film of how I was built\n• If you have an idea or a role, get a WhatsApp message ready so you can reach him directly\nGo ahead, ask me anything!',
       intentHiring: "I'm hiring", intentClient: 'I need something built', intentBrowsing: 'Just looking around',
       replyHiring: 'Great! Let me show you his experience first, then his strongest work.',
       replyClient: "Nice! Here's what Anas can take on. Tell me about your idea any time.",
@@ -76,8 +76,8 @@
       quipTap1: 'Hehe, that tickles!', quipTap2: 'Wheee!', quipTap3: 'Okay, okay… that’s enough.',
       quipAngry: 'Hey! Stop poking me!', quipAngrier: "I'm serious!", quipForgive: 'Hmph. Fine, I forgive you.',
       quipGrab: 'Whoa! Put me down!', quipLand: 'Oof!',
-      intentFilm: 'Show me your cartoon', nudgeFilm: "Want to see me in a cartoon? It's right here.",
-      replyFilm: 'Here I am in a short cartoon! Tap “Watch full screen with sound” to see it big.',
+      intentFilm: 'Show me your film', nudgeFilm: "Want to see how I was built? It's right here.",
+      replyFilm: 'This is how I was built, starting from an empty screen! Tap “Watch full screen with sound” to see it big.',
       voiceBtn: 'Voice replies', tapToListen: 'Tap me to keep listening'
     },
     ar: {
@@ -89,7 +89,7 @@
       salam: 'السلام عليكم! خلني أساعدك.',
       intentAbilities: 'وش تقدرين تسوين يا تيلدا؟', intentCV: 'أبي سيرته الذاتية',
       replyCV: 'تفضّل، هذي سيرة أنس الذاتية. تبي أوريك أقوى مشاريعه بعد؟',
-      replyAbilities: 'أقدر أعرّفك على أنس وشغله:\n• أجاوبك عن خبرته ومشاريعه، ووش الجزء اللي سواه في كل مشروع\n• آخذك لأي صفحة وأأشّر لك على الجزء اللي تبيه\n• أطلع لك مشاريعه حسب التقنية، مثل Swift أو Next.js\n• أعطيك سيرته الذاتية\n• أوريك كرتون قصير عني\n• وإذا عندك فكرة أو فرصة عمل، أجهّز لك رسالة واتساب توصل له مباشرة\nتفضّل، اسألني أي شي!',
+      replyAbilities: 'أقدر أعرّفك على أنس وشغله:\n• أجاوبك عن خبرته ومشاريعه، ووش الجزء اللي سواه في كل مشروع\n• آخذك لأي صفحة وأأشّر لك على الجزء اللي تبيه\n• أطلع لك مشاريعه حسب التقنية، مثل Swift أو Next.js\n• أعطيك سيرته الذاتية\n• أوريك فيلم قصير كيف انبنيت\n• وإذا عندك فكرة أو فرصة عمل، أجهّز لك رسالة واتساب توصل له مباشرة\nتفضّل، اسألني أي شي!',
       intentHiring: 'أبي أوظف أنس', intentClient: 'عندي مشروع', intentBrowsing: 'أتفرج بس',
       replyHiring: 'حلو! خلني أوريك خبرته أول، وبعدها أقوى أعماله.',
       replyClient: 'يا هلا! هذي الخدمات اللي يقدر أنس يسويها. وقت ما تبي، علّمني عن فكرتك.',
@@ -119,8 +119,8 @@
       quipTap1: 'هههه، تدغدغني!', quipTap2: 'ووييي!', quipTap3: 'طيب طيب… يكفي كذا.',
       quipAngry: 'بس عاد! لا تنغزني!', quipAngrier: 'ترا جد زعلت!', quipForgive: 'هممم… خلاص، سامحتك.',
       quipGrab: 'يا ساتر! نزّلني!', quipLand: 'آخ!',
-      intentFilm: 'وريني الكرتون حقك', nudgeFilm: 'تبي تشوفني في كرتون؟ موجود هنا.',
-      replyFilm: 'هذي أنا في كرتون قصير! اضغط زر الشاشة الكاملة وشغّله بالصوت.',
+      intentFilm: 'وريني فيلمك', nudgeFilm: 'تبي تشوف كيف انبنيت؟ الفيلم هنا.',
+      replyFilm: 'هذي قصتي، من شاشة فاضية لين صرت تيلدا! اضغط زر الشاشة الكاملة وشغّله بالصوت.',
       voiceBtn: 'الرد بالصوت', tapToListen: 'اضغط عليّ وأكمّل لك'
     }
   }[lang];
@@ -399,7 +399,7 @@
     lockedAt = window.scrollY;
     document.body.style.top = -lockedAt + 'px';
     html.classList.add('tilda-locked');
-    document.dispatchEvent(new CustomEvent('tilda-chat-cover', { detail: { covered: true } }));   // script.js pauses the cartoon
+    document.dispatchEvent(new CustomEvent('tilda-chat-cover', { detail: { covered: true } }));   // script.js pauses the film
   }
   function unlockPage() {
     if (lockedAt === null) return;
@@ -511,7 +511,7 @@
       return;
     }
     if (kind === 'film') {
-      // Her cartoon on her own case study (owner, 2026-12-15): walk there and point at it.
+      // Her film on her own case study (owner, 2026-12-22): walk there and point at it.
       say(TXT.replyFilm);
       return show('project-tilda', 'key:pd.tilda.filmT', null, 'point');
     }
@@ -1886,7 +1886,7 @@
     });
   });
   window.addEventListener('pagehide', stopSpeaking);
-  // Her cartoon starting with sound (script.js, tildaFilm): she stops talking over it.
+  // Her film starting with sound (script.js, tildaFilm): she stops talking over it.
   document.addEventListener('tilda-film-sound', stopSpeaking);
 
   /* ------------------------------------------------------------ resume after a page change */

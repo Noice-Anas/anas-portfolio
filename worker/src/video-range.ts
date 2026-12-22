@@ -1,5 +1,5 @@
 /**
- * Byte ranges for the site's videos (/assets/video/*), e.g. Tilda's cartoon.
+ * Byte ranges for the site's videos (/assets/video/*), e.g. Tilda's film.
  *
  * Workers static assets answer a Range request with "200 OK" and the whole file
  * (developers.cloudflare.com/workers/static-assets/billing-and-limitations/), and

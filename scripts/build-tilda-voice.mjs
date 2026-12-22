@@ -514,19 +514,21 @@ async function lines() {
   const manifestFile = join(AUDIO_DIR, 'manifest.json');
   const old = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')) : null;
   const voiceName = lang => config[lang].model + ':' + config[lang].voice;
-  const manifest = { voice: voiceName('ar') + ' + ' + voiceName('en'), voices: { ar: voiceName('ar'), en: voiceName('en') }, speed: config.speed, pronunciations: tableHash, lines: { en: {}, ar: {} } };
+  const manifest = { voice: voiceName('ar') + ' + ' + voiceName('en'), voices: { ar: voiceName('ar'), en: voiceName('en') }, speed: config.speed, pronunciations: tableHash, lines: { en: {}, ar: {} }, spoken: { en: {}, ar: {} } };   // spoken: hash of the words with their vowel marks
   let made = 0, chars = 0;
   for (const lang of ['ar', 'en']) {
     const { model, voice } = config[lang];
     if (!model || !voice) { console.log(`${lang}: no voice configured, skipped.`); continue; }
-    const same = old && old.voices && old.voices[lang] === voiceName(lang) && (old.speed || 1) === config.speed && (lang !== 'ar' || old.pronunciations === tableHash);
+    const same = old && old.voices && old.voices[lang] === voiceName(lang) && (old.speed || 1) === config.speed && true;
     mkdirSync(join(AUDIO_DIR, lang), { recursive: true });
     for (const key2 of VOICE_LINES) {
       const text = TXT[lang][key2];
       if (typeof text !== 'string') throw new Error(`TXT.${lang}.${key2} is missing`);
       const hash = textHash(text), file = join(AUDIO_DIR, lang, key2 + '.mp3');
-      if (same && old.lines[lang] && old.lines[lang][key2] === hash && existsSync(file)) { manifest.lines[lang][key2] = hash; continue; }
-      const spoken = withPronunciations(speakable(text), lang, table);
+      const spoken = withPronunciations(speakable(text), lang, table), spokenHash = textHash(spoken);
+      const sameWords = old && old.spoken ? old.spoken[lang][key2] === spokenHash : old && (lang !== 'ar' || old.pronunciations === tableHash);
+      manifest.spoken[lang][key2] = spokenHash;
+      if (same && sameWords && old.lines[lang] && old.lines[lang][key2] === hash && existsSync(file)) { manifest.lines[lang][key2] = hash; continue; }
       const out = /orpheus/.test(model)
         ? (await groqSpeak(key, { model: model.replace(/^groq\//, ''), voice }, spoken)).bytes
         : await orqSpeech(key, { model, voice, input: spoken, response_format: 'mp3' });
