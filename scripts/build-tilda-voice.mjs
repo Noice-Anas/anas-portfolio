@@ -39,6 +39,10 @@ const AUDIO_DIR = join(ROOT, 'assets', 'audio', 'tilda');
 const VOICE_LINES = ['greet', 'back', 'replyCV', 'replyAbilities', 'replyHiring', 'replyClient', 'replyBrowsing',
   'tour1', 'tour2', 'tour3', 'tour4', 'tourDone', 'errBusy', 'errDown', 'errRefused', 'micBlocked', 'micMissing', 'micNetwork',
   'quipTap1', 'quipTap2', 'quipTap3', 'quipAngry', 'quipAngrier', 'quipForgive', 'quipGrab', 'quipLand', 'replyFilm'];
+// What she is given to say when the written word alone is not enough. Landing: "Ouch!" in both
+// languages (owner, 2026-12-23: «آخ» and «أخ» sounded suggestive). The saved clip is a chosen take, cut
+// by ignored/tilda-video/sound-design/web-effects/build.py; recording it again undoes that cut.
+const SPOKEN_AS = { ar: { quipLand: 'OUCH!' }, en: { quipLand: 'OUCH!' } };
 // Eleven v3 audio tags for the playful lines (only sent when the line model is eleven_v3).
 const V3_TAGS = { quipTap1: '[giggles] ', quipTap2: '[excited] ', quipTap3: '[sighs] ', quipAngry: '[annoyed] ',
   quipAngrier: '[angry] ', quipForgive: '[sighs] ', quipGrab: '[surprised] ', greet: '[cheerful] ', tourDone: '[happy] ' };
@@ -525,7 +529,7 @@ async function lines() {
       const text = TXT[lang][key2];
       if (typeof text !== 'string') throw new Error(`TXT.${lang}.${key2} is missing`);
       const hash = textHash(text), file = join(AUDIO_DIR, lang, key2 + '.mp3');
-      const spoken = withPronunciations(speakable(text), lang, table), spokenHash = textHash(spoken);
+      const spoken = SPOKEN_AS[lang][key2] || withPronunciations(speakable(text), lang, table), spokenHash = textHash(spoken);
       const sameWords = old && old.spoken ? old.spoken[lang][key2] === spokenHash : old && (lang !== 'ar' || old.pronunciations === tableHash);
       manifest.spoken[lang][key2] = spokenHash;
       if (same && sameWords && old.lines[lang] && old.lines[lang][key2] === hash && existsSync(file)) { manifest.lines[lang][key2] = hash; continue; }

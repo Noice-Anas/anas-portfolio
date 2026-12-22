@@ -75,7 +75,7 @@
       micNetwork: "Voice isn't working right now. You can type instead.",
       quipTap1: 'Hehe, that tickles!', quipTap2: 'Wheee!', quipTap3: 'Okay, okay… that’s enough.',
       quipAngry: 'Hey! Stop poking me!', quipAngrier: "I'm serious!", quipForgive: 'Hmph. Fine, I forgive you.',
-      quipGrab: 'Whoa! Put me down!', quipLand: 'Oof!',
+      quipGrab: 'Whoa! Put me down!', quipLand: 'Ouch!',
       intentFilm: 'Show me your film', nudgeFilm: "Want to see how I was built? It's right here.",
       replyFilm: 'This is how I was built, starting from an empty screen! Tap “Watch full screen with sound” to see it big.',
       voiceBtn: 'Voice replies', tapToListen: 'Tap me to keep listening'
@@ -118,7 +118,7 @@
       micNetwork: 'الصوت ما يشتغل الحين، تقدر تكتب لي بدال الصوت.',
       quipTap1: 'هههه، تدغدغني!', quipTap2: 'ووييي!', quipTap3: 'طيب طيب… يكفي كذا.',
       quipAngry: 'بس عاد! لا تنغزني!', quipAngrier: 'ترا جد زعلت!', quipForgive: 'هممم… خلاص، سامحتك.',
-      quipGrab: 'يا ساتر! نزّلني!', quipLand: 'آخ!',
+      quipGrab: 'يا ساتر! نزّلني!', quipLand: 'Ouch!',
       intentFilm: 'وريني فيلمك', nudgeFilm: 'تبي تشوف كيف انبنيت؟ الفيلم هنا.',
       replyFilm: 'هذي قصتي، من شاشة فاضية لين صرت تيلدا! اضغط زر الشاشة الكاملة وشغّله بالصوت.',
       voiceBtn: 'الرد بالصوت', tapToListen: 'اضغط عليّ وأكمّل لك'
@@ -1247,7 +1247,7 @@
     var up = function (e) {
       if (!press || e.pointerId !== press.id) return;
       var p = press; press = null;
-      if (p.drag) { justDragged = true; setTimeout(function () { justDragged = false; }, 400); self.drop(); }
+      if (p.drag) { if (speakerOn()) unlockAudio(); justDragged = true; setTimeout(function () { justDragged = false; }, 400); self.drop(); }
       else if (e.type === 'pointerup' && self.o.onTap) self.o.onTap();
     };
     handle.addEventListener('pointerup', up);
@@ -1264,6 +1264,7 @@
     o.el.style.transformOrigin = (press.x0 - r.left).toFixed(1) + 'px ' + (press.y0 - r.top).toFixed(1) + 'px';
     o.el.classList.add('is-held', 'is-moving'); html.classList.add('tilda-grabbing');
     this.apply();
+    playEffect('lift');
     if (o.onGrab) o.onGrab(this);
     this.sway();
   };
@@ -1319,15 +1320,18 @@
   };
   Body.prototype.fall = function (s, run, next) {
     var self = this, v = 0, last = performance.now();
+    var air = s.to - this.y > 160 ? playEffect('fall') : null;   // a real drop, not a small step down
     this.o.el.classList.add('is-airborne');
     var f = function (now) {
-      if (run !== self.run) return;
+      if (run !== self.run) { stopEffect(air); return; }
       var dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now;
       v += 2600 * dt; self.y += v * dt;               // gravity, px/s²
       if (self.y < s.to) { self.apply(); requestAnimationFrame(f); return; }
       self.y = s.to; self.apply();
       self.o.el.classList.remove('is-airborne');
       self.o.dir.act('land');
+      stopEffect(air);
+      if (v > 700) playEffect('land', Math.min(1, 0.55 + v / 4000)); else playEffect('land-small');
       if (v > 700 && self.o.onLand) self.o.onLand(self);
       setTimeout(function () { if (run === self.run) next(); }, 380);
     };
@@ -1356,12 +1360,14 @@
     if (Math.abs(dx) > 2) this.face = (dx > 0 ? 1 : -1) * natural();
     this.o.el.classList.add('is-airborne');
     this.o.dir.act('leap');
+    playEffect('hop');
     var f = function (now) {
       if (run !== self.run) return;
       var k = Math.min(1, Math.max(0, now - t0) / dur);
       self.x = x0 + dx * k; self.y = y0 + dy * k - 4 * arc * k * (1 - k); self.apply();
       if (k < 1) { requestAnimationFrame(f); return; }
       self.face = 1; self.apply(); self.o.el.classList.remove('is-airborne'); self.o.dir.act('land');
+      playEffect('land-small');
       setTimeout(function () { if (run === self.run) next(); }, 300);
     };
     requestAnimationFrame(f);
@@ -1447,6 +1453,7 @@
     var mood = taps <= 3 ? TAP_MOODS[taps - 1] : 'angry';
     figureDir.hold(); figureDir.act(mood);
     figure.setAttribute('data-mood', mood);
+    playEffect('poke');
     quip(taps <= 3 ? TXT['quipTap' + taps] : taps === 4 ? TXT.quipAngry : TXT.quipAngrier, figureBody);
     if (taps === 4) track('guide-tilda-angry', { page: currentPage, lang: lang });
     clearTimeout(tapTimer); clearTimeout(calmTimer);
@@ -1697,6 +1704,7 @@
       var src = audioCtx.createBufferSource(); src.buffer = audioCtx.createBuffer(1, 1, 22050);
       src.connect(audioCtx.destination); src.start(0);
     } catch (e) { /* ignore */ }
+    if (speakerOn()) loadEffects();
   }
   /** Ready to play? Without an earlier gesture on this page, try once and give up quietly. */
   function withAudio(run, then) {
@@ -1784,14 +1792,51 @@
     if (!lineKeys) { lineKeys = {}; Object.keys(TXT).forEach(function (k) { if (typeof TXT[k] === 'string') lineKeys[TXT[k]] = k; }); }
     return lineKeys[text] || null;
   }
+  /** A fixed line's file, kept once fetched, so "Ouch!" comes at the moment she lands. */
+  var lineFiles = {};
+  function lineAudio(key) {
+    if (!lineFiles[key]) lineFiles[key] = fetch('assets/audio/tilda/' + lang + '/' + key + '.mp3')
+      .then(function (res) { return res.ok ? res.arrayBuffer() : null; })
+      .catch(function () { delete lineFiles[key]; return null; });
+    return lineFiles[key];
+  }
+  /* A few small sound effects while she is played with (owner, 2026-12-23): picked up,
+     falling, landing, hopping, poked. Same family as her film, made only from CC0
+     recordings (the film's own files must stay private). They follow her speaker
+     button: no voice, no effects. They play beside her voice, never instead of it. */
+  var EFFECTS = ['lift', 'fall', 'land', 'land-small', 'hop', 'poke'], effects = null;
+  function loadEffects() {
+    if (effects || !audioCtx) return;
+    effects = {};
+    EFFECTS.forEach(function (name) {
+      fetch('assets/audio/tilda/effects/' + name + '.mp3')
+        .then(function (res) { return res.ok ? res.arrayBuffer() : null; })
+        .then(function (bytes) { return bytes && audioCtx.decodeAudioData(bytes); })
+        .then(function (buffer) { if (buffer) effects[name] = buffer; })
+        .catch(noop);
+    });
+    lineAudio('quipLand');
+  }
+  /** Plays at once or not at all: a late thud is worse than none. */
+  function playEffect(name, volume) {
+    if (!speakerOn() || !audioCtx || audioCtx.state !== 'running' || !effects || !effects[name]) return null;
+    var src = audioCtx.createBufferSource(), gain = audioCtx.createGain();
+    src.buffer = effects[name]; gain.gain.value = volume || 1;
+    src.playbackRate.value = 0.96 + Math.random() * 0.08;   // never exactly the same twice
+    src.connect(gain); gain.connect(audioCtx.destination); src.start(0);
+    return { src: src, gain: gain };
+  }
+  function stopEffect(effect) {
+    if (!effect) return;
+    try { effect.gain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.015); effect.src.stop(audioCtx.currentTime + 0.08); } catch (e) { /* already over */ }
+  }
   /** One of her fixed lines, if it was recorded with this exact text. */
   function speakLine(text) {
     if (!speakerOn() || !voiceManifest) return;
     var key = lineKey(text), lines = voiceManifest.lines[lang] || {};
     if (!key || lines[key] !== textHash(text)) return;
     var run = ++voiceRun;
-    fetch('assets/audio/tilda/' + lang + '/' + key + '.mp3')
-      .then(function (res) { return res.ok ? res.arrayBuffer() : null; })
+    lineAudio(key)
       .then(function (bytes) { if (bytes && run === voiceRun) playBuffer(bytes, run); })
       .catch(noop);
   }
@@ -1874,9 +1919,11 @@
     unlockAudio();
     var on = voicePref() !== 'on';
     setVoicePref(on ? 'on' : 'off');
-    if (!on) stopSpeaking();
+    if (on) loadEffects(); else stopSpeaking();
     track('guide-voice-toggle', { on: on, page: currentPage });
   });
+  if (voicePref() === 'on') loadVoice();   // she can be carried before the chat is opened
+  launcher.addEventListener('pointerdown', function () { if (speakerOn()) unlockAudio(); });
   // Any tap or key in the chat counts as the gesture that lets her speak later.
   ['pointerup', 'keydown'].forEach(function (type) {
     panel.addEventListener(type, function () {
