@@ -1,9 +1,11 @@
 /**
  * Tilda's voice, spoken while she writes (owner, 2026-12-14).
  *
- * Her voice: Groq's Canopy Labs Orpheus Arabic Saudi, voice "Lulwa", reached
- * through orq.ai's AI router; Orpheus is Arabic only, so English sentences use
- * Orpheus English, voice "Hannah" (the four PORTFOLIO_CHAT_VOICE_* vars).
+ * Her voice: the ElevenLabs library voice "Sara", Arabic and English, reached
+ * through orq.ai's AI router (owner, 2026-12-22; before that Orpheus "Lulwa" and
+ * "Hannah"). The PORTFOLIO_CHAT_VOICE_* vars name it. The files are saved at her
+ * natural speed; the browser plays them PORTFOLIO_CHAT_VOICE_SPEED times faster
+ * (from the voice manifest), because the router ignores `speed` for this model.
  *
  * How it flows: while /api/chat streams her answer, `VoicePipeline` cuts the text
  * into sentences as they complete, voices each one (at most two at a time, in
@@ -15,8 +17,8 @@
  * Worker writes to the bucket, so the endpoint can't be used to make new speech.
  * Names get their tashkeel first (worker/voice-pronunciations.json).
  *
- * Orpheus takes at most 200 characters a request and answers in WAV only, so a
- * long sentence is cut further and the WAV pieces joined.
+ * If an Orpheus voice is set again: it takes at most 200 characters a request and
+ * answers in WAV only, so a long sentence is cut further and the WAV pieces joined.
  */
 import PRONUNCIATIONS from '../voice-pronunciations.json';
 

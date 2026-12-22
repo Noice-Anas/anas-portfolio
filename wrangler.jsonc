@@ -40,15 +40,17 @@
     "PORTFOLIO_CHAT_POSTHOG_KEY": "phc_woXYvnyddX72uTyzPhesftPShBB5sAssaxELHHAa7n9r",
     "PORTFOLIO_CHAT_POSTHOG_HOST": "https://eu.i.posthog.com",
     "PORTFOLIO_CHAT_POSTHOG_CONTENT": "true",
-    // Tilda's voice (worker/src/voice.ts), through orq.ai's AI router: Groq's Orpheus
-    // Arabic Saudi, voice Lulwa (owner, 2026-12-14). Orpheus is Arabic only; the English
-    // model and voice (Hannah, owner 2026-12-14; empty = English answers stay silent). Key: the secret
-    // PORTFOLIO_CHAT_ORQ_API_KEY. The recording script reads these same four values.
+    // Tilda's voice (worker/src/voice.ts), through orq.ai's AI router: the ElevenLabs
+    // library voice "Sara - Expressive, Warm, Friendly", Arabic and English, 8% faster
+    // (owner, 2026-12-22; second choice, always: Hala, 2aVe3IK7dgUBaUTdfarw). Key: the secret
+    // PORTFOLIO_CHAT_ORQ_API_KEY. The recording script reads these same values, and puts
+    // the speed in the voice manifest, where the browser finds it for live answers.
     "PORTFOLIO_CHAT_VOICE_ENABLED": "true",
-    "PORTFOLIO_CHAT_VOICE_MODEL": "groq/canopylabs/orpheus-arabic-saudi",
-    "PORTFOLIO_CHAT_VOICE_ID": "lulwa",
-    "PORTFOLIO_CHAT_VOICE_MODEL_EN": "groq/canopylabs/orpheus-v1-english",
-    "PORTFOLIO_CHAT_VOICE_ID_EN": "hannah"
+    "PORTFOLIO_CHAT_VOICE_MODEL": "elevenlabs/eleven_v4_turbo",
+    "PORTFOLIO_CHAT_VOICE_ID": "JIAxGmc1VaVSBIoJ66Ck",
+    "PORTFOLIO_CHAT_VOICE_MODEL_EN": "elevenlabs/eleven_v4_turbo",
+    "PORTFOLIO_CHAT_VOICE_ID_EN": "JIAxGmc1VaVSBIoJ66Ck",
+    "PORTFOLIO_CHAT_VOICE_SPEED": "1.08"
   },
   // At most 8 chat messages per visitor IP per minute, per Cloudflare location.
   "ratelimits": [

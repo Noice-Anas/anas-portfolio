@@ -12,6 +12,8 @@
  *   node scripts/build-tilda-voice.mjs lines-elevenlabs <voice_id> [model]   # the same with an ElevenLabs voice (paid plan)
  *   node scripts/build-tilda-voice.mjs compare-providers [inworld,groq]  # ear test: the same 8 Tilda lines on other providers
  *   node scripts/build-tilda-voice.mjs compare-english   # Orpheus English voices next to Lulwa, for the English pages
+ *   node scripts/build-tilda-voice.mjs alternatives      # Saudi voices to replace Lulwa, all through orq.ai, + steadier brighter Lulwa
+ *   node scripts/build-tilda-voice.mjs finalists         # the owner's marked voices at his speeds: intro, tap line, English
  *
  * Keys live in .dev.vars: PORTFOLIO_CHAT_ELEVENLABS_API_KEY, and for the ear test
  * PORTFOLIO_CHAT_INWORLD_API_KEY and PORTFOLIO_CHAT_ORQ_API_KEY (orq.ai's AI router,
@@ -485,6 +487,7 @@ function voiceConfig() {
   return {
     ar: { model: v('PORTFOLIO_CHAT_VOICE_MODEL'), voice: v('PORTFOLIO_CHAT_VOICE_ID') },
     en: { model: v('PORTFOLIO_CHAT_VOICE_MODEL_EN'), voice: v('PORTFOLIO_CHAT_VOICE_ID_EN') },
+    speed: Number(v('PORTFOLIO_CHAT_VOICE_SPEED')) || 1,
   };
 }
 function pronunciations() { return JSON.parse(readFileSync(join(ROOT, 'worker', 'voice-pronunciations.json'), 'utf8')); }
@@ -497,11 +500,11 @@ function withPronunciations(text, lang, table = pronunciations()) {
   }
   return out;
 }
-/** A WAV from the router, saved as a small mono mp3 (ffmpeg). */
-function wavToMp3(wav, file) {
-  const tmp = join(tmpdir(), 'tilda-' + process.pid + '-' + Date.now() + '.wav');
+/** Audio from the router (WAV or mp3), saved as a small mono mp3 at her speed, pitch kept (ffmpeg). */
+function saveLine(wav, file, speed) {
+  const tmp = join(tmpdir(), 'tilda-' + process.pid + '-' + Date.now() + '.audio');
   writeFileSync(tmp, wav);
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-ac', '1', '-codec:a', 'libmp3lame', '-b:a', '64k', file]);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-af', `atempo=${speed}`, '-ac', '1', '-codec:a', 'libmp3lame', '-b:a', '64k', file]);
 }
 
 async function lines() {
@@ -511,12 +514,12 @@ async function lines() {
   const manifestFile = join(AUDIO_DIR, 'manifest.json');
   const old = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')) : null;
   const voiceName = lang => config[lang].model + ':' + config[lang].voice;
-  const manifest = { voice: voiceName('ar') + ' + ' + voiceName('en'), voices: { ar: voiceName('ar'), en: voiceName('en') }, pronunciations: tableHash, lines: { en: {}, ar: {} } };
+  const manifest = { voice: voiceName('ar') + ' + ' + voiceName('en'), voices: { ar: voiceName('ar'), en: voiceName('en') }, speed: config.speed, pronunciations: tableHash, lines: { en: {}, ar: {} } };
   let made = 0, chars = 0;
   for (const lang of ['ar', 'en']) {
     const { model, voice } = config[lang];
     if (!model || !voice) { console.log(`${lang}: no voice configured, skipped.`); continue; }
-    const same = old && old.voices && old.voices[lang] === voiceName(lang) && (lang !== 'ar' || old.pronunciations === tableHash);
+    const same = old && old.voices && old.voices[lang] === voiceName(lang) && (old.speed || 1) === config.speed && (lang !== 'ar' || old.pronunciations === tableHash);
     mkdirSync(join(AUDIO_DIR, lang), { recursive: true });
     for (const key2 of VOICE_LINES) {
       const text = TXT[lang][key2];
@@ -526,8 +529,8 @@ async function lines() {
       const spoken = withPronunciations(speakable(text), lang, table);
       const out = /orpheus/.test(model)
         ? (await groqSpeak(key, { model: model.replace(/^groq\//, ''), voice }, spoken)).bytes
-        : await orqSpeech(key, { model, voice, input: spoken, response_format: 'wav' });
-      wavToMp3(out, file);
+        : await orqSpeech(key, { model, voice, input: spoken, response_format: 'mp3' });
+      saveLine(out, file, config.speed);
       manifest.lines[lang][key2] = hash; made++; chars += spoken.length;
       console.log(`${lang}/${key2}.mp3`);
     }
@@ -563,10 +566,167 @@ async function linesElevenLabs(voiceId, model = 'eleven_v3') {
   console.log(`Recorded ${made} lines (${chars} characters); ${VOICE_LINES.length * 2 - made} unchanged. Manifest: ${manifestFile}`);
 }
 
+/* Voices to replace Lulwa (2026-12-22: some visitors heard her as too seductive), all
+   through orq.ai (owner's choice). Since 2026-12-22 orq.ai also serves ElevenLabs,
+   library voices included, on the owner's orq key. */
+const ALTERNATIVE_VOICES = [
+  { id: 'rW7uwwRaxyvZHzBOTZYF', name: 'Noura', why: 'Your first favourite, before Lulwa. Saudi, confident.' },
+  { id: 'gVzwmdZzRgBrNjXaTmi5', name: 'Layan', why: 'Professional and steady, light Najdi accent.' },
+  { id: 'pIr3Tc5C4bCQV6n5Om2Q', name: 'Reem', why: 'Lively and chatty.' },
+  { id: 'kdUY91gH5xyDHapxlthT', name: 'Hana', why: 'Casual and friendly, light Hijazi accent.' },
+  { id: 'JIAxGmc1VaVSBIoJ66Ck', name: 'Sara', why: 'Young, confident and friendly.' },
+  { id: 'o0oG1TnHDWDdKbAeBgCO', name: 'Mona', why: 'Clear and confident, made for teaching.' },
+  { id: 'QsV9PCczMIklRM6xLPAS', name: 'Heba', why: 'Calm customer care.' },
+  { id: 'DOgkJZvyheHnj1tX3CoK', name: 'Afnan', why: 'Natural and conversational.' },
+  { id: 'VjxKp6w1MCufETfW5zFM', name: 'Nouf', why: 'Young and professional.' },
+  { id: '2aVe3IK7dgUBaUTdfarw', name: 'Hala', why: 'Late 20s, clear and friendly. On your shortlist from December 13.' },
+  { id: '4uJbyDJGijiDphW2T3vP', name: 'Jumana', why: 'Natural and expressive, Hijazi accent.' },
+  { id: 'VcSFj5ljnKA0aQcxeHpl', name: 'Abir', why: 'Young and casual.' },
+];
+const ALTERNATIVE_MODEL = 'elevenlabs/eleven_v4_turbo';
+/** The middle pitch (Hz) of a 16-bit mono WAV, by autocorrelation over its voiced parts. */
+function medianPitch(wav) {
+  const at = wav.indexOf('data') + 8, rate = wav.readUInt32LE(wav.indexOf('fmt ') + 12);
+  const x = Float32Array.from({ length: (wav.length - at) >> 1 }, (_, i) => wav.readInt16LE(at + i * 2) / 32768);
+  const size = Math.round(rate * 0.04), low = Math.floor(rate / 450), high = Math.ceil(rate / 110), found = [];
+  for (let p = 0; p + size + high < x.length; p += size >> 1) {
+    let energy = 0;
+    for (let j = 0; j < size; j++) energy += x[p + j] ** 2;
+    if (energy / size < 4e-4) continue;   // silence
+    const match = [];
+    for (let lag = low; lag <= high; lag++) {
+      let both = 0, shifted = 0;
+      for (let j = 0; j < size; j++) { both += x[p + j] * x[p + j + lag]; shifted += x[p + j + lag] ** 2; }
+      match.push(both / Math.sqrt(energy * shifted + 1e-9));
+    }
+    const best = Math.max(...match);
+    if (best < 0.6) continue;   // no clear pitch (s, sh, breath)
+    // the first strong peak, not the strongest: later ones are octaves below
+    const i = match.findIndex((m, k) => m > best * 0.92 && m >= (match[k - 1] ?? -1) && m >= (match[k + 1] ?? -1));
+    found.push(rate / (low + i));
+  }
+  return found.sort((a, b) => a - b)[found.length >> 1] || 0;
+}
+/** `alternatives <run folder>` rebuilds the page from clips already recorded there. */
+async function alternatives(reuse) {
+  const key = apiKey('PORTFOLIO_CHAT_ORQ_API_KEY');
+  const sentences = ['هلا والله! أنا تيلدا، مساعدة أنس الذكية.', 'أنس يبني تطبيقات iOS و Android، ومواقع، وأنظمة ذكاء اصطناعي.', 'وش حاب تشوف أول؟', 'أقدر آخذك في جولة سريعة على مشاريعه.']
+    .map(t => withPronunciations(t, 'ar'));
+  // the ة of "مساعدة أنس" must be heard as a t: vowel marks, or a plain ت in the spoken copy
+  const spellings = [['vowels', 'Intro, ة with vowel marks', 'مُساعِدَةُ'], ['taa', 'Same intro, ة written as ت', 'مُساعِدَتْ']];
+  const run = reuse || 'alternatives-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+  const dir = join(REVIEW_DIR, run);
+  mkdirSync(dir, { recursive: true });
+  const choices = ['This is her', 'Maybe', 'No'];
+  /** Every clip ends at the same loudness, so a louder voice doesn't win for being louder. */
+  const clip = (input, name, filter = '') => {
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', input, '-af', (filter ? filter + ',' : '') + 'loudnorm=I=-18:TP=-2', '-ar', '44100', '-ac', '1', '-b:a', '128k', join(dir, name)]);
+    return `${run}/${name}`;
+  };
+  const orpheus = async voice => {
+    const wavs = await Promise.all(sentences.map(async t => (await groqSpeak(key, { model: 'canopylabs/orpheus-arabic-saudi', voice }, t)).bytes));
+    const file = join(dir, `${voice}-raw.wav`);
+    writeFileSync(file, joinWav(wavs));
+    /** Every sentence moved to the same middle pitch, then to the asked speed. */
+    const level = (hz, speed) => {
+      const parts = wavs.map((wav, i) => {
+        const pitch = hz / medianPitch(wav), input = join(dir, `${voice}-${i}-raw.wav`), output = join(dir, `${voice}-${i}-${hz}-raw.wav`);
+        writeFileSync(input, wav);
+        execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', input, '-af', `aresample=48000,asetrate=${Math.round(48000 * pitch)},aresample=48000,atempo=${speed / pitch}`, '-ac', '1', '-c:a', 'pcm_s16le', output]);
+        const done = readFileSync(output);
+        console.log(`${voice} sentence ${i + 1}: ${Math.round(medianPitch(wav))} Hz -> ${Math.round(medianPitch(done))} Hz`);
+        return done;
+      });
+      const out = join(dir, `${voice}-${hz}-raw.wav`);
+      writeFileSync(out, joinWav(parts));
+      return out;
+    };
+    return { file, level };
+  };
+  const eleven = Promise.all(ALTERNATIVE_VOICES.map(async (v, i) => {
+    const audio = [];
+    for (const [id, label, word] of spellings) {
+      try {
+        const raw = join(dir, `${v.name}-${id}-raw.mp3`);
+        if (!existsSync(raw)) writeFileSync(raw, await orqSpeech(key, { model: ALTERNATIVE_MODEL, voice: v.id, input: sentences.join(' ').replace('مساعدة', word), response_format: 'mp3' }));
+        audio.push({ label, src: clip(raw, `${v.name}-${id}.mp3`) });
+      } catch (error) { console.log(`${v.name} ${id}: ${error.message.slice(0, 200)}`); }
+    }
+    return { id: 'eleven-' + v.name.toLowerCase(), title: `${i + 1}. ${v.name}`, question: `Is ${v.name} Tilda's voice?`, note: v.why, audio, choices };
+  }));
+  const [lulwa, noura, aisha, voices] = await Promise.all([orpheus('lulwa'), orpheus('noura'), orpheus('aisha'), eleven]);
+  const own = (id, title, note, src) => ({ id, title, note, question: `Is "${title}" Tilda's voice?`, audio: [{ label: 'Intro', src }], choices });
+  const items = [
+    { ...own('lulwa-now', 'Reference: Lulwa as she is today', '', clip(lulwa.file, 'lulwa-now.mp3')), choices: ['Reference'] },
+    { ...own('lulwa-old-b', 'Reference: the old Bonus B', 'The one you liked, where her voice seemed to change.', clip(lulwa.file, 'lulwa-old-b.mp3', 'aresample=48000,asetrate=53760,aresample=48000')), choices: ['Reference'] },
+    own('lulwa-steady', 'A. Lulwa, brighter and quicker, steady', 'As bright as Bonus B, but every sentence is brought to the same pitch.', clip(lulwa.level(236, 1.12), 'lulwa-steady.mp3')),
+    own('lulwa-quick', 'B. Lulwa, only quicker', '12% faster, her natural pitch untouched. The closest to her real voice.', clip(lulwa.file, 'lulwa-quick.mp3', 'atempo=1.12')),
+    own('lulwa-light', 'C. Lulwa, a little brighter, quicker, steady', 'Halfway: about 6% higher, 12% faster, every sentence at the same pitch.', clip(lulwa.level(223, 1.12), 'lulwa-light.mp3')),
+    own('orpheus-noura', 'D. Orpheus Noura, a little quicker', "Lulwa's sister voice, same Saudi model. The steadiest of the three when measured.", clip(noura.file, 'orpheus-noura.mp3', 'atempo=1.08')),
+    own('orpheus-aisha', 'E. Orpheus Aisha', 'The third female voice of the same Saudi model.', clip(aisha.file, 'orpheus-aisha.mp3')),
+    ...voices.filter(v => v.audio.length),
+  ];
+  const page = join(REVIEW_DIR, 'tilda-voice-alternatives.html');
+  writeFileSync(page, reviewPage({ title: "Tilda's voice, round 2: everything through orq.ai", pageId: 'tilda-voice-alternatives-2', items,
+    intro: 'Every voice reads the same intro at the same loudness. A to E use Lulwa\'s own Saudi model. 1 to 12 are Saudi ElevenLabs voices, each with two spellings of مساعدة: say in the comment which one gets the ة right. Then press <b>Copy my feedback</b> and paste it back.' }));
+  console.log(`${items.length} entries. Review page: ${page}`);
+}
+
+/* The last round (2026-12-22): the voices the owner marked, at the speed he asked for.
+   ElevenLabs voices are recorded one sentence per request, as the live chat does, so
+   any drift between sentences is heard here. Orpheus drifts on very short texts
+   ("وش حاب تشوف أول؟" alone sounds like someone else) and late in a long request, so its
+   intro is the greeting, then the other three sentences together: measured steady for
+   Lulwa with ignored/audio-tools/voice_consistency.py. */
+const FINALISTS = [
+  { name: 'Jumana', voice: '4uJbyDJGijiDphW2T3vP', speed: 1.12, note: 'Your pick, 12% faster.' },
+  { name: 'Noura', voice: 'rW7uwwRaxyvZHzBOTZYF', speed: 1, note: 'As you heard her, ة written as ت.' },
+  { name: 'Lulwa', orpheus: 'lulwa', speed: 1.12, note: '12% quicker, and the question is now recorded together with the sentences around it, so her voice should change less there.' },
+  { name: 'Aisha', orpheus: 'aisha', speed: 1.12, note: 'You loved her but wanted her faster: now 12% faster.' },
+  { name: 'Sara', voice: 'JIAxGmc1VaVSBIoJ66Ck', speed: 1.08, note: 'A little faster (8%).' },
+  { name: 'Hala', voice: '2aVe3IK7dgUBaUTdfarw', speed: 1.08, note: 'A little faster (8%).' },
+];
+async function finalists(reuse) {
+  const key = apiKey('PORTFOLIO_CHAT_ORQ_API_KEY'), TXT = guideLines();
+  const intro = ['هلا والله! أنا تيلدا، مساعدة أنس الذكية.', 'أنس يبني تطبيقات iOS و Android، ومواقع، وأنظمة ذكاء اصطناعي.', 'وش حاب تشوف أول؟', 'أقدر آخذك في جولة سريعة على مشاريعه.'].map(t => withPronunciations(t, 'ar'));
+  const tap = withPronunciations(speakable(TXT.ar.quipTap1), 'ar'), english = speakable(TXT.en.greet);
+  const run = reuse || 'finalists-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+  const dir = join(REVIEW_DIR, run);
+  mkdirSync(dir, { recursive: true });
+  const ffmpeg = (...a) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...a]);
+  /** One request, kept as a 48 kHz mono WAV. */
+  const take = async (f, id, text) => {
+    const wav = join(dir, `${f.name}-${id}-raw.wav`);
+    if (existsSync(wav)) return wav;
+    const source = join(dir, `${f.name}-${id}-raw.source`);
+    writeFileSync(source, f.orpheus
+      ? (await groqSpeak(key, { model: /[\u0600-\u06FF]/.test(text) ? 'canopylabs/orpheus-arabic-saudi' : 'canopylabs/orpheus-v1-english', voice: /[\u0600-\u06FF]/.test(text) ? f.orpheus : 'hannah' }, text)).bytes
+      : await orqSpeech(key, { model: ALTERNATIVE_MODEL, voice: f.voice, input: text.replace(/مساعدة(?= )/g, 'مُساعِدَتْ'), response_format: 'mp3' }));
+    ffmpeg('-i', source, '-ar', '48000', '-ac', '1', '-c:a', 'pcm_s16le', wav);
+    return wav;
+  };
+  const items = await Promise.all(FINALISTS.map(async (f, i) => {
+    const parts = await Promise.all((f.orpheus ? [intro[0], intro.slice(1).join(' ')] : intro).map((t, n) => take(f, (f.orpheus ? 'pair' : 'intro') + n, t)));
+    const whole = join(dir, `${f.name}-intro-raw.wav`);
+    writeFileSync(whole, joinWav(parts.map(p => readFileSync(p))));
+    const audio = [];
+    for (const [id, label, raw] of [['intro', 'Arabic intro', whole], ['tap', 'When a visitor taps her', await take(f, 'tap', tap)],
+      ['english', f.orpheus ? 'English (a different voice: Hannah)' : 'English, same voice', await take(f, 'english', english)]]) {
+      ffmpeg('-i', raw, '-af', `atempo=${f.speed},loudnorm=I=-18:TP=-2`, '-ar', '44100', '-ac', '1', '-b:a', '128k', join(dir, `${f.name}-${id}.mp3`));
+      audio.push({ label, src: `${run}/${f.name}-${id}.mp3` });
+    }
+    return { id: f.name.toLowerCase(), title: `${i + 1}. ${f.name}`, question: `Is ${f.name} Tilda's voice?`, note: f.note, audio, choices: ['This is her', 'Second choice', 'No'] };
+  }));
+  const page = join(REVIEW_DIR, 'tilda-voice-finalists.html');
+  writeFileSync(page, reviewPage({ title: "Tilda's voice: the finalists", pageId: 'tilda-voice-finalists', items,
+    intro: 'The voices you marked, at the speed you asked for, all through orq.ai and at the same loudness. New here: her tap line (where the flirty tone would show most) and her English. Pick one "This is her", then press <b>Copy my feedback</b> and paste it back.' }));
+  console.log(`${items.length} finalists. Review page: ${page}`);
+}
+
 const [command, ...args] = process.argv.slice(2);
-const commands = { library, add, design, save, compare, lines, 'lines-elevenlabs': linesElevenLabs, 'compare-providers': compareProviders, 'compare-english': compareEnglish };
+const commands = { library, add, design, save, compare, lines, 'lines-elevenlabs': linesElevenLabs, 'compare-providers': compareProviders, 'compare-english': compareEnglish, alternatives, finalists };
 if (!commands[command]) {
-  console.log('Usage: node scripts/build-tilda-voice.mjs library | add <public_owner_id> <voice_id> [name] | design | save <generated_voice_id> [name] | compare <voice_id> | lines | lines-elevenlabs <voice_id> [model] | compare-providers [inworld,groq] | compare-english');
+  console.log('Usage: node scripts/build-tilda-voice.mjs library | add <public_owner_id> <voice_id> [name] | design | save <generated_voice_id> [name] | compare <voice_id> | lines | lines-elevenlabs <voice_id> [model] | compare-providers [inworld,groq] | compare-english | alternatives | finalists');
   process.exit(1);
 }
 commands[command](...args).catch(error => { console.error(error.message); process.exit(1); });

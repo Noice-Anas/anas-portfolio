@@ -1,6 +1,13 @@
 {
-  "_comment": "Tilda's voice: how names are written before they are spoken (owner, 2026-12-14: names with tashkeel so she says them right). Used by worker/src/voice.ts for live answers and scripts/build-tilda-voice.mjs for her recorded lines. Keys are the plain spelling; a leading و ف ب ل ك (and/so/with/for/like) is kept.",
+  "_comment": "Tilda's voice: how names are written before they are spoken (owner, 2026-12-14: names with tashkeel so she says them right). Used by worker/src/voice.ts for live answers and scripts/build-tilda-voice.mjs for her recorded lines. A ة before a name is written ت (owner, 2026-12-22: the voice swallowed it in مساعدة أنس); those pairs come first, before the plain names. Keys are the plain spelling; a leading و ف ب ل ك (and/so/with/for/like) is kept.",
   "ar": {
+    "مساعدة أنس": "مُساعِدَتْ أَنَس",
+    "سيرة أنس": "سِيرَتْ أَنَس",
+    "خبرة أنس": "خِبْرَتْ أَنَس",
+    "تجربة أنس": "تَجْرِبَتْ أَنَس",
+    "شهادة أنس": "شَهادَتْ أَنَس",
+    "طريقة أنس": "طَرِيقَتْ أَنَس",
+    "صفحة أنس": "صَفْحَتْ أَنَس",
     "أنس": "أَنَس",
     "الحلبي": "الحَلَبي",
     "تيلدا": "تِيلْدا",

@@ -171,10 +171,15 @@
   launcher.appendChild(launcherFace);
   // A drag that ends on the corner Tilda is not a click: don't open the chat for it.
   // Registered first, so it runs before every other click handler on the button.
-  var justDragged = false;
+  // The same goes for a tap that finds her peeking from behind the side of the screen
+  // (phones, see peek()): that tap brings her out, and only the next one opens the chat.
+  var justDragged = false, tapFoundHerPeeking = false;
+  launcher.addEventListener('pointerdown', function () { tapFoundHerPeeking = !!peeking; }, true);
   launcher.addEventListener('click', function (e) {
-    if (!justDragged) return;
-    justDragged = false; e.preventDefault(); e.stopImmediatePropagation();
+    var found = tapFoundHerPeeking; tapFoundHerPeeking = false;
+    if (!justDragged && !found) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (justDragged) justDragged = false; else comeOutOfHiding();
   }, true);
   var nudge = el('div', { class: 'tilda-nudge', hidden: '' });
   var nudgeText = el('button', { type: 'button', class: 'tilda-nudge-text' });
@@ -356,6 +361,7 @@
     if (!state.open) track('guide-open', { page: currentPage, lang: lang, source: source || 'button' });
     state.open = true; save();
     hideNudge();
+    if (peeking) peek(false, 'chat');
     if (miniBody) miniBody.reset();
     if (queue && queue.blocked && source !== 'restore') { unlockAudio(); queue.blocked(); }
     root.classList.add('is-open'); html.classList.add('tilda-open');
@@ -400,6 +406,7 @@
     var y = lockedAt; lockedAt = null;
     html.classList.remove('tilda-locked');
     document.body.style.top = '';
+    scrollingMyself(300);
     window.scrollTo({ top: y, behavior: 'instant' });
     document.dispatchEvent(new CustomEvent('tilda-chat-cover', { detail: { covered: false } }));
   }
@@ -633,8 +640,14 @@
     if (!node) return null;
     return node.closest('.pd-section, details, .timeline-item, .feat, .project-item, .more-item, .offer, .offer-tile, li, section.view-sec, figure') || node;
   }
+  /* A scroll the guide makes herself (to the section she points at, or back to where
+     the page was when the phone chat closes) is not the visitor reading on: she does
+     not hide from it (peekWhileReading). */
+  var ownScrollUntil = 0;
+  function scrollingMyself(ms) { ownScrollUntil = Date.now() + ms; }
   /** Where a section should sit: centred, or from its top when it is tall. */
   function scrollToTarget(target, behavior) {
+    scrollingMyself(behavior === 'smooth' ? 1500 : 300);
     var rect = target.getBoundingClientRect();
     var top;
     if (rect.height > window.innerHeight * 0.6) top = rect.top + window.scrollY - 24;
@@ -914,7 +927,7 @@
   }
   function sayHello() {
     if (state.open || !nudge.hidden) return;
-    stopWalking();
+    stopWalking(); peek(false, 'bubble');
     nudgeText.textContent = TXT.salam;
     nudge.hidden = false; salamShowing = true; placeNudge();
     clearTimeout(salamTimer);
@@ -925,7 +938,7 @@
     try { if (sessionStorage.getItem('tilda-nudged') || state.open || state.greeted) return; sessionStorage.setItem('tilda-nudged', '1'); } catch (e) { return; }
     stopWalking();
     nudgeText.textContent = nudgeLine();
-    nudge.hidden = false; root.classList.remove('is-ducked'); placeNudge();
+    peek(false, 'bubble'); nudge.hidden = false; placeNudge();
     mini.setFace('wink');
     track('guide-nudge-shown', { page: currentPage, lang: lang });
     // On phones the bubble rides along with her; let it go after a while so she can stroll.
@@ -1000,7 +1013,7 @@
      without any scrolling, tapping or typing, at most every 45 s and 4 times a page. */
   var lastActivity = Date.now(), lastWave = 0, waves = 0;
   function hello(first) {
-    if (state.open || document.visibilityState !== 'visible' || miniBody.moving) return;
+    if (state.open || document.visibilityState !== 'visible' || miniBody.moving || peeking) return;
     if (first) sayHello();
     if (reduced) return;
     stopWalking();
@@ -1056,7 +1069,7 @@
     walkTimer = setTimeout(stroll, delay);
   }
   function stroll() {
-    if (!navbar || !phone.matches || reduced || navigator.webdriver || state.open || !nudge.hidden || document.visibilityState !== 'visible' || mini.gesture === 'wave' || miniBody.moving) { scheduleWalk(4000); return; }
+    if (!navbar || !phone.matches || reduced || navigator.webdriver || state.open || !nudge.hidden || document.visibilityState !== 'visible' || mini.gesture === 'wave' || miniBody.moving || peeking) { scheduleWalk(4000); return; }
     var range = walkRange();
     if (range.max - range.min < 40) { scheduleWalk(6000); return; }
     var target = range.min + Math.random() * (range.max - range.min);
@@ -1073,28 +1086,81 @@
       scheduleWalk(3500 + Math.random() * 4500);
     };
   }
-  /* Reading: scrolling down, she ducks behind the tab bar; scrolling up, stopping for
-     a moment, or either end of the page brings her back (owner, 2026-12-17). Not while
-     a hint bubble is up, she is carried, or the chat is open; a focused button (keyboard,
-     screen reader) is never hidden. The hello bubble goes away once the visitor scrolls on. */
-  var lastY = window.scrollY, turnY = lastY, duckTimer = null;
-  function duck(on) { root.classList.toggle('is-ducked', on); }
-  function ducking() {
+  /* Reading: while the page scrolls down she slips behind the nearer side of the
+     screen and peeks out from it, so she is not standing on the words being read
+     (owner, 2026-12-17; for a few hours she ducked behind the tab bar instead).
+     Scrolling up, stopping for a moment, or either end of the page brings her back.
+     So does a tap on her: that tap only brings her out (she waves), the next one
+     opens the chat. Never while a hint bubble is up, she is carried, or the chat is
+     open; a button focused from the keyboard is never hidden. The hello bubble goes
+     away once the visitor scrolls on. The CSS is in style.css (.is-peeking): the
+     button runs to the wall first (translate), then leans her head out (rotate). */
+  var PEEK_SHOWS = 0.36;               // the share of her width left on the screen before she leans out
+  var PEEK_LEAN = 24;                  // degrees her head leans back into the screen
+  var lastY = window.scrollY, turnY = lastY, peekTimer = null, peekArrival = null, peeking = false, peekInward = 1, peekMs = 0;
+  function keyboardFocused() {
+    try { return launcher.matches(':focus-visible'); } catch (e) { return document.activeElement === launcher; }
+  }
+  /** Her face while she runs: `screenDir` is +1 toward the right of the screen. */
+  function faceRunning(screenDir) { launcherFace.style.transform = screenDir * natural() < 0 ? 'scaleX(-1)' : ''; }
+  function peek(on, why) {
+    if (on === peeking) return;
+    peeking = on; clearTimeout(peekArrival);
+    if (on) {
+      stopWalking(); clearTimeout(walkTimer);
+      // The walker's box is where she stands now (her stroll included, the peek not).
+      var box = walker.getBoundingClientRect(), screenWidth = html.clientWidth;
+      var toRight = box.left + box.width / 2 > screenWidth / 2;
+      var offset = toRight ? screenWidth - box.width * PEEK_SHOWS - box.left : -(box.left + box.width * (1 - PEEK_SHOWS));
+      peekInward = toRight ? -1 : 1;   // the page is on this side of her (screen direction)
+      peekMs = reduced ? 0 : Math.round(Math.min(650, Math.max(220, Math.abs(offset) * 2.4)));
+      root.style.setProperty('--tilda-peek-x', offset.toFixed(1) + 'px');
+      root.style.setProperty('--tilda-peek-lean', (peekInward * PEEK_LEAN) + 'deg');
+      root.style.setProperty('--tilda-peek-ms', peekMs + 'ms');
+      root.classList.add('is-peeking');
+      if (peekMs) { mini.play('walk'); faceRunning(-peekInward); }
+      peekArrival = setTimeout(function () {
+        launcherFace.style.transform = '';
+        mini.play('peek', peekInward * natural());   // the rig's own left and right are mirrored in RTL
+      }, peekMs);
+      return;
+    }
+    root.classList.remove('is-peeking');
+    launcherFace.style.transform = '';
+    if (why === 'grab' || why === 'chat') return;   // carried from here, or the chat takes over: no walk back
+    if (peekMs) { mini.play('walk'); faceRunning(peekInward); }
+    peekArrival = setTimeout(function () {
+      launcherFace.style.transform = '';
+      if (state.open || miniBody.moving) return;
+      mini.play(why === 'tap' && !reduced ? 'wave' : 'idle');
+      if (why === 'tap') setTimeout(function () { if (!state.open && !peeking && mini.gesture === 'wave') mini.play('idle'); }, 2200);
+      scheduleWalk(5000 + Math.random() * 3000);
+    }, peekMs);
+  }
+  /** A tap found her: she comes out, and scrolling on has to go a little further to send her back. */
+  function comeOutOfHiding() {
+    clearTimeout(peekTimer); turnY = lastY;
+    peek(false, 'tap');
+    track('guide-tilda-found', { page: currentPage });
+  }
+  function peekWhileReading() {
     var y = window.scrollY, max = html.scrollHeight - window.innerHeight;
-    if (!phone.matches || state.open) { lastY = turnY = y; duck(false); return; }
+    if (!phone.matches || state.open) { lastY = turnY = y; if (peeking) peek(false, 'chat'); return; }
+    if (Date.now() < ownScrollUntil) { lastY = turnY = y; return; }   // her own scroll
     if ((y > lastY) !== (lastY > turnY)) turnY = lastY;   // changed direction: measure from here
     var moved = y - turnY; lastY = y;
-    clearTimeout(duckTimer);
-    if (y < 60 || y > max - 60 || moved < -24) { duck(false); return; }
+    clearTimeout(peekTimer);
+    if (y < 60 || y > max - 60 || moved < -24) { peek(false, 'scroll'); return; }
     if (moved > 24) {
       if (salamShowing) hideNudge();
-      if (nudge.hidden && !miniBody.moving && document.activeElement !== launcher) duck(true);
+      if (nudge.hidden && !miniBody.moving && !keyboardFocused()) peek(true);
     }
-    duckTimer = setTimeout(function () { duck(false); turnY = lastY; }, 1400);
+    peekTimer = setTimeout(function () { peek(false, 'still'); turnY = lastY; }, 1400);
   }
-  window.addEventListener('scroll', ducking, { passive: true });
-  launcher.addEventListener('focus', function () { duck(false); });
+  window.addEventListener('scroll', peekWhileReading, { passive: true });
+  launcher.addEventListener('focus', function () { if (keyboardFocused()) peek(false, 'focus'); });
   function onLayout() {
+    if (peeking) peek(false, 'chat');   // the wall moved (rotated or resized): she is measured again next time
     standOnTabBar();
     if (state.open) { if (phone.matches) lockPage(); else unlockPage(); }   // rotated or resized across 1000px
     fitPhoneViewport();
@@ -1188,6 +1254,7 @@
     handle.addEventListener('pointercancel', up);
   };
   Body.prototype.grab = function (press) {
+    if (this.o.beforeGrab) this.o.beforeGrab(this);
     var o = this.o, r = o.el.getBoundingClientRect();
     this.run++;                                   // stops a walk home or a stroll
     this.moving = true; this.face = 1; this.rot = 0; this.vx = 0;
@@ -1421,6 +1488,12 @@
     baseX: function () { return walkX; },
     resume: function () { return ['idle']; },
     enabled: function () { return !state.open; },
+    // Pulled out from behind the wall: the carry starts where she is, not at her place on the bar.
+    beforeGrab: function (body) {
+      if (!peeking) return;
+      body.x += parseFloat(getComputedStyle(launcher).translate) || 0;
+      clearTimeout(peekTimer); peek(false, 'grab');
+    },
     onGrab: function (body) { hideNudge(); stopWalking(); clearTimeout(walkTimer); quip(TXT.quipGrab, body); track('guide-tilda-drag', { page: currentPage, open: false }); },
     onLand: function (body) { quip(TXT.quipLand, body); },
     onHome: function () { scheduleWalk(3000); }
@@ -1577,8 +1650,8 @@
 
 
   /* ------------------------------------------------------------ her voice (owner, 2026-12-13)
-     Tilda speaks in her own voice (Groq's Orpheus Arabic Saudi "Lulwa", English
-     "Hannah", through orq.ai; owner 2026-12-14): when the visitor talked to her (the
+     Tilda speaks in her own voice ("Sara", Arabic and English, a little faster than
+     recorded; owner 2026-12-22): when the visitor talked to her (the
      mic turns her voice on) or when the speaker button in the header is on (saved
      in localStorage 'tilda-voice': 'on' / 'off'). Her fixed lines (greeting, tour,
      tap lines, errors) are static mp3s made once by scripts/build-tilda-voice.mjs
@@ -1636,7 +1709,32 @@
     setTimeout(function () { done = true; }, 400);
   }
   function speakingRig() { return state.open && tilda ? tilda : mini; }
-  function playBuffer(bytes, run, onEnded, onBlocked) {
+  /** The same speech `speed` times faster at the same pitch: 20 ms steps, each one joined
+      where its wave fits best with what was playing (WSOLA). playbackRate would raise her pitch. */
+  function atSpeed(buffer, speed) {
+    if (!(speed > 0.5 && speed < 2) || Math.abs(speed - 1) < 0.01) return buffer;
+    var from = buffer.getChannelData(0), rate = buffer.sampleRate;
+    var step = Math.round(rate * 0.02), reach = Math.round(rate * 0.008), length = Math.floor(from.length / speed);
+    if (length < step * 2) return buffer;
+    var out = audioCtx.createBuffer(1, length, rate), to = out.getChannelData(0);
+    to.set(from.subarray(0, step));
+    for (var at = step, last = 0; at < length; at += step) {
+      var follow = last + step, target = Math.round(at * speed), best = target, bestFit = -Infinity;
+      for (var c = Math.max(0, target - reach); c <= target + reach && c + step < from.length; c += 2) {
+        var both = 0, power = 1e-9;
+        for (var j = 0; j < step; j += 4) { both += (from[follow + j] || 0) * from[c + j]; power += from[c + j] * from[c + j]; }
+        var fit = both / Math.sqrt(power);
+        if (fit > bestFit) { bestFit = fit; best = c; }
+      }
+      for (var i = 0; i < step && at + i < length; i++) {
+        var mix = i / step;
+        to[at + i] = (from[follow + i] || 0) * (1 - mix) + (from[best + i] || 0) * mix;
+      }
+      last = best;
+    }
+    return out;
+  }
+  function playBuffer(bytes, run, onEnded, onBlocked, speed) {
     var done = onEnded || noop;
     var given = false;
     // No sound allowed on this page yet (a page she walked to, before any tap): the queue waits
@@ -1649,7 +1747,7 @@
         stopSource();
         var src = audioCtx.createBufferSource(), analyser = audioCtx.createAnalyser();
         analyser.fftSize = 512;
-        src.buffer = buffer; src.connect(analyser); analyser.connect(audioCtx.destination);
+        src.buffer = atSpeed(buffer, speed || 1); src.connect(analyser); analyser.connect(audioCtx.destination);
         var rig = speakingRig(), me = { src: src, rig: rig };
         playing = me;
         src.onended = function () { if (playing === me) { playing = null; rig.talk(false); done(); } };
@@ -1737,7 +1835,7 @@
           q.blocked = attempt;   // the next tap in the chat, or on her, plays it
           var body = state.open ? figureBody : miniBody;
           if (body) quip(TXT.tapToListen, body, 8000);
-        });
+        }, voiceManifest && voiceManifest.speed);   // her recorded lines are already at this speed
       };
       attempt();
     });

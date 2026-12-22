@@ -408,16 +408,17 @@ README) — not part of this repo.
   carry the transcript. Blocked / missing mic / network errors get a local line in
   the chat (not sent to the model). `submit()` keeps the text in the box while an
   answer is still coming.
-- **Her voice: Groq Orpheus, through orq.ai (owner, 2026-12-14).** Arabic:
-  Canopy Labs **Orpheus Arabic Saudi, voice "Lulwa"**; English (Orpheus is
-  Arabic-only): **Orpheus English, voice "Hannah"**. Both are reached through
-  **orq.ai's AI router** (`https://api.orq.ai/v3/router/audio/speech`,
-  `groq/…` model ids), with the secret `PORTFOLIO_CHAT_ORQ_API_KEY`; the
-  four `PORTFOLIO_CHAT_VOICE_*` vars in `wrangler.jsonc` (model and voice per
-  language, empty English = silent English) are the single source for the
-  Worker and the recording script. Orpheus takes at most **200 characters per
-  request** and answers in **WAV only**, so text is cut at sentence ends and the
-  WAV pieces joined; orq.ai allows 20 requests a minute on the owner's account.
+- **Her voice: "Sara", through orq.ai (owner, 2026-12-22: "this is perfect").** The
+  ElevenLabs library voice "Sara - Expressive, Warm, Friendly" (`JIAxGmc1VaVSBIoJ66Ck`,
+  model `elevenlabs/eleven_v4_turbo`), the same voice in Arabic and English, **8%
+  faster**. **Second choice, always: Hala** (`2aVe3IK7dgUBaUTdfarw`, also 8% faster).
+  Reached through **orq.ai's AI router** (`https://api.orq.ai/v3/router/audio/speech`),
+  with the secret `PORTFOLIO_CHAT_ORQ_API_KEY`; the `PORTFOLIO_CHAT_VOICE_*` vars in
+  `wrangler.jsonc` (model and voice per language, `_SPEED`) are the single source for the
+  Worker and the recording script. The router ignores `speed` for this model, so
+  recorded lines are sped up by ffmpeg, and live sentences are saved at natural speed and
+  sped up in the browser with the pitch kept (`atSpeed()` in `guide.js`, speed from the
+  voice manifest). orq.ai allows 20 requests a minute on the owner's account.
   **Names get tashkeel before they are spoken** (owner's rule):
   `worker/voice-pronunciations.json` maps plain names (Anas, Alhalabi, Tilda,
   Marwa, Ibraheem, Saleh, Turathiyat, Wanas, Howamesh, Riyadh, Faisal, Mohanned)
@@ -470,8 +471,7 @@ README) — not part of this repo.
   that changes the knowledge or prompt changes every key. `chat_messages` gains
   `voice_keys` and `cached`; `voice_chars` now counts only newly generated
   characters (the cost). The daily cron deletes replies unused for 90 days.
-  Voice names get tashkeel per sentence; a sentence's voice follows its script
-  (Arabic letters: Lulwa, otherwise Hannah). Playback is Web Audio, unlocked by
+  Names get tashkeel per sentence; a sentence's language follows its script. Playback is Web Audio, unlocked by
   the mic, speaker, send and panel taps (Safari plays nothing not started by a
   gesture); where sound is blocked the queue moves on quietly. Her mouth follows
   the loudness (`rig.speakLevel`). She stops talking on a new question, the mic,
@@ -485,14 +485,15 @@ README) — not part of this repo.
   (`[Tilda voice] recognition error`), a "network" drop is retried once, words
   already heard are sent despite a late error, sessions restart after a 250 ms
   gap, and the error line is said once per page (then only her speech bubble).
-  How she was chosen (2026-12-13/14): ElevenLabs first (the owner loved its library
-  voice **Noura**; ids in the owner's memory notes), but its free plan can't use
-  library voices through the API; research (git-ignored `ignored/reports/Saudi
-  Arabic TTS for Tilda.md`) then an ear test of Inworld and Groq
-  (`compare-providers`, `compare-english` in the script; pages in
-  `ignored/voice-review/`) picked Lulwa ("absolutely amazing") and Hannah;
-  Orpheus **Noura** is kept for later. The script's ElevenLabs modes (`library`,
-  `add`, `design`, `save`, `compare`, `lines-elevenlabs`) stay for a paid plan.
+  **A ة before Anas's name is spoken as ت** (مساعدة أنس, سيرة أنس…: the first pairs in
+  the same JSON file), because the voice swallows it otherwise.
+  How she was chosen: Orpheus Saudi "Lulwa" + "Hannah" (2026-12-14) were live until some
+  visitors heard Lulwa as too seductive; on 2026-12-22 the `alternatives` and `finalists`
+  modes of the script (review pages in `ignored/voice-review/`) led to Sara. orq.ai serves
+  ElevenLabs library voices since then; Google and OpenAI's newer voices need credits
+  there. If an Orpheus voice ever returns: 200 characters a request, WAV only, and it
+  drifts to another tone on very short texts. Measure voices with the git-ignored
+  `ignored/audio-tools/` (Praat + speaker models) instead of guessing.
   Everything that calls a provider spends credit, so it is manual, never in
   `npm run build`.
 - **Her own case study (owner, 2026-12-15): `/projects/tilda/`** ("Tilda, my AI
@@ -884,7 +885,8 @@ full-screen button stubbed, the film chip walking from Home to it and pointing),
 streamed answer with a rejected bogus action, an answer that starts on one page
 and is finished by the next (`/api/chat/result` mocked), the tour fallback when the
 chat is down, the phone full-screen chat at 390px (no navigation until the visitor
-taps "Show me on the site"), carrying the corner Tilda (no chat opens, she walks
+taps "Show me on the site"), her hiding behind the side of the screen while a phone page
+scrolls down (a tap brings her out, the next opens the chat), carrying the corner Tilda (no chat opens, she walks
 home), four taps (giggle, twirl, huff, angry), a voice order split by a pause with a stand-in
 `SpeechRecognition` (`addInitScript`), a spoken answer streamed with `audio` events
 (`/api/voice/*` and the voice manifest mocked) and the speaker button turning it off, talk-then-walk
@@ -1297,9 +1299,11 @@ output of `sfere --help` and the MCP `tools/list` call (tool names and titles), 
 a terminal frame; the prompt lines and the read-only column are composed, and the
 captions say so. Re-render them if the command list or tool count (14) changes. The
 hosted MCP went **public in Claude's connector directory** (claude.ai/directory/sfere)
-on 2026-12-08: the case study links it as its filled primary button, and both the card
-and the case study carry a `.launch-flag` chip ("Now public in Claude's directory",
-`flag.sferecli`, a pulsing vermilion point on ink text). In Arabic it is always
+on 2026-12-08: the case study links it as its filled primary button. Its `.launch-flag`
+chip was **removed on 2026-12-17** (owner: "do not highlight MCP project anymore"); only
+Tilda carries a `.launch-flag` now. Don't feature this project again unasked. **Project
+order (owner, 2026-12-17): Jamaatna sits second**, after Tilda, in the Projects grid and
+in Home's "Selected work" ("not the first, but not in the middle"). In Arabic it is always
 "Claude Connectors", in Latin script. Never link or mention the
 separate "Sfere Staging" connector. The
 **Wanas Tea** admin screenshots (`wanas-admin*.webp`) come from its local

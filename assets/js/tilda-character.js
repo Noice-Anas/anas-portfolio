@@ -8,7 +8,8 @@
  *   tilda.play('wave' | 'talk' | 'think' | 'typeKeys' | 'type' | 'explain' |
  *              'point' | 'walk' | 'celebrate' | 'oops' | 'sleepy' | 'idle' |
  *              'giggle' | 'twirl' | 'huff' | 'angry' |      // taps 1, 2, 3, then 4+
- *              'dangle' | 'land' | 'leap' | 'listen', target?) // held, dropped, hopping up, mic on
+ *              'dangle' | 'land' | 'leap' | 'listen' |       // held, dropped, hopping up, mic on
+ *              'peek', target?)                              // head out from behind the side of the screen
  *   tilda.setFace('happy' | 'proud' | 'sorry' | 'love' | 'wink' | ...)
  *
  * Every colour is a site token (style.css #GUIDE), so dark mode is automatic.
@@ -151,7 +152,8 @@
     focused:  { eyes: 'down',   mouth: 'smile' },
     annoyed:  { eyes: 'flat',   mouth: 'flat' },
     angry:    { eyes: 'angry',  mouth: 'grit',   steam: true },
-    listening:{ eyes: 'wide',   mouth: 'small-o' }
+    listening:{ eyes: 'wide',   mouth: 'small-o' },
+    peeking:  { eyes: 'wide',   mouth: 'smile' }
   };
 
   /* =====================================================================
@@ -453,6 +455,20 @@
       r.rot('armL', 10); r.rot('foreL', -6);
       r.rot('armR', -168, 380); r.rot('foreR', -58, 380); r.swing('handR', -6, 6, 600, 200);
       r.rot('torso', 5, 380); r.bob(1.2, 900);
+    } },
+    /* ---- phones: behind the side of the screen with her head out (guide.js peek()).
+       `inward` is the side of her own drawing the page is on: +1 right, -1 left. ---- */
+    peek: { run: function (r, inward) {
+      var s = inward < 0 ? -1 : 1;
+      r.base(); r.setFace('peeking'); r.look(4 * s, 0);
+      // The glove on the page's side comes up beside her head for a small, shy wave
+      // (never over her face: half of it is all there is to see). The other arm hangs behind the wall.
+      if (s < 0) { r.rot('armL', 150, 300); r.rot('foreL', 24, 300); r.swing('foreL', 12, 38, 420); r.swing('handL', -12, 12, 420, 80); r.rot('armR', -8); r.rot('foreR', 8); }
+      else { r.rot('armR', -150, 300); r.rot('foreR', -24, 300); r.swing('foreR', -12, -38, 420); r.swing('handR', 12, -12, 420, 80); r.rot('armL', 8); r.rot('foreL', -8); }
+      r.bob(1.5, 900);
+      // She watches the page go by: a look up or down it now and then.
+      var glance = function () { r.look(4 * s, Math.random() < .5 ? -3 : 3); r.later(function () { r.look(4 * s, 0); }, 700); r.later(glance, 1600 + Math.random() * 1200); };
+      r.later(glance, 900);
     } },
     sleepy: { run: function (r) {
       r.base(); r.setFace('sleepy'); r.look(0, 0);
