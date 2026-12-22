@@ -34,12 +34,29 @@ paths:
 
 - **Only Home has the full profile card.** Every other page gets one slim row (photo, both
   names, AR/EN), by CSS on `html:not([data-page-default="about"])`.
-- **Projects** (`@container (max-width: 34rem)`): the first three shown stay big, the rest
-  are rows, via `:nth-child(n+4 of .active)` so it also holds while filtering. Filters stay
-  on one line and scroll sideways if needed.
-- **Tilda ducks** behind the tab bar while the page scrolls down (`ducking()`,
-  `.is-ducked`), and is back on scroll up, after 1.4 s still, or at either end. Never while
-  a bubble is up, she is carried, or she has focus. `placeNudge()` keeps her bubble on screen.
+- **Projects** (`@container (max-width: 34rem)`): the first three shown are full cards,
+  the rest are **two small cards a row** with the whole picture, the type and the title
+  (owner's choice from a mock, 2026-12-17; 5.6 screens at 390px instead of 11). It uses
+  `:nth-child(of .active)`, so it holds while filtering, inside `@supports`, so older
+  browsers keep full cards. Small cards hide `.part`, `.card-foot` and `.launch-flag`
+  (they are on the case study). An earlier try the same day, rows with a 6.5rem cropped
+  thumbnail beside the text, was removed: the owner found it "very chunky" and the
+  cropped pictures "very ugly". **Never crop a project thumbnail into a strip.**
+  Screenshots: `ignored/phone-review/`. Filters stay on one line and scroll sideways if needed.
+- **Tilda hides behind the side of the screen and peeks** while the page scrolls down
+  (owner, 2026-12-17; it replaced ducking behind the tab bar the same day). `peek()` in
+  guide.js sends her to the nearer wall (`.is-peeking`, `--tilda-peek-x/-lean/-ms`): the
+  button runs there upright (`translate`), then leans her head out (`rotate` from her
+  feet), and the rig plays `peek` (wide eyes toward the page, a small wave with the glove
+  on the page's side). She is back on scroll up, after 1.4 s still, or at either end,
+  as before. **A tap on her while she peeks only brings her out** (she waves); the next
+  tap opens the chat (the capture-phase click guard, `tapFoundHerPeeking`). A keyboard or
+  screen-reader activation opens the chat at once. Dragging her out carries her from
+  where she is (`beforeGrab`). Never while a bubble is up, she is carried, or the button
+  has keyboard focus (`:focus-visible`; a tap's focus does not count). Scrolls the guide
+  makes herself (`scrollingMyself()`: pointing at a section, restoring the page when the
+  chat closes) do not send her away. `PEEK_SHOWS` / `PEEK_LEAN` set how much of her shows:
+  judge a change by a screenshot in both directions. `placeNudge()` keeps her bubble on screen.
 - **Case-study ending** (all widths): `addCaseStudyEnding()` in build-site.js adds
   `.pd-end` to every project: WhatsApp naming the project (`data-wa-project`) and "Next
   project" in the Projects page order. Nothing to write by hand for a new project.

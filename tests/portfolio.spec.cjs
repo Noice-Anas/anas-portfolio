@@ -583,7 +583,7 @@ test('Talk, then walk: Tilda finishes her sentence before changing page, and the
     addEventListener('pagehide', () => add({ leave: location.pathname, at: Date.now() }));
   });
   await page.route('**/assets/audio/tilda/manifest.json', route => route.fulfill({ status: 200, contentType: 'application/json',
-    body: JSON.stringify({ voice: 'test-voice', voices: {}, lines: { en: {}, ar: {} } }) }));
+    body: JSON.stringify({ voice: 'test-voice', voices: {}, speed: 1.25, lines: { en: {}, ar: {} } }) }));
   const key = n => 'v1/' + String(n).repeat(64).slice(0, 64) + '.wav';
   const fetched = [];
   await page.route('**/api/voice/**', route => { fetched.push(new URL(route.request().url()).pathname.split('/api/voice/')[1]); route.fulfill({ status: 200, contentType: 'audio/wav', body: wav }); });
@@ -603,6 +603,7 @@ test('Talk, then walk: Tilda finishes her sentence before changing page, and the
   const log = await page.evaluate(() => JSON.parse(sessionStorage.getItem('voice-log') || '[]'));
   const firstPlay = log.find(e => e.play === '/projects/'), left = log.find(e => e.leave === '/projects/');
   expect(firstPlay, JSON.stringify(log)).toBeTruthy();
+  expect(firstPlay.ms).toBe(800);   // the one-second file, at the manifest's speed
   expect(left.at - firstPlay.at).toBeGreaterThanOrEqual(firstPlay.ms - 100);   // the sentence ended before the page changed
   await expect.poll(async () => (await page.evaluate(() => JSON.parse(sessionStorage.getItem('voice-log') || '[]'))).some(e => e.play === '/projects/sfere-cli/'), { timeout: 10000 }).toBe(true);
 });
@@ -647,19 +648,40 @@ test('On a phone the page is hidden, held still and silent behind the open chat'
   await expect.poll(paused).toBe(false);
 });
 
-test('On a phone Tilda ducks behind the tab bar while the page scrolls down', async ({ page }) => {
+test('On a phone Tilda hides behind the side of the screen while the page scrolls down, and a tap brings her out', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/projects/mykarage/');
   await settle(page);
   const tilda = page.locator('.tilda');
+  const launcher = page.locator('.tilda-launcher');
+  // Where she is on the screen: her button's box, as the visitor sees it.
+  const onScreen = () => launcher.evaluate(el => { const box = el.getBoundingClientRect(); return { left: box.left, right: box.right, width: innerWidth }; });
+  const home = await onScreen();
+  expect(home.right).toBeLessThanOrEqual(home.width);
   await page.mouse.move(200, 400);
   await page.mouse.wheel(0, 500);
-  await expect(tilda).toHaveClass(/is-ducked/);
-  await expect(tilda).not.toHaveClass(/is-ducked/, { timeout: 4000 });   // stopped for a moment
+  await expect(tilda).toHaveClass(/is-peeking/);
+  // Most of her is past the right edge, part of her still shows, and the page gets no wider.
+  await expect.poll(async () => (await onScreen()).right).toBeGreaterThan(home.width + 30);
+  expect((await onScreen()).left).toBeLessThan(home.width - 20);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await expect(tilda).not.toHaveClass(/is-peeking/, { timeout: 4000 });   // stopped for a moment
   await page.mouse.wheel(0, 500);
-  await expect(tilda).toHaveClass(/is-ducked/);
+  await expect(tilda).toHaveClass(/is-peeking/);
   await page.mouse.wheel(0, -200);
-  await expect(tilda).not.toHaveClass(/is-ducked/, { timeout: 1000 });
+  await expect(tilda).not.toHaveClass(/is-peeking/, { timeout: 1000 });
+
+  // A tap on the part that peeks out brings her out and opens nothing; the next tap opens the chat.
+  await page.mouse.wheel(0, 500);
+  await expect(tilda).toHaveClass(/is-peeking/);
+  await expect.poll(async () => (await onScreen()).right).toBeGreaterThan(home.width + 30);
+  const walker = await page.locator('.tilda-walker').boundingBox();
+  await page.mouse.click(390 - 8, walker.y + 40);
+  await expect(tilda).not.toHaveClass(/is-peeking/);
+  await expect(page.locator('.tilda-panel')).toBeHidden();
+  await expect.poll(async () => (await onScreen()).right).toBeLessThanOrEqual(home.width);
+  await launcher.click();
+  await expect(page.locator('.tilda-panel')).toBeVisible();
 });
 
 test('A case study ends with WhatsApp and the next project, and Back still reaches the list', async ({ page }) => {

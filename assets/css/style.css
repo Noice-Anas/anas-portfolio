@@ -1103,18 +1103,18 @@ details.disc > p { padding: 0 var(--s-4) var(--s-4) calc(var(--s-4) + 7px + var(
   .filter-item { flex: 1 0 auto; }
   .filter-item button { width: 100%; padding: 0 10px; text-align: center; white-space: nowrap; }
 
-  /* Projects: the first three shown keep their big picture, the rest are rows
-     (19 big cards made a page 15 screens long). ".active" = passes the filter. */
-  .project-list { gap: var(--s-3); }
-  .project-item:nth-child(n+4 of .active) { grid-template-columns: 6.5rem minmax(0, 1fr); grid-template-rows: minmax(7rem, auto); }
-  .project-item:nth-child(n+4 of .active) .thumb { aspect-ratio: auto; position: relative; border-block-end: 0; border-inline-end: 1px solid var(--line); }
-  .project-item:nth-child(n+4 of .active) .thumb img { position: absolute; inset: 0; }
-  .project-item:nth-child(n+4 of .active) .thumb.phones { padding: 0; }
-  .project-item:nth-child(n+4 of .active) .thumb.phones img { width: auto; max-width: none; height: auto; inset: 10px 14px auto; width: calc(100% - 28px); }
-  .project-item:nth-child(n+4 of .active) .thumb.phones img + img { display: none; }
-  .project-item:nth-child(n+4 of .active) .card-body { padding: var(--s-3) var(--s-4); gap: var(--s-1); align-content: center; }
-  .project-item:nth-child(n+4 of .active) .card-foot { display: none; }
-  .project-item:nth-child(n+4 of .active) .project-title { font-size: 1rem; }
+  /* Projects: the first three shown stay full cards; the rest are two small cards a
+     row, each with its whole picture (never cropped into a strip: the owner found
+     that ugly), its type and its title. The "My part" line and the foot are on the
+     case study. ".active" = passes the filter, so it holds while filtering. Browsers
+     without ":nth-child(of)" keep full cards. */
+  @supports selector(:nth-child(1 of .active)) {
+    .project-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+    .project-item:nth-child(-n+3 of .active) { grid-column: 1 / -1; }
+    .project-item:nth-child(n+4 of .active) .card-body { padding: 10px var(--s-3) var(--s-3); gap: 2px; }
+    .project-item:nth-child(n+4 of .active) :is(.part, .card-foot, .launch-flag) { display: none; }
+    .project-item:nth-child(n+4 of .active) .project-title { font-size: var(--t-small); line-height: 1.3; overflow-wrap: anywhere; }
+  }
   .tools > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
 
@@ -1285,14 +1285,23 @@ html.tilda-nav::view-transition-old(root), html.tilda-nav::view-transition-new(r
 }
 .tilda-walker { position: relative; }
 html.lb-open .tilda { visibility: hidden; }
-/* Phones: while the page scrolls down she ducks behind the tab bar, so she is not
-   standing on the words being read (guide.js ducking()). The clip ends at the bar's
-   top edge, where her soles are (about 91% of her drawing). */
+/* Phones: while the page scrolls down she hides behind the nearer side of the screen
+   and peeks out, so she is not standing on the words being read (guide.js peek(),
+   which measures the way to the wall into --tilda-peek-x and its time into
+   --tilda-peek-ms). She runs there upright, then leans her head out from her feet
+   (about 91% down her drawing); on the way back the lean goes first. A tap still
+   reaches her there. */
 @media (max-width: 1000px) {
-  .tilda:not(.is-open) .tilda-walker { clip-path: inset(-120vh -120vw -120vh -120vw); transition: clip-path 0s 260ms; }
-  .tilda.is-ducked:not(.is-open) .tilda-walker { clip-path: inset(-120vh -120vw 9% -120vw); transition-delay: 0s; }
-  .tilda .tilda-launcher { transition: translate 240ms var(--ease-out); }
-  .tilda.is-ducked .tilda-launcher { translate: 0 100%; pointer-events: none; }
+  .tilda .tilda-launcher {
+    transform-origin: 50% 91%;
+    transition: transform var(--dur-fast) var(--ease-out), translate var(--tilda-peek-ms, 300ms) ease-in-out, rotate 200ms var(--ease-out);
+  }
+  .tilda.is-peeking:not(.is-open) .tilda-launcher {
+    translate: var(--tilda-peek-x, 0) 0; rotate: var(--tilda-peek-lean, 0deg);
+    transition: transform var(--dur-fast) var(--ease-out), translate var(--tilda-peek-ms, 300ms) ease-in-out, rotate 340ms cubic-bezier(.3,1.4,.5,1) var(--tilda-peek-ms, 300ms);
+  }
+  .tilda.is-peeking .g-shadow { opacity: 0; }                  /* her feet are behind the wall */
+  .tilda-walker.is-held .tilda-launcher { transition: none; }   /* pulled out by hand: no run back */
 }
 @media print { .tilda { display: none; } }
 

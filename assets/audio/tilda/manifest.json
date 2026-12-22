@@ -1,10 +1,11 @@
 {
-  "voice": "groq/canopylabs/orpheus-arabic-saudi:lulwa + groq/canopylabs/orpheus-v1-english:hannah",
+  "voice": "elevenlabs/eleven_v4_turbo:JIAxGmc1VaVSBIoJ66Ck + elevenlabs/eleven_v4_turbo:JIAxGmc1VaVSBIoJ66Ck",
   "voices": {
-    "ar": "groq/canopylabs/orpheus-arabic-saudi:lulwa",
-    "en": "groq/canopylabs/orpheus-v1-english:hannah"
+    "ar": "elevenlabs/eleven_v4_turbo:JIAxGmc1VaVSBIoJ66Ck",
+    "en": "elevenlabs/eleven_v4_turbo:JIAxGmc1VaVSBIoJ66Ck"
   },
-  "pronunciations": "eb767300",
+  "speed": 1.08,
+  "pronunciations": "285bf5c8",
   "lines": {
     "en": {
       "greet": "de1603ba",
