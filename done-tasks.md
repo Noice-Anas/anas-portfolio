@@ -3,6 +3,10 @@
 General work log for this repo, newest first. One dated section per session
 that finished something; see **Work log** in `CLAUDE.md` for the format.
 
+## 2026-12-23
+
+- **Dropping Tilda on the site: a quick "Ouch!" instead of «آخ!», and a few sound effects.** Owner's request: the old line sounded suggestive. A short «أخ!» was tried first and still did, so she now says "Ouch!" in Arabic and English (it also replaces "Oof!"), cut tight and fetched ahead so it comes as she lands. Six effects in the film's style (picked up, falling, landing, small landing, hop, poke), from CC0 recordings only because the repo is public; they follow her speaker button. The film is unchanged. Checked: 42 of 42 tests pass (1 new). The owner heard it on the local preview and approved it. Committed for the 2026-12-23 deploy.
+
 ## 2026-12-22
 
 - **Tilda's new film is on the site, in place of the cartoon.** The owner: "it is amazing". Fixed first: she doubled the n in "بناني" (held 110 ms, now 40 ms), so the line was recorded again and the picture and mix rebuilt. The case study, in both languages, plays `assets/video/tilda-film.mp4` (34.8 s, 7.6 MB) with new text and poster; Tilda's chip, nudge and two voiced lines say film instead of cartoon (4 lines recorded). بناني joined her pronunciation list, and `build-tilda-voice.mjs lines` now re-records a line only when its spoken words change. The method is a user skill, `punchy-3d-film`. Checked: 41 of 41 tests pass, the film plays muted on the page in EN, AR and on a phone. Committed for the 2026-12-22 deploy.

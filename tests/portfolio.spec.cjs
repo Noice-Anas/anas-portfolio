@@ -432,6 +432,38 @@ test('Tilda can be carried off without opening the chat, and walks back home', a
   await expect(page.locator('.tilda-panel')).toBeVisible();
 });
 
+test('Dropping Tilda makes a sound only when her speaker is on, and she says Ouch!', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.effectsPlayed = 0;
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) { if (this.buffer && this.buffer.length > 100) window.effectsPlayed++; return start.apply(this, args); };
+  });
+  const fetched = [];
+  page.on('request', request => { if (/audio\/tilda\/.*\.mp3/.test(request.url())) fetched.push(new URL(request.url()).pathname); });
+  const carry = async () => {
+    const box = await page.locator('.tilda-launcher').boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + 40);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++) await page.mouse.move(box.x + box.width / 2 - i * 10, box.y + 40 - i * 40);
+    await page.waitForTimeout(500);
+    await page.mouse.up();
+    await expect(page.locator('.tilda-quip')).toHaveText('Ouch!', { timeout: 5000 });
+    await expect(page.locator('.tilda-walker')).not.toHaveClass(/is-moving/, { timeout: 15000 });
+  };
+  await page.goto('/index-ar.html');
+  await carry();
+  expect(fetched).toEqual([]);
+  expect(await page.evaluate(() => window.effectsPlayed)).toBe(0);
+  await page.evaluate(() => localStorage.setItem('tilda-voice', 'on'));
+  const manifest = page.waitForResponse('**/assets/audio/tilda/manifest.json');
+  await page.reload();
+  await manifest;
+  await carry();
+  expect(fetched.some(path => path.endsWith('/effects/land.mp3'))).toBe(true);
+  expect(fetched.some(path => path.endsWith('/ar/quipLand.mp3'))).toBe(true);
+  expect(await page.evaluate(() => window.effectsPlayed)).toBeGreaterThanOrEqual(3);   // the fall, the landing and her line
+});
+
 test('Tapping the open Tilda: three reactions, then she gets angry', async ({ page }) => {
   await page.goto('/');
   await page.locator('.tilda-launcher').click();

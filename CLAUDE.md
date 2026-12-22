@@ -383,6 +383,13 @@ README) — not part of this repo.
   after 9 s, so she gets the chance). While
   she is carried, walking home or reacting, the guide's own gestures wait in a
   queue (`director()` wraps `rig.play`; the latest wins) and play when she is back.
+  **Sounds (owner, 2026-12-23):** landing says a quick "Ouch!" in
+  both languages (never «آخ» or «أخ»: both sounded suggestive; the clip is a chosen, cut take,
+  see `SPOKEN_AS` in the voice script) and six small effects (`assets/audio/tilda/effects/`: lift, fall,
+  land, land-small, hop, poke; `playEffect()`) play only while her speaker is on. Made
+  from **CC0 recordings only**, by the git-ignored
+  `ignored/tilda-video/sound-design/web-effects/build.py`: this repo is public, so the
+  film's Sonniss-based sounds must never be put in it.
   New rig gestures: `giggle`, `twirl`, `huff`, `angry`, `dangle`, `land`, `leap`,
   `listen`; new faces `annoyed`, `angry`, `listening`. Events: `guide-tilda-drag`,
   `guide-tilda-drop`, `guide-tilda-angry`.
@@ -882,7 +889,7 @@ property. Umami tagging is split in two, and
 
 `npm test` = `npm run build` + **Playwright** (`playwright.config.cjs`,
 `tests/portfolio.spec.cjs`), which serves **`_site/`** on `127.0.0.1:8765` and
-runs 41 tests (the last 4 are the phone UX ones; the 13 before them are Tilda's: her film (muted inline autoplay attributes, the
+runs 42 tests (the last 4 are the phone UX ones; the 14 before them are Tilda's: her film (muted inline autoplay attributes, the
 full-screen button stubbed, the film chip walking from Home to it and pointing), intents and point-after-navigation, a
 streamed answer with a rejected bogus action, an answer that starts on one page
 and is finished by the next (`/api/chat/result` mocked), the tour fallback when the
