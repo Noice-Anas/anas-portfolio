@@ -908,7 +908,7 @@ property. Umami tagging is split in two, and
 
 `npm test` = `npm run build` + **Playwright** (`playwright.config.cjs`,
 `tests/portfolio.spec.cjs`), which serves **`_site/`** on `127.0.0.1:8765` and
-runs 47 tests (the last 5 are the 2026-12-23 ones: a scroll is not a click, the six-first
+runs 48 tests (one checks Jamaatna's film in both languages; the last 5 are the 2026-12-23 ones: a scroll is not a click, the six-first
 projects list, folded case studies, WhatsApp free on a small phone's first screen in EN and AR; the 4 before
 those are the phone UX ones; the 14 before them are Tilda's: her film (muted inline autoplay attributes, the
 full-screen button stubbed, the film chip walking from Home to it and pointing), intents and point-after-navigation, a
@@ -1314,7 +1314,12 @@ screenshots (`project-*.webp`, `mykarage-*`, `jamaatna-*`, `saleh-*`,
 (the bots have no UI and their real chats hold personal finances), labelled as
 such in its alt and in a Limit note. Jamaatna's brand history keeps the
 **first brand** as `jamaatna-v1-home.webp` and `jamaatna-logo-v1.webp`; everything else
-shows the current Pomegranate & Ivory brand. Its five Screens (`jamaatna-v2-live`,
+shows the current Pomegranate & Ivory brand. **Its film (owner, 2026-12-23)** sits beside
+the title like Tilda's and uses the same player (`video[data-tilda-film]`, one per page; keys
+`pd.jamaatna.film*`): `assets/video/jamaatna-film.mp4` (20.2 s, 720x1280, 30 fps, CRF 23, 4.4 MB)
+and `jamaatna-film-poster.webp`, its opening frame. Full-size master and source:
+`~/Desktop/jamaatna-arrival-film/` (`final-blender-v2.mp4`). Women only, from behind, no faces;
+names and counts are samples. Its five Screens (`jamaatna-v2-live`,
 `-invitation`, `-create`, `-guests`, `-checkin`, 462x1000) were shot on 2026-12-23 from
 the **local** Jamaatna stack and its sample wedding, never production: scripts in
 `ignored/jamaatna-shots/` (they move the sample date, add a door scanner for a real
