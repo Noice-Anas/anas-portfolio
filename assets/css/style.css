@@ -179,7 +179,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .86em;
   text-underline-offset: .24em;
   transition: text-decoration-thickness var(--dur-fast) var(--ease-out);
 }
-.text-link:active, .panel-prose a:active, .offer-cta:active, .tilda-bubble a:active { opacity: .6; }
+.text-link:active, .panel-prose a:active, .tilda-bubble a:active { opacity: .6; }
 .text-link:hover,
 .panel-prose a:hover,
 .guide-line a:hover,
@@ -536,10 +536,10 @@ html[lang="ar"] .article-title, html[lang="ar"] .pd-title { line-height: 1.4; }
 
 /* Lift on hover: cards and tiles answer the pointer. */
 @media (hover: hover) {
-  .card, .feat, .offer-tile, .contact-card > a, .cert-chip {
+  .card, .feat, .door, .contact-card > a, .cert-chip {
     transition: border-color var(--dur-fast) var(--ease-out), transform 260ms var(--ease-out), box-shadow 260ms var(--ease-out);
   }
-  .card:hover, .feat:hover, .offer-tile:hover, .contact-card > a:hover, .cert-chip:hover {
+  .card:hover, .feat:hover, .door:hover, .contact-card > a:hover, .cert-chip:hover {
     transform: translateY(-3px);
     box-shadow: var(--float);
   }
@@ -592,19 +592,45 @@ html[lang="ar"] .article-title, html[lang="ar"] .pd-title { line-height: 1.4; }
 .feat-desc { font-size: var(--t-small); }
 .feat .note { position: relative; z-index: 1; margin-block-start: var(--s-2); }
 
-.offers-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
-.offer-tile {
+/* The five doors (Home and Services): what a client needs, each opening WhatsApp with
+   that need written. The link is stretched, so the whole card is the tap target. */
+.doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+.door {
+  position: relative;
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-columns: 40px minmax(0, 1fr) 24px;
   gap: var(--s-3);
+  align-items: center;
   padding: var(--s-4);
   border: 1px solid var(--line);
   border-radius: var(--r);
   background: var(--canvas);
 }
-.offer-tile h3 { font-size: 1rem; margin-block-end: 2px; line-height: 1.35; }
-.offer-tile p { font-size: var(--t-small); color: var(--ink-2); line-height: 1.55; }
-.offer-tile .proof { margin-block-start: var(--s-2); font-size: var(--t-label); color: var(--ink); }
+.door:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.door h3 { font-size: 1.0625rem; line-height: 1.35; margin-block-end: 2px; }
+.door p { font-size: var(--t-small); color: var(--ink-2); line-height: 1.5; }
+.door .proof { margin-block-start: var(--s-1); font-size: var(--t-label); color: var(--ink); }
+.door-link { display: grid; place-items: center; color: var(--ink); font-size: 22px; }
+.door-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--r); }
+.door-link:focus-visible { outline: 0; }
+.door:has(.door-link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.first-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3) var(--s-5);
+  margin-block-start: var(--s-3);
+  padding: var(--s-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+}
+.first-step > div { flex: 1 1 16rem; }
+.first-step h3 { font-size: 1.0625rem; }
+.first-step p { font-size: var(--t-small); color: var(--ink-2); }
+/* its own line under the buttons */
+.direct { flex-basis: 100%; font-size: var(--t-small); color: var(--ink); font-weight: 500; }
+.result { font-size: var(--t-small); font-weight: 600; color: var(--ink); }
 .proof b { font-weight: 600; }
 
 .guide-line { font-size: var(--t-small); color: var(--ink-2); max-width: 44rem; padding-block-start: var(--s-5); border-block-start: 1px solid var(--line); }
@@ -657,6 +683,11 @@ html[lang="ar"] .article-title, html[lang="ar"] .pd-title { line-height: 1.4; }
 
 .project-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr)); gap: var(--s-4); }
 .project-item:not(.active) { display: none; }
+/* Six first, the rest behind one button (filterFunc sets .is-folded; foldedProjectCount). */
+.has-js .projects.is-folded .project-item:nth-child(n+7) { display: none; }
+.show-all { justify-self: center; justify-content: center; }
+.show-all span { display: inline; }
+html:not(.has-js) .show-all, .projects:not(.is-folded) .show-all { display: none; }
 .card {
   position: relative;
   height: 100%;
@@ -699,11 +730,11 @@ html[lang="ar"] .article-title, html[lang="ar"] .pd-title { line-height: 1.4; }
 .archive-item .project-title a:focus-visible { outline: 0; }
 .archive-item:has(.project-title a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-/* More work: smaller current projects without a case study, always open, above the archive.
+/* More work: smaller current projects without a case study, folded like the archive below it.
    Same tile as an archive item, plus a one-line description; only items with a live
    link stretch it over the tile (it opens a new tab). */
 .more-work { gap: var(--s-3); padding-block-start: var(--s-5); border-block-start: 1px solid var(--line); }
-.more-work .sub-h { margin-block-end: 0; font-size: var(--t-title); }
+.more-work .sub-h { margin-block-end: 0; font-size: inherit; }
 .more-intro { color: var(--ink-2); max-width: 40rem; }
 .more-list { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
 .more-item { position: relative; display: grid; gap: var(--s-1); align-content: start; padding: var(--s-4); border: 1px solid var(--line-strong); border-radius: var(--r); }
@@ -792,7 +823,12 @@ html[lang="ar"] .article-title, html[lang="ar"] .pd-title { line-height: 1.4; }
 .facts dt { font-size: var(--t-label); color: var(--ink-2); }
 .facts dd { font-weight: 600; line-height: 1.4; }
 .facts div:last-child:nth-child(odd) { grid-column: 1 / -1; }
-@container (min-width: 44rem) { .facts div:last-child:nth-child(odd) { grid-column: auto; } .facts:has(> div:nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.facts .fact-result, .facts:has(.fact-result) > div:last-child:nth-child(even) { grid-column: 1 / -1; }
+.facts:has(.fact-result) > div:last-child:nth-child(odd) { grid-column: auto; }
+.fact-result dd { font-size: var(--t-sub); }
+@container (min-width: 44rem) { .facts div:last-child:nth-child(odd) { grid-column: auto; } .facts:has(.fact-result) > div:last-child:nth-child(even) { grid-column: auto; } .facts:has(> div:nth-child(5)):not(:has(.fact-result)) { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+/* With a result on its own row, the rest share the row below it evenly. */
+@container (min-width: 44rem) { .facts:has(.fact-result) { grid-template-columns: repeat(3, minmax(0, 1fr)); } .facts:has(.fact-result):has(> div:nth-child(5)) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 .pd-hero { margin: 0; }
 .pd-hero img { width: 100%; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--wash); }
@@ -810,6 +846,26 @@ html[lang="ar"] .article-title, html[lang="ar"] .pd-title { line-height: 1.4; }
   overflow: hidden;
 }
 .pd-film-video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; }
+.pd-film-frame { position: relative; }
+/* The nudge to hear it: on the film, above its controls and clear of the captions, which
+   are at the top. Shown only while the film is silent. */
+.pd-film-sound {
+  position: absolute; inset-inline: 0; bottom: 72px; margin-inline: auto; width: max-content; max-width: calc(100% - 24px);
+  display: inline-flex; align-items: center; gap: var(--s-2); min-height: 48px; padding: 0 var(--s-5);
+  border: 0; border-radius: 999px; background: var(--surface); color: var(--ink);
+  font: inherit; font-size: var(--t-small); font-weight: 600; cursor: pointer; box-shadow: var(--float);
+  animation: filmSoundPulse 2.4s var(--ease-out) infinite;
+}
+.pd-film-sound[hidden] { display: none; }
+.pd-film-sound .icon { font-size: 20px; }
+.pd-film-sound:hover { background: var(--wash); }
+.pd-film-sound:focus-visible { outline: 3px solid var(--surface); outline-offset: 3px; }
+@keyframes filmSoundPulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--surface) 70%, transparent), var(--float); }
+  70% { box-shadow: 0 0 0 14px color-mix(in srgb, var(--surface) 0%, transparent), var(--float); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--surface) 0%, transparent), var(--float); }
+}
+@media (prefers-reduced-motion: reduce) { .pd-film-sound { animation: none; } }
 .pd-film-text { display: grid; gap: var(--s-4); justify-items: start; }
 .pd-film-full {
   display: inline-flex;
@@ -830,7 +886,8 @@ html[lang="ar"] .article-title, html[lang="ar"] .pd-title { line-height: 1.4; }
 .pd-film-full:hover { background: var(--wash); }
 .pd-film-full .icon { font-size: 16px; }
 @container (min-width: 44rem) {
-  .pd-film { grid-template-columns: auto minmax(0, 1fr); gap: var(--s-6); }
+  /* Never `auto` here: it took the video's own 720px and left the text a 47px strip at 1280px. */
+  .pd-film { grid-template-columns: min(20rem, calc(70svh * 9 / 16)) minmax(0, 1fr); gap: var(--s-6); }
   .pd-film-frame { justify-self: start; }
 }
 /* Her case study puts the film beside the title and facts on wide panels (.pd-top),
@@ -848,6 +905,18 @@ html[lang="ar"] .article-title, html[lang="ar"] .pd-title { line-height: 1.4; }
 
 .pd-section { display: grid; gap: var(--s-4); }
 .pd-section-title { font-size: var(--t-title); }
+/* Folded sections (foldCaseStudy in build-site.js): the heading is the toggle. */
+.pd-folds { display: grid; border-block-end: 1px solid var(--line); }
+.pd-fold { display: block; border-block-start: 1px solid var(--line); }
+.pd-fold > summary { cursor: pointer; list-style: none; min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); border-radius: var(--r-sm); }
+.pd-fold > summary::-webkit-details-marker { display: none; }
+.pd-fold > summary::after { content: ""; flex: none; width: 9px; height: 9px; margin-inline-end: 5px; border-inline-end: 2px solid var(--accent); border-block-end: 2px solid var(--accent); transform: translateY(-3px) rotate(45deg); transition: transform var(--dur-fast) var(--ease-out); }
+[dir="rtl"] .pd-fold > summary::after { transform: translateY(-3px) rotate(-45deg); }
+.pd-fold[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+[dir="rtl"] .pd-fold[open] > summary::after { transform: translateY(2px) rotate(135deg); }
+.pd-fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.pd-fold .pd-section-title { font-size: var(--t-sub); }
+.pd-fold-body { display: grid; gap: var(--s-4); padding-block: var(--s-2) var(--s-6); }
 .pd-section p { max-width: 44rem; }
 .pd-feature-list { display: grid; gap: var(--s-2); max-width: 44rem; }
 .pd-feature-list li { position: relative; padding-inline-start: 1.1em; font-size: var(--t-small); }
@@ -855,6 +924,8 @@ html[lang="ar"] .article-title, html[lang="ar"] .pd-title { line-height: 1.4; }
 
 .pd-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: var(--s-4); align-items: start; }
 .pd-gallery figure:has(img[width="1280"]) { grid-column: 1 / -1; }
+/* Exactly five phone screens: one row of five, not four and an orphan. */
+@container (min-width: 44rem) { .pd-gallery:has(> figure:nth-child(5):last-child):not(:has(img[width="800"], img[width="1280"])) { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .pd-gallery figure:last-child:has(img[height="896"], img[height="900"]):not(:first-child) { justify-self: center; }
 .pd-gallery img { width: 100%; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--wash); }
 .pd-gallery img[height="1000"], .pd-gallery img[height="896"], .pd-gallery img[height="900"] { border-radius: var(--r-phone); }
@@ -888,48 +959,15 @@ figcaption { margin-block-start: var(--s-2); font-size: var(--t-label); color: v
   #SERVICES (the /skills/ route)
 \*-----------------------------------*/
 
-.offers { display: grid; }
-.offer {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  gap: var(--s-2) var(--s-6);
-  padding-block: var(--s-5);
-  border-block-start: 1px solid var(--line);
-}
-.offer h3 { font-size: var(--t-sub); line-height: 1.35; }
-.offer p { font-size: var(--t-small); }
-.offer .proof { margin-block-start: var(--s-2); color: var(--ink-2); }
-
-/* Every service card opens WhatsApp: the link is stretched over the whole
-   card (like .feat), so the card itself is the tap target. */
-.offer, .offer-tile { position: relative; }
-.offer-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-  margin-block-start: var(--s-3);
-  font-size: var(--t-small);
-  font-weight: 600;
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 4px;
-}
-.offer-cta .icon { font-size: 1.1em; flex: none; }
-.offer-cta::after { content: ""; position: absolute; inset: 0; border-radius: var(--r); }
-.offer-cta:focus-visible { outline: 0; }
-.offer:has(.offer-cta:focus-visible), .offer-tile:has(.offer-cta:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--r); }
-@media (hover: hover) {
-  .offer-cta { transition: text-decoration-thickness var(--dur-fast) var(--ease-out); }
-  .offer:hover .offer-cta, .offer-tile:hover .offer-cta { text-decoration-thickness: 2px; }
-  .offer:hover h3 { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
-}
 .offers-unsure { margin-block-start: var(--s-4); padding-block-start: var(--s-4); border-block-start: 1px solid var(--line); font-size: var(--t-small); color: var(--ink-2); }
 .offers-unsure a { color: var(--ink); font-weight: 600; text-decoration-color: var(--accent); }
 
-/* Recommendations: LinkedIn quotes, Home (short) and Services (full). */
+/* What people say: a client's words first, then two LinkedIn quotes (Home). The client's
+   full message is also on his case study (.pd-quote). */
 .recs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
 .recs > li { display: grid; }
+.recs > .rec-client { grid-column: 1 / -1; }
+.rec-client .rec, .pd-quote { border-color: var(--line-strong); }
 .rec {
   display: flex;
   flex-direction: column;
@@ -948,18 +986,9 @@ figcaption { margin-block-start: var(--s-2); font-size: var(--t-label); color: v
 html[lang="ar"] .rec blockquote p::before { content: "\00AB"; }
 html[lang="ar"] .rec blockquote p::after { content: "\00BB"; }
 .rec figcaption { display: flex; align-items: center; gap: var(--s-3); margin: 0; }
-.rec-initials {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--wash);
-  color: var(--ink);
-  font-size: var(--t-label);
-  font-weight: 600;
-}
+.rec-initials { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--wash); color: var(--ink); font-size: var(--t-label); font-weight: 600; }
+.rec-photo { flex: none; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: var(--wash); }
+.rec-photo.is-logo { border-radius: var(--r-sm); }
 .rec-who { display: grid; gap: 2px; min-width: 0; }
 .rec-who b { font-weight: 600; color: var(--ink); font-size: var(--t-small); }
 .rec-who span { font-size: var(--t-label); color: var(--ink-2); line-height: 1.45; }
@@ -1085,10 +1114,9 @@ details.disc > p { padding: 0 var(--s-4) var(--s-4) calc(var(--s-4) + 7px + var(
   .ann > .note { margin-block-start: var(--s-4); }
   .ann > .note::after { display: none; }
   .feat { grid-template-columns: minmax(0, 1fr); }
-  .offer { grid-template-columns: minmax(0, 1fr); }
 }
 @container (max-width: 34rem) {
-  .offers-grid, .contact-cards, .recs { grid-template-columns: minmax(0, 1fr); }
+  .doors, .contact-cards, .recs { grid-template-columns: minmax(0, 1fr); }
   .save-contact { grid-template-columns: minmax(0, 1fr); }
   /* On a phone the code would need a second phone to scan it: the button does the job. */
   .save-contact-qr, .save-contact-hint.is-scan { display: none; }
@@ -1103,18 +1131,20 @@ details.disc > p { padding: 0 var(--s-4) var(--s-4) calc(var(--s-4) + 7px + var(
   .filter-item { flex: 1 0 auto; }
   .filter-item button { width: 100%; padding: 0 10px; text-align: center; white-space: nowrap; }
 
-  /* Projects: the first three shown stay full cards; the rest are two small cards a
-     row, each with its whole picture (never cropped into a strip: the owner found
-     that ugly), its type and its title. The "My part" line and the foot are on the
-     case study. ".active" = passes the filter, so it holds while filtering. Browsers
-     without ":nth-child(of)" keep full cards. */
-  @supports selector(:nth-child(1 of .active)) {
-    .project-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
-    .project-item:nth-child(-n+3 of .active) { grid-column: 1 / -1; }
-    .project-item:nth-child(n+4 of .active) .card-body { padding: 10px var(--s-3) var(--s-3); gap: 2px; }
-    .project-item:nth-child(n+4 of .active) :is(.part, .card-foot, .launch-flag) { display: none; }
-    .project-item:nth-child(n+4 of .active) .project-title { font-size: var(--t-small); line-height: 1.3; overflow-wrap: anywhere; }
-  }
+  /* Projects: one row each, so a phone shows six at once (owner's choice from a mock,
+     2026-12-23; it replaced three full cards and two small ones a row). The picture is
+     always whole, at its own shape: the owner finds cropped strips ugly. "My part" is
+     on the case study; the result stays, it is the row's one fact. */
+  .project-list { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .project-item.card { grid-template-columns: 7.5rem minmax(0, 1fr); grid-template-rows: auto; align-items: center; gap: var(--s-3); height: auto; padding-block: var(--s-3); border: 0; border-block-end: 1px solid var(--line); border-radius: 0; background: none; overflow: visible; }
+  .project-item .thumb { aspect-ratio: auto; border: 1px solid var(--line); border-radius: var(--r-sm); }
+  .project-item .thumb:not(.phones) img { height: auto; object-fit: contain; }
+  .project-item .thumb.phones { aspect-ratio: 16 / 10; }
+  .project-item .card-body { padding: 0; gap: 2px; }
+  .project-item :is(.part, .card-foot, .launch-flag) { display: none; }
+  .project-item .project-title { font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; }
+  .project-item :is(.meta, .result) { font-size: var(--t-label); line-height: 1.45; }
+  .show-all { justify-self: stretch; }
   .tools > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
 
@@ -1130,25 +1160,19 @@ details.disc > p { padding: 0 var(--s-4) var(--s-4) calc(var(--s-4) + 7px + var(
   .sidebar { position: static; max-height: none; overflow: visible; padding: var(--s-4); gap: var(--s-4); }
   .sidebar-info { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--s-3) var(--s-5); }
   .avatar-box img { width: 60px; height: 60px; border-radius: 15px; }
-  /* the toggle pair leaves the corner (it would squeeze the name) and shares
-     the "Contact details" row, at its far end */
-  .card-controls { position: static; grid-column: 2; grid-row: 3; justify-self: end; align-self: center; }
+  .card-controls { position: static; justify-self: end; }
   .cert-chip { grid-column: 1 / -1; grid-row: 2; }
-  .info_more-btn {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    justify-self: start;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-2);
-    min-height: 44px;
-    font-weight: 500;
-    font-size: var(--t-small);
-  }
-  .info_more-btn .icon { transition: transform var(--dur-fast) var(--ease-out); }
-  .sidebar.active .info_more-btn .icon { transform: rotate(180deg); }
-  .sidebar-info_more { display: none; padding-block-start: var(--s-4); }
-  .sidebar.active .sidebar-info_more { display: grid; }
+  /* Home on a phone: name, title and certificate only, so the WhatsApp button is on the
+     first screen of a small phone too. Contact details have their own tab. */
+  .sidebar-info { gap: var(--s-3); }
+  html[data-page-default="about"] .card-controls { position: absolute; }   /* beside the name; the title below keeps the full width */
+  :is(.status, .info_more-btn, .sidebar-info_more) { display: none; }
+  .info-content { gap: var(--s-2); }
+  .cert-chip { grid-template-columns: 28px minmax(0, 1fr); padding-block: 6px; }
+  .cert-chip img { width: 28px; height: 28px; }
+  .cert-chip > span { display: flex; flex-wrap: wrap; gap: 0 var(--s-2); }
+  .intro { gap: var(--s-4); }
+  .standfirst { font-size: var(--t-body); }
 
   /* Only Home opens with the full card. Every other page is one tap from the tab
      bar, and the card filled half the screen before its title: there it is one

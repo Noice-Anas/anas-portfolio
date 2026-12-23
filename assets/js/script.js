@@ -71,6 +71,7 @@ function applyLang(lang) {
   try { localStorage.setItem('lang', lang); } catch (_) { /* storage is optional */ }
 }
 
+const foldedProjectCount = 6;   // style.css hides .project-item from the seventh on
 function filterFunc(value) {
   currentFilter = categories.includes(value) ? value : 'all';
   let count = 0;
@@ -89,6 +90,15 @@ function filterFunc(value) {
     el.classList.toggle('active', selected);
     el.setAttribute('aria-pressed', String(selected));
   });
+  // The unfiltered list shows its first six until the visitor asks for the rest;
+  // a filter always shows every match. The choice lives in the history entry, so
+  // Back from a project returns to the list as it was.
+  const projects = document.querySelector('[data-projects]');
+  if (projects) {
+    const folded = currentFilter === 'all' && !currentTechnology && !(history.state && history.state.allProjects);
+    projects.classList.toggle('is-folded', folded);
+    if (folded) count = Math.min(count, foldedProjectCount);
+  }
   const status = document.querySelector('[data-filter-status]');
   if (status) status.textContent = count + ' / ' + filterItems.length + ' ' + I18N[document.documentElement.lang]['projects.count'];
 }
@@ -337,6 +347,23 @@ document.querySelectorAll('[data-skill-tech]').forEach(el => el.addEventListener
   if (!plainClick(e)) return;
   e.preventDefault(); navigate('projects', { technology: el.dataset.skillTech });
 }));
+function showAllProjects() {
+  history.replaceState({ ...history.state, allProjects: true }, '', location.href);
+  filterFunc(currentFilter);
+}
+const showAllButton = document.querySelector('[data-show-all]');
+if (showAllButton) showAllButton.addEventListener('click', () => {
+  showAllProjects();
+  // The button is gone now: carry on from the first project it revealed.
+  const next = filterItems[foldedProjectCount] && filterItems[foldedProjectCount].querySelector('a');
+  if (next) next.focus({ preventScroll: true });
+});
+/* Open whatever hides an element: the folded projects list, a folded part of a case
+ * study, the archive. Tilda calls it before she points at something. */
+window.portfolioReveal = target => {
+  if (target.closest('[data-projects].is-folded .project-item')) showAllProjects();
+  for (let fold = target.closest('details'); fold; fold = fold.parentElement.closest('details')) fold.open = true;
+};
 const technologyClear = document.querySelector('[data-tech-clear]');
 if (technologyClear) technologyClear.addEventListener('click', () => {
   currentTechnology = null; filterFunc(currentFilter);
@@ -377,8 +404,11 @@ if (themeToggle) {
  * filename on the CV / vCard links. Links that open in a new tab are exempt in
  * Umami's own code, so they keep data-umami-event; every same-tab link carries
  * `data-track-event` (+ optional data-track-event-* props) instead, which Umami
- * never sees, and we report it here on pointerdown — before the browser starts
- * the navigation — leaving the click itself completely untouched.
+ * never sees, and we report it here from the click itself, in the capture phase
+ * and without touching it: the request outlives the page (Umami sends it with
+ * keepalive, PostHog flushes its queue on pagehide), so nothing waits for it.
+ * Never on pointerdown: a finger that lands on a card to SCROLL fires that too,
+ * and until 2026-12-23 it counted 174 project opens on phones for 12 real ones.
  */
 function trackLink(el) {
   const props = {};
@@ -390,12 +420,7 @@ function trackLink(el) {
   if (typeof window.siteTrack === 'function') { window.siteTrack(el.dataset.trackEvent, props); return; }
   if (window.umami && typeof window.umami.track === 'function') window.umami.track(el.dataset.trackEvent, props);
 }
-document.addEventListener('pointerdown', e => {
-  const el = e.target.closest('[data-track-event]');
-  if (el) trackLink(el);
-}, true);
-document.addEventListener('keydown', e => {
-  if (e.key !== 'Enter' && e.key !== ' ') return;
+document.addEventListener('click', e => {   // the keyboard's Enter arrives here as a click too
   const el = e.target.closest && e.target.closest('[data-track-event]');
   if (el) trackLink(el);
 }, true);
@@ -510,7 +535,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
   /* WhatsApp: the primary action for people (email stays primary for bots:
    * it is the static href fallback and sits in the JSON-LD). Built from the
    * same parts, so the number is never in the static HTML. Opens a new tab;
-   * analytics comes from data-track-event on pointerdown. */
+   * analytics comes from data-track-event. */
   const isArabic = document.documentElement.lang === 'ar';
   const greeting = isArabic
     ? 'مرحبًا أنس، وصلتُ إليك من موقعك وأودّ الحديث معك عن مشروع.'
@@ -529,7 +554,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
   window.portfolioWhatsAppURL = text => waBase + encodeURIComponent(text);
   document.querySelectorAll('.js-wa').forEach((waLink) => {
     const project = waLink.getAttribute('data-wa-project');   // the end of a case study
-    const heading = waLink.hasAttribute('data-wa-topic') && waLink.closest('li') && waLink.closest('li').querySelector('h3');
+    const heading = waLink.hasAttribute('data-wa-topic') && waLink.closest('li, .first-step') && waLink.closest('li, .first-step').querySelector('h3');
     const topic = heading ? heading.textContent.trim() : '';
     waLink.setAttribute('href', waBase + encodeURIComponent(project ? projectGreeting(project) : topic ? topicGreeting(topic) : greeting));
     waLink.setAttribute('target', '_blank');
@@ -557,7 +582,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
   const navigation = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
   if (navigation && navigation.type === 'back_forward') return;
   const blocks = document.querySelectorAll([
-    '.main-content > article.active .feat', '.offer-tile', '.offer', '.project-item', '.facts > div',
+    '.main-content > article.active .feat', '.door', '.first-step', '.project-item', '.facts > div',
     '.pd-hero', '.pd-section', '.pd-gallery figure', '.timeline-item', '.tools > div',
     '.contact-card', '.save-contact', 'details.disc', '.guide-line', '.rec', '.pd-end'
   ].join(','));
@@ -870,7 +895,13 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
  * poster and the native controls wait for a tap. It also pauses while the phone's
  * full-screen chat covers the page (`tilda-chat-cover`, guide.js) and goes on after.
  *
- * `[data-tilda-film-full]` is the tap that may play sound: it restarts the film
+ * Sound (owner, 2026-12-23): while it plays silently, `[data-tilda-film-sound]` sits on
+ * the film and turns the voice on, from the start. When Tilda brings the visitor here
+ * (`tilda-film-play`, guide.js) it starts with sound by itself; where the browser refuses
+ * (Safari, after a page change) it plays silently and the visitor's next tap on the page
+ * turns the sound on. After one pass with sound it goes back to the silent loop.
+ *
+ * `[data-tilda-film-full]` is the other tap that may play sound: it restarts the film
  * full screen with sound (iOS: webkitEnterFullscreen, its only video full
  * screen) and tells Tilda to stop talking (`tilda-film-sound`, guide.js).
  * Leaving full screen mutes it again, back to the silent loop.
@@ -879,6 +910,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
   const video = document.querySelector('video[data-tilda-film]');
   if (!video) return;
   const fullButton = document.querySelector('[data-tilda-film-full]');
+  const soundButton = document.querySelector('[data-tilda-film-sound]');
   const saveData = !!(navigator.connection && navigator.connection.saveData);
   const autoplay = !reduceMotion && !saveData;
   let pausedByScroll = false;
@@ -915,6 +947,49 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
     } else if (onScreen && autoplay) playIfWaiting();   // the chat was already open when the page loaded
   });
 
+  // The button shows whenever the film plays without its voice (its own controls count too).
+  const syncSoundButton = () => { if (soundButton) soundButton.hidden = !video.muted; };
+  video.addEventListener('volumechange', syncSoundButton);
+  syncSoundButton();
+
+  let soundPass = false;   // playing with sound in the page: once through, then silent again
+  let lastTime = 0;
+  video.addEventListener('timeupdate', () => {
+    if (soundPass && !watchingFullScreen && video.currentTime < lastTime - 5 && lastTime > video.duration - 2) { soundPass = false; video.muted = true; }
+    lastTime = video.currentTime;
+  });
+  const playWithSound = () => {
+    document.dispatchEvent(new CustomEvent('tilda-film-sound'));
+    pausedByScroll = false;
+    pausedByChat = false;
+    video.preload = 'auto';
+    video.currentTime = 0;
+    lastTime = 0;
+    video.muted = false;
+    soundPass = true;
+    const started = video.play();
+    if (started && started.catch) started.catch((error) => {
+      if (error.name !== 'NotAllowedError') return;   // a pause while scrolling there is not a refusal
+      soundPass = false;
+      video.muted = true;
+      play();
+      soundOnNextTap();
+    });
+  };
+  /* The browser wants a tap first: the next one anywhere on the page will do, unless it
+     is on something with a job of its own (a link, a button, the film's controls). */
+  const soundOnNextTap = () => {
+    const onTap = (event) => {
+      if (!video.muted) { document.removeEventListener('click', onTap); return; }
+      if (event.target.closest('a, button, summary, input, textarea, video, .tilda')) return;
+      document.removeEventListener('click', onTap);
+      playWithSound();
+    };
+    document.addEventListener('click', onTap);
+  };
+  if (soundButton) soundButton.addEventListener('click', () => { playWithSound(); video.focus({ preventScroll: true }); });
+  document.addEventListener('tilda-film-play', playWithSound);
+
   const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
   const leaveFullScreen = () => {
     if (!watchingFullScreen) return;
@@ -928,6 +1003,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 
   if (fullButton) fullButton.addEventListener('click', () => {
     document.dispatchEvent(new CustomEvent('tilda-film-sound'));
+    soundPass = false;
     watchingFullScreen = true;
     video.currentTime = 0;
     video.muted = false;

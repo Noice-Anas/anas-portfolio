@@ -23,6 +23,25 @@ const urls = [];
 /* Every case study ends with two ways on: WhatsApp with the project already named,
    and the next project in the order of the Projects page (wrapping; an archived one,
    which has no card there, goes to the first). */
+/* A case study opens as a 30-second read (owner, 2026-12-23): the summary, the facts and
+   the main picture. Its sections fold under their own headings, as native <details>, so
+   the text stays in the page for search engines, Tilda and visitors without JavaScript.
+   A case study with no main picture keeps its Screens open. */
+function foldCaseStudy(root, page) {
+  const article = root.querySelector('article[data-page="' + page + '"]');
+  const sections = article.childNodes.filter(el => el.tagName === 'SECTION' && el.classList.contains('pd-section'));
+  const hasPicture = article.querySelector('.pd-hero, .pd-film, .pd-shots');
+  const folds = sections.map(section => {
+    const heading = section.querySelector('.pd-section-title');
+    const key = heading.getAttribute('data-i18n');
+    const title = heading.toString(); heading.remove();
+    const open = !hasPicture && key === 'pd.screens' ? ' open' : '';
+    return '<details class="pd-section pd-fold"' + open + '><summary data-track-event="case-section-toggle" data-track-event-project="' + page.slice(8) +
+      '" data-track-event-section="' + key + '">' + title + '</summary><div class="pd-fold-body">' + section.innerHTML + '</div></details>';
+  });
+  sections[0].insertAdjacentHTML('beforebegin', '<div class="pd-folds">' + folds.join('') + '</div>');
+  sections.forEach(section => section.remove());
+}
 function addCaseStudyEnding(root, page, dict) {
   const order = root.querySelectorAll('.project-item [data-project-open]').map(el => el.getAttribute('data-project-open'));
   const next = order[(order.indexOf(page) + 1) % order.length];
@@ -67,7 +86,7 @@ for (const [page, route] of Object.entries(routes)) {
     meta('og:description', description); meta('twitter:description', description); meta('og:url', url);
     root.querySelector('link[rel="canonical"]').setAttribute('href', url);
     root.querySelectorAll('link[hreflang]').forEach(el => el.setAttribute('href', SITE + route[el.getAttribute('hreflang') === 'ar' ? 'ar' : 'en']));
-    if (page.startsWith('project-')) addCaseStudyEnding(root, page, dict);
+    if (page.startsWith('project-')) { foldCaseStudy(root, page); addCaseStudyEnding(root, page, dict); }
     root.querySelectorAll('[data-nav-link], [data-project-open], [data-project-back]').forEach(el => {
       const target = el.getAttribute('data-target') || el.getAttribute('data-project-open') || 'projects';
       el.setAttribute('href', routes[target][lang] || './');

@@ -96,6 +96,7 @@
       } catch (storageError) { /* stay light */ }
       // Tilda just walked the visitor here: crossfade this arrival more softly (style.css #MOTION).
       try { if (sessionStorage.getItem('tilda-nav')) { root.classList.add('tilda-nav'); sessionStorage.removeItem('tilda-nav'); } } catch (navFlagError) { /* storage denied */ }
+      root.classList.add('has-js'); // the Projects list folds only when a script can open it
       if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
         root.classList.add('notes-anim');
         window.setTimeout(function () { if (!root.classList.contains('notes-ready')) root.classList.remove('notes-anim'); }, 2500);
@@ -148,7 +149,9 @@
 
 <body><a class="skip-link" href="#main-content" data-i18n="skip">Skip to content</a>
 
-  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-arrow-back-outline" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48" d="M244 400L100 256l144-144M120 256h292"></path></symbol><symbol id="i-book-outline" viewBox="0 0 512 512"><path d="M256 160c16-63.16 76.43-95.41 208-96a15.94 15.94 0 0116 16v288a16 16 0 01-16 16c-128 0-177.45 25.81-208 64-30.37-38-80-64-208-64-9.88 0-16-8.05-16-17.93V80a15.94 15.94 0 0116-16c131.57.59 192 32.84 208 96zM256 160v288" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path></symbol><symbol id="i-briefcase-outline" viewBox="0 0 512 512"><rect x="32" y="128" width="448" height="320" rx="48" ry="48" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="32"></rect><path d="M144 128V96a32 32 0 0132-32h160a32 32 0 0132 32v32M480 240H32M320 240v24a8 8 0 01-8 8H200a8 8 0 01-8-8v-24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path></symbol><symbol id="i-chevron-down" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48" d="M112 184l144 144 144-144"></path></symbol><symbol id="i-chevron-back" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48" d="M328 112L184 256l144 144"></path></symbol><symbol id="i-chevron-forward" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48" d="M184 112l144 144-144 144"></path></symbol><symbol id="i-close-outline" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M368 368L144 144M368 144L144 368"></path></symbol><symbol id="i-download-outline" viewBox="0 0 512 512"><path d="M336 176h40a40 40 0 0140 40v208a40 40 0 01-40 40H136a40 40 0 01-40-40V216a40 40 0 0140-40h40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M176 272l80 80 80-80M256 48v288"></path></symbol><symbol id="i-expand-outline" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M432 320v112H320M421.8 421.77L304 304M80 192V80h112M90.2 90.23L208 208M320 80h112v112M421.77 90.2L304 208M192 432H80V320M90.23 421.8L208 304"></path></symbol><symbol id="i-eye-outline" viewBox="0 0 512 512"><path d="M255.66 112c-77.94 0-157.89 45.11-220.83 135.33a16 16 0 00-.27 17.77C82.92 340.8 161.8 400 255.66 400c92.84 0 173.34-59.38 221.79-135.25a16.14 16.14 0 000-17.47C428.89 172.28 347.8 112 255.66 112z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path><circle cx="256" cy="256" r="80" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"></circle></symbol><symbol id="i-git-branch-outline" viewBox="0 0 512 512"><circle cx="160" cy="96" r="48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></circle><circle cx="160" cy="416" r="48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></circle><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M160 368V144"></path><circle cx="352" cy="160" r="48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></circle><path d="M352 208c0 128-192 48-192 160" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path></symbol><symbol id="i-globe-outline" viewBox="0 0 512 512"><path d="M256 48C141.13 48 48 141.13 48 256s93.13 208 208 208 208-93.13 208-208S370.87 48 256 48z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"></path><path d="M256 48c-58.07 0-112.67 93.13-112.67 208S197.93 464 256 464s112.67-93.13 112.67-208S314.07 48 256 48z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"></path><path d="M117.33 117.33c38.24 27.15 86.38 43.34 138.67 43.34s100.43-16.19 138.67-43.34M394.67 394.67c-38.24-27.15-86.38-43.34-138.67-43.34s-100.43 16.19-138.67 43.34" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path><path fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32" d="M256 48v416M464 256H48"></path></symbol><symbol id="i-language-outline" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M48 112h288M192 64v48M272 448l96-224 96 224M301.5 384h133M281.3 112S257 206 199 277 80 384 80 384"></path><path d="M256 336s-35-27-72-75-56-85-56-85" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path></symbol><symbol id="i-location-outline" viewBox="0 0 512 512"><path d="M256 48c-79.5 0-144 61.39-144 137 0 87 96 224.87 131.25 272.49a15.77 15.77 0 0025.5 0C304 409.89 400 272.07 400 185c0-75.61-64.5-137-144-137z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path><circle cx="256" cy="192" r="48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></circle></symbol><symbol id="i-logo-apple" viewBox="0 0 512 512"><path d="M349.13 136.86c-40.32 0-57.36 19.24-85.44 19.24-28.79 0-50.75-19.1-85.69-19.1-34.2 0-70.67 20.88-93.83 56.45-32.52 50.16-27 144.63 25.67 225.11 18.84 28.81 44 61.12 77 61.47h.6c28.68 0 37.2-18.78 76.67-19h.6c38.88 0 46.68 18.89 75.24 18.89h.6c33-.35 59.51-36.15 78.35-64.85 13.56-20.64 18.6-31 29-54.35-76.19-28.92-88.43-136.93-13.08-178.34-23-28.8-55.32-45.48-85.79-45.48z"></path><path d="M340.25 32c-24 1.63-52 16.91-68.4 36.86-14.88 18.08-27.12 44.9-22.32 70.91h1.92c25.56 0 51.72-15.39 67-35.11 14.72-18.77 25.88-45.37 21.8-72.66z"></path></symbol><symbol id="i-logo-github" viewBox="0 0 512 512"><path d="M256 32C132.3 32 32 134.9 32 261.7c0 101.5 64.2 187.5 153.2 217.9a17.56 17.56 0 003.8.4c8.3 0 11.5-6.1 11.5-11.4 0-5.5-.2-19.9-.3-39.1a102.4 102.4 0 01-22.6 2.7c-43.1 0-52.9-33.5-52.9-33.5-10.2-26.5-24.9-33.6-24.9-33.6-19.5-13.7-.1-14.1 1.4-14.1h.1c22.5 2 34.3 23.8 34.3 23.8 11.2 19.6 26.2 25.1 39.6 25.1a63 63 0 0025.6-6c2-14.8 7.8-24.9 14.2-30.7-49.7-5.8-102-25.5-102-113.5 0-25.1 8.7-45.6 23-61.6-2.3-5.8-10-29.2 2.2-60.8a18.64 18.64 0 015-.5c8.1 0 26.4 3.1 56.6 24.1a208.21 208.21 0 01112.2 0c30.2-21 48.5-24.1 56.6-24.1a18.64 18.64 0 015 .5c12.2 31.6 4.5 55 2.2 60.8 14.3 16.1 23 36.6 23 61.6 0 88.2-52.4 107.6-102.3 113.3 8 7.1 15.2 21.1 15.2 42.5 0 30.7-.3 55.5-.3 63 0 5.4 3.1 11.5 11.4 11.5a19.35 19.35 0 004-.4C415.9 449.2 480 363.1 480 261.7 480 134.9 379.7 32 256 32z"></path></symbol><symbol id="i-logo-linkedin" viewBox="0 0 512 512"><path d="M444.17 32H70.28C49.85 32 32 46.7 32 66.89v374.72C32 461.91 49.85 480 70.28 480h373.78c20.54 0 35.94-18.21 35.94-38.39V66.89C480.12 46.7 464.6 32 444.17 32zm-273.3 373.43h-64.18V205.88h64.18zM141 175.54h-.46c-20.54 0-33.84-15.29-33.84-34.43 0-19.49 13.65-34.42 34.65-34.42s33.85 14.82 34.31 34.42c-.01 19.14-13.31 34.43-34.66 34.43zm264.43 229.89h-64.18V296.32c0-26.14-9.34-44-32.56-44-17.74 0-28.24 12-32.91 23.69-1.75 4.2-2.22 9.92-2.22 15.76v113.66h-64.18V205.88h64.18v27.77c9.34-13.3 23.93-32.44 57.88-32.44 42.13 0 74 27.77 74 87.64z"></path></symbol><symbol id="i-logo-stackoverflow" viewBox="0 0 512 512"><path d="M392 440V320h40v160H64V320h40v120z"></path><path d="M149.1 308.77l198.57 40.87 8.4-39.32-198.57-40.87zm26.27-93.12L359.22 300 376 263.76l-183.82-84.84zm50.95-89l156 127.78 25.74-30.52-156-127.78zM328 32l-33.39 23.8 120.82 160.37L448 192zM144 400h204v-40H144z"></path></symbol><symbol id="i-mail-outline" viewBox="0 0 512 512"><rect x="48" y="96" width="416" height="320" rx="40" ry="40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></rect><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M112 160l144 112 144-112"></path></symbol><symbol id="i-open-outline" viewBox="0 0 512 512"><path d="M384 224v184a40 40 0 01-40 40H104a40 40 0 01-40-40V168a40 40 0 0140-40h167.48M336 64h112v112M224 288L440 72" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path></symbol><symbol id="i-person-add-outline" viewBox="0 0 512 512"><path d="M376 144c-3.92 52.87-44 96-88 96s-84.15-43.12-88-96c-4-55 35-96 88-96s92 42 88 96z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path><path d="M288 304c-87 0-175.3 48-191.64 138.6-2 10.92 4.21 21.4 15.65 21.4H464c11.44 0 17.62-10.48 15.65-21.4C463.3 352 375 304 288 304z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"></path><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M88 176v112M144 232H32"></path></symbol><symbol id="i-phone-portrait-outline" viewBox="0 0 512 512"><rect x="128" y="16" width="256" height="480" rx="48" ry="48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></rect><path d="M176 16h24a8 8 0 018 8h0a16 16 0 0016 16h64a16 16 0 0016-16h0a8 8 0 018-8h24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path></symbol><symbol id="i-logo-whatsapp" viewBox="0 0 512 512"><path fill-rule="evenodd" d="M414.73 97.1A222.14 222.14 0 00256.94 32C134 32 33.92 131.58 33.87 254a220.61 220.61 0 0029.78 111L32 480l118.25-30.87a223.63 223.63 0 00106.6 27h.09c122.93 0 223-99.59 223.06-222A220.18 220.18 0 00414.73 97.1zM256.94 438.66h-.08a185.75 185.75 0 01-94.36-25.72l-6.77-4-70.17 18.32L104.26 359l-4.41-7a183.46 183.46 0 01-28.35-98c0-101.73 83.21-184.5 185.54-184.5a185 185 0 01185.33 184.64c-.04 101.74-83.21 184.52-185.43 184.52zm101.69-138.19c-5.57-2.78-33-16.2-38.08-18.05s-8.83-2.78-12.54 2.78-14.4 18-17.65 21.75-6.5 4.16-12.07 1.38-23.54-8.63-44.83-27.53c-16.57-14.71-27.75-32.87-31-38.42s-.35-8.56 2.44-11.32c2.51-2.49 5.57-6.48 8.36-9.72s3.72-5.56 5.57-9.26.93-6.94-.46-9.71-12.54-30.08-17.18-41.19c-4.53-10.82-9.12-9.35-12.54-9.52-3.25-.16-7-.2-10.69-.2a20.53 20.53 0 00-14.86 6.94c-5.11 5.56-19.51 19-19.51 46.28s20 53.68 22.76 57.38 39.3 59.73 95.21 83.76a323.11 323.11 0 0031.78 11.68c13.35 4.22 25.5 3.63 35.1 2.2 10.71-1.59 33-13.42 37.63-26.38s4.64-24.06 3.25-26.37-5.11-3.71-10.69-6.48z"></path></symbol><symbol id="i-moon-outline" viewBox="0 0 512 512"><path d="M160 136c0-30.62 4.51-61.61 16-88C99.57 81.27 48 159.32 48 248c0 119.29 96.71 216 216 216 88.68 0 166.73-51.57 200-128-26.39 11.49-57.38 16-88 16-119.29 0-216-96.71-216-216z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path></symbol><symbol id="i-sunny-outline" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32" d="M256 48v48M256 416v48M403.08 108.92l-33.94 33.94M142.86 369.14l-33.94 33.94M464 256h-48M96 256H48M403.08 403.08l-33.94-33.94M142.86 142.86l-33.94-33.94"></path><circle cx="256" cy="256" r="80" fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32"></circle></symbol><symbol id="i-refresh-outline" viewBox="0 0 512 512"><path d="M320 146s24.36-12-64-12a160 160 0 10160 160" fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32"></path><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M256 58l80 80-80 80"></path></symbol><symbol id="i-mic-outline" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M192 448h128M384 208v32c0 70.4-57.6 128-128 128h0c-70.4 0-128-57.6-128-128v-32M256 368v80"></path><path d="M256 64a63.68 63.68 0 00-64 64v111c0 35.2 29 65 64 65s64-29 64-65V128c0-36-28-64-64-64z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path></symbol><symbol id="i-volume-high" viewBox="0 0 512 512"><path d="M80 200h72l96-80v272l-96-80H80z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="32"></path><path d="M320 200c20 28 20 84 0 112M376 152c44 56 44 152 0 208" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="32"></path></symbol><symbol id="i-volume-off" viewBox="0 0 512 512"><path d="M80 200h72l96-80v272l-96-80H80z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="32"></path><path d="M336 208l96 96M432 208l-96 96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="32"></path></symbol><symbol id="i-people-outline" viewBox="0 0 512 512"><path d="M402 168c-2.93 40.67-33.1 72-66 72s-63.12-31.32-66-72c-3-42.31 26.37-72 66-72s69 30.46 66 72z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path><path d="M336 304c-65.17 0-127.84 32.37-143.54 95.41-2.08 8.34 3.15 16.59 11.72 16.59h263.65c8.57 0 13.77-8.25 11.72-16.59C463.85 335.36 401.18 304 336 304z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"></path><path d="M200 185.94c-2.34 32.48-26.72 58.06-53 58.06s-50.7-25.57-53-58.06C91.61 152.15 115.34 128 147 128s55.39 24.77 53 57.94z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path><path d="M206 306c-18.05-8.27-37.93-11.45-59-11.45-52 0-102.1 25.85-114.65 76.2-1.65 6.66 2.53 13.25 9.37 13.25H154" fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32"></path></symbol></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-arrow-back-outline" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48" d="M244 400L100 256l144-144M120 256h292"></path></symbol><symbol id="i-book-outline" viewBox="0 0 512 512"><path d="M256 160c16-63.16 76.43-95.41 208-96a15.94 15.94 0 0116 16v288a16 16 0 01-16 16c-128 0-177.45 25.81-208 64-30.37-38-80-64-208-64-9.88 0-16-8.05-16-17.93V80a15.94 15.94 0 0116-16c131.57.59 192 32.84 208 96zM256 160v288" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path></symbol><symbol id="i-briefcase-outline" viewBox="0 0 512 512"><rect x="32" y="128" width="448" height="320" rx="48" ry="48" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="32"></rect><path d="M144 128V96a32 32 0 0132-32h160a32 32 0 0132 32v32M480 240H32M320 240v24a8 8 0 01-8 8H200a8 8 0 01-8-8v-24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path></symbol><symbol id="i-chevron-down" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48" d="M112 184l144 144 144-144"></path></symbol><symbol id="i-chevron-back" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48" d="M328 112L184 256l144 144"></path></symbol><symbol id="i-chevron-forward" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48" d="M184 112l144 144-144 144"></path></symbol><symbol id="i-close-outline" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M368 368L144 144M368 144L144 368"></path></symbol><symbol id="i-download-outline" viewBox="0 0 512 512"><path d="M336 176h40a40 40 0 0140 40v208a40 40 0 01-40 40H136a40 40 0 01-40-40V216a40 40 0 0140-40h40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M176 272l80 80 80-80M256 48v288"></path></symbol><symbol id="i-expand-outline" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M432 320v112H320M421.8 421.77L304 304M80 192V80h112M90.2 90.23L208 208M320 80h112v112M421.77 90.2L304 208M192 432H80V320M90.23 421.8L208 304"></path></symbol><symbol id="i-eye-outline" viewBox="0 0 512 512"><path d="M255.66 112c-77.94 0-157.89 45.11-220.83 135.33a16 16 0 00-.27 17.77C82.92 340.8 161.8 400 255.66 400c92.84 0 173.34-59.38 221.79-135.25a16.14 16.14 0 000-17.47C428.89 172.28 347.8 112 255.66 112z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path><circle cx="256" cy="256" r="80" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"></circle></symbol><symbol id="i-git-branch-outline" viewBox="0 0 512 512"><circle cx="160" cy="96" r="48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></circle><circle cx="160" cy="416" r="48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></circle><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M160 368V144"></path><circle cx="352" cy="160" r="48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></circle><path d="M352 208c0 128-192 48-192 160" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path></symbol><symbol id="i-globe-outline" viewBox="0 0 512 512"><path d="M256 48C141.13 48 48 141.13 48 256s93.13 208 208 208 208-93.13 208-208S370.87 48 256 48z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"></path><path d="M256 48c-58.07 0-112.67 93.13-112.67 208S197.93 464 256 464s112.67-93.13 112.67-208S314.07 48 256 48z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"></path><path d="M117.33 117.33c38.24 27.15 86.38 43.34 138.67 43.34s100.43-16.19 138.67-43.34M394.67 394.67c-38.24-27.15-86.38-43.34-138.67-43.34s-100.43 16.19-138.67 43.34" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path><path fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32" d="M256 48v416M464 256H48"></path></symbol><symbol id="i-language-outline" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M48 112h288M192 64v48M272 448l96-224 96 224M301.5 384h133M281.3 112S257 206 199 277 80 384 80 384"></path><path d="M256 336s-35-27-72-75-56-85-56-85" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path></symbol><symbol id="i-location-outline" viewBox="0 0 512 512"><path d="M256 48c-79.5 0-144 61.39-144 137 0 87 96 224.87 131.25 272.49a15.77 15.77 0 0025.5 0C304 409.89 400 272.07 400 185c0-75.61-64.5-137-144-137z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path><circle cx="256" cy="192" r="48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></circle></symbol><symbol id="i-logo-apple" viewBox="0 0 512 512"><path d="M349.13 136.86c-40.32 0-57.36 19.24-85.44 19.24-28.79 0-50.75-19.1-85.69-19.1-34.2 0-70.67 20.88-93.83 56.45-32.52 50.16-27 144.63 25.67 225.11 18.84 28.81 44 61.12 77 61.47h.6c28.68 0 37.2-18.78 76.67-19h.6c38.88 0 46.68 18.89 75.24 18.89h.6c33-.35 59.51-36.15 78.35-64.85 13.56-20.64 18.6-31 29-54.35-76.19-28.92-88.43-136.93-13.08-178.34-23-28.8-55.32-45.48-85.79-45.48z"></path><path d="M340.25 32c-24 1.63-52 16.91-68.4 36.86-14.88 18.08-27.12 44.9-22.32 70.91h1.92c25.56 0 51.72-15.39 67-35.11 14.72-18.77 25.88-45.37 21.8-72.66z"></path></symbol><symbol id="i-logo-github" viewBox="0 0 512 512"><path d="M256 32C132.3 32 32 134.9 32 261.7c0 101.5 64.2 187.5 153.2 217.9a17.56 17.56 0 003.8.4c8.3 0 11.5-6.1 11.5-11.4 0-5.5-.2-19.9-.3-39.1a102.4 102.4 0 01-22.6 2.7c-43.1 0-52.9-33.5-52.9-33.5-10.2-26.5-24.9-33.6-24.9-33.6-19.5-13.7-.1-14.1 1.4-14.1h.1c22.5 2 34.3 23.8 34.3 23.8 11.2 19.6 26.2 25.1 39.6 25.1a63 63 0 0025.6-6c2-14.8 7.8-24.9 14.2-30.7-49.7-5.8-102-25.5-102-113.5 0-25.1 8.7-45.6 23-61.6-2.3-5.8-10-29.2 2.2-60.8a18.64 18.64 0 015-.5c8.1 0 26.4 3.1 56.6 24.1a208.21 208.21 0 01112.2 0c30.2-21 48.5-24.1 56.6-24.1a18.64 18.64 0 015 .5c12.2 31.6 4.5 55 2.2 60.8 14.3 16.1 23 36.6 23 61.6 0 88.2-52.4 107.6-102.3 113.3 8 7.1 15.2 21.1 15.2 42.5 0 30.7-.3 55.5-.3 63 0 5.4 3.1 11.5 11.4 11.5a19.35 19.35 0 004-.4C415.9 449.2 480 363.1 480 261.7 480 134.9 379.7 32 256 32z"></path></symbol><symbol id="i-logo-linkedin" viewBox="0 0 512 512"><path d="M444.17 32H70.28C49.85 32 32 46.7 32 66.89v374.72C32 461.91 49.85 480 70.28 480h373.78c20.54 0 35.94-18.21 35.94-38.39V66.89C480.12 46.7 464.6 32 444.17 32zm-273.3 373.43h-64.18V205.88h64.18zM141 175.54h-.46c-20.54 0-33.84-15.29-33.84-34.43 0-19.49 13.65-34.42 34.65-34.42s33.85 14.82 34.31 34.42c-.01 19.14-13.31 34.43-34.66 34.43zm264.43 229.89h-64.18V296.32c0-26.14-9.34-44-32.56-44-17.74 0-28.24 12-32.91 23.69-1.75 4.2-2.22 9.92-2.22 15.76v113.66h-64.18V205.88h64.18v27.77c9.34-13.3 23.93-32.44 57.88-32.44 42.13 0 74 27.77 74 87.64z"></path></symbol><symbol id="i-logo-stackoverflow" viewBox="0 0 512 512"><path d="M392 440V320h40v160H64V320h40v120z"></path><path d="M149.1 308.77l198.57 40.87 8.4-39.32-198.57-40.87zm26.27-93.12L359.22 300 376 263.76l-183.82-84.84zm50.95-89l156 127.78 25.74-30.52-156-127.78zM328 32l-33.39 23.8 120.82 160.37L448 192zM144 400h204v-40H144z"></path></symbol><symbol id="i-mail-outline" viewBox="0 0 512 512"><rect x="48" y="96" width="416" height="320" rx="40" ry="40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></rect><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M112 160l144 112 144-112"></path></symbol><symbol id="i-open-outline" viewBox="0 0 512 512"><path d="M384 224v184a40 40 0 01-40 40H104a40 40 0 01-40-40V168a40 40 0 0140-40h167.48M336 64h112v112M224 288L440 72" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path></symbol><symbol id="i-person-add-outline" viewBox="0 0 512 512"><path d="M376 144c-3.92 52.87-44 96-88 96s-84.15-43.12-88-96c-4-55 35-96 88-96s92 42 88 96z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path><path d="M288 304c-87 0-175.3 48-191.64 138.6-2 10.92 4.21 21.4 15.65 21.4H464c11.44 0 17.62-10.48 15.65-21.4C463.3 352 375 304 288 304z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"></path><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M88 176v112M144 232H32"></path></symbol><symbol id="i-phone-portrait-outline" viewBox="0 0 512 512"><rect x="128" y="16" width="256" height="480" rx="48" ry="48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></rect><path d="M176 16h24a8 8 0 018 8h0a16 16 0 0016 16h64a16 16 0 0016-16h0a8 8 0 018-8h24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path></symbol><symbol id="i-logo-whatsapp" viewBox="0 0 512 512"><path fill-rule="evenodd" d="M414.73 97.1A222.14 222.14 0 00256.94 32C134 32 33.92 131.58 33.87 254a220.61 220.61 0 0029.78 111L32 480l118.25-30.87a223.63 223.63 0 00106.6 27h.09c122.93 0 223-99.59 223.06-222A220.18 220.18 0 00414.73 97.1zM256.94 438.66h-.08a185.75 185.75 0 01-94.36-25.72l-6.77-4-70.17 18.32L104.26 359l-4.41-7a183.46 183.46 0 01-28.35-98c0-101.73 83.21-184.5 185.54-184.5a185 185 0 01185.33 184.64c-.04 101.74-83.21 184.52-185.43 184.52zm101.69-138.19c-5.57-2.78-33-16.2-38.08-18.05s-8.83-2.78-12.54 2.78-14.4 18-17.65 21.75-6.5 4.16-12.07 1.38-23.54-8.63-44.83-27.53c-16.57-14.71-27.75-32.87-31-38.42s-.35-8.56 2.44-11.32c2.51-2.49 5.57-6.48 8.36-9.72s3.72-5.56 5.57-9.26.93-6.94-.46-9.71-12.54-30.08-17.18-41.19c-4.53-10.82-9.12-9.35-12.54-9.52-3.25-.16-7-.2-10.69-.2a20.53 20.53 0 00-14.86 6.94c-5.11 5.56-19.51 19-19.51 46.28s20 53.68 22.76 57.38 39.3 59.73 95.21 83.76a323.11 323.11 0 0031.78 11.68c13.35 4.22 25.5 3.63 35.1 2.2 10.71-1.59 33-13.42 37.63-26.38s4.64-24.06 3.25-26.37-5.11-3.71-10.69-6.48z"></path></symbol><symbol id="i-moon-outline" viewBox="0 0 512 512"><path d="M160 136c0-30.62 4.51-61.61 16-88C99.57 81.27 48 159.32 48 248c0 119.29 96.71 216 216 216 88.68 0 166.73-51.57 200-128-26.39 11.49-57.38 16-88 16-119.29 0-216-96.71-216-216z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path></symbol><symbol id="i-sunny-outline" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32" d="M256 48v48M256 416v48M403.08 108.92l-33.94 33.94M142.86 369.14l-33.94 33.94M464 256h-48M96 256H48M403.08 403.08l-33.94-33.94M142.86 142.86l-33.94-33.94"></path><circle cx="256" cy="256" r="80" fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32"></circle></symbol><symbol id="i-refresh-outline" viewBox="0 0 512 512"><path d="M320 146s24.36-12-64-12a160 160 0 10160 160" fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32"></path><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M256 58l80 80-80 80"></path></symbol><symbol id="i-mic-outline" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M192 448h128M384 208v32c0 70.4-57.6 128-128 128h0c-70.4 0-128-57.6-128-128v-32M256 368v80"></path><path d="M256 64a63.68 63.68 0 00-64 64v111c0 35.2 29 65 64 65s64-29 64-65V128c0-36-28-64-64-64z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path></symbol><symbol id="i-volume-high" viewBox="0 0 512 512"><path d="M80 200h72l96-80v272l-96-80H80z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="32"></path><path d="M320 200c20 28 20 84 0 112M376 152c44 56 44 152 0 208" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="32"></path></symbol><symbol id="i-volume-off" viewBox="0 0 512 512"><path d="M80 200h72l96-80v272l-96-80H80z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="32"></path><path d="M336 208l96 96M432 208l-96 96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="32"></path></symbol><symbol id="i-sparkles-outline" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="32" d="M208 112c10 104 48 142 152 152-104 10-142 48-152 152-10-104-48-142-152-152 104-10 142-48 152-152zM392 56c4 44 20 60 64 64-44 4-60 20-64 64-4-44-20-60-64-64 44-4 60-20 64-64z"/></symbol>
+    <symbol id="i-terminal-outline" viewBox="0 0 512 512"><rect x="48" y="80" width="416" height="352" rx="48" fill="none" stroke="currentColor" stroke-width="32"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M128 176l80 64-80 64M256 304h96"/></symbol>
+    <symbol id="i-people-outline" viewBox="0 0 512 512"><path d="M402 168c-2.93 40.67-33.1 72-66 72s-63.12-31.32-66-72c-3-42.31 26.37-72 66-72s69 30.46 66 72z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path><path d="M336 304c-65.17 0-127.84 32.37-143.54 95.41-2.08 8.34 3.15 16.59 11.72 16.59h263.65c8.57 0 13.77-8.25 11.72-16.59C463.85 335.36 401.18 304 336 304z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"></path><path d="M200 185.94c-2.34 32.48-26.72 58.06-53 58.06s-50.7-25.57-53-58.06C91.61 152.15 115.34 128 147 128s55.39 24.77 53 57.94z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"></path><path d="M206 306c-18.05-8.27-37.93-11.45-59-11.45-52 0-102.1 25.85-114.65 76.2-1.65 6.66 2.53 13.25 9.37 13.25H154" fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32"></path></symbol></svg>
 
 <main>
 
@@ -301,7 +304,7 @@
 
         <header class="v-title intro">
           <h1 class="article-title" data-i18n="about.title" tabindex="-1">Have a problem or an idea? I turn it into working software, fast.</h1>
-          <p class="standfirst" data-i18n="about.p1">I’m Anas Alhalabi, a forward deployed engineer in Riyadh, with 5+ years of building and shipping software and a Claude Certified Architect credential from Anthropic. Most of the work here I owned from the first screen to the release. Each project says which part was mine, and why it was built the way it was.</p>
+          <p class="standfirst" data-i18n="about.p1">I’m Anas, an engineer in Riyadh. I build AI tools, iOS and Android apps, and websites, from idea to launch.</p>
           <div class="actions">
             <a class="btn btn-primary js-wa" href="mailto:anas.alhalabi.official@gmail.com" data-track-event="home-whatsapp">
               <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg><span data-i18n="cta.whatsapp">WhatsApp me</span>
@@ -309,6 +312,7 @@
             <a class="btn btn-secondary" href="mailto:anas.alhalabi.official@gmail.com" data-track-event="home-email">
               <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail-outline"></use></svg><span data-i18n="cta.email">Email me</span>
             </a>
+            <p class="direct" data-i18n="about.direct">You work with me directly.</p>
           </div>
         </header>
 
@@ -325,7 +329,7 @@
                 <p class="launch-flag" data-i18n="flag.tilda">Live on this site: she is in the corner</p>
                 <p class="meta" data-i18n="feat.tilda.meta">AI · Claude API · 2026</p>
                 <h3><a href="projects/tilda/" data-project-open="project-tilda" data-track-event="project-open" data-track-event-project="Tilda" data-i18n="title.tilda">Tilda, my AI assistant</a></h3>
-                <p class="feat-desc" data-i18n="feat.tilda.d">The AI assistant on this site: she answers in Saudi Arabic and English, walks you to the right page, points at the part she means and talks in her own voice.</p>
+                <p class="feat-desc" data-i18n="feat.tilda.d">She answers in Saudi Arabic and English, walks you to the right page, and talks.</p>
                 <p class="part" data-i18n-html="feat.tilda.part"><b>My part:</b> all of it, from her character to her voice.</p>
               </div>
             </div>
@@ -337,8 +341,9 @@
               <div class="feat-body">
                 <p class="meta" data-i18n="feat.jamaatna.meta">Fullstack · Next.js, Supabase · 2026</p>
                 <h3><a href="projects/jamaatna/" data-project-open="project-jamaatna" data-track-event="project-open" data-track-event-project="Jamaatna">Jamaatna</a></h3>
-                <p class="feat-desc" data-i18n="feat.jamaatna.d">My own bilingual events platform: digital invitations, one-tap RSVP, QR check-in at the door and a live attendance dashboard.</p>
-                <p class="part" data-i18n-html="feat.jamaatna.part"><b>My part:</b> all of it, from product design and code to localisation and marketing.</p>
+                <p class="feat-desc" data-i18n="feat.jamaatna.d">My own events platform: invitations, RSVP and QR check-in.</p>
+                <p class="result" data-i18n="result.jamaatna">5+ events, 1,000+ guests</p>
+                <p class="part" data-i18n-html="feat.jamaatna.part"><b>My part:</b> all of it.</p>
               </div>
             </div>
 
@@ -350,8 +355,9 @@
               <div class="feat-body">
                 <p class="meta" data-i18n="feat.mykarage.meta">iOS · Swift and SwiftUI · 2022 to 2026</p>
                 <h3><a href="projects/mykarage/" data-project-open="project-mykarage" data-track-event="project-open" data-track-event-project="My Karage">My Karage</a></h3>
-                <p class="feat-desc" data-i18n="feat.mykarage.d">A customer iOS app for car owners: maintenance history, a garage network, booking and payment. 5,000+ users.</p>
-                <p class="part" data-i18n-html="feat.mykarage.part"><b>My part:</b> the whole iOS app. The ASP.NET backend was the backend team’s.</p>
+                <p class="feat-desc" data-i18n="feat.mykarage.d">An app for car owners: maintenance history, garages, booking and payment.</p>
+                <p class="result" data-i18n="result.mykarage">5,000+ users</p>
+                <p class="part" data-i18n-html="feat.mykarage.part"><b>My part:</b> the whole iOS app. The backend was another team’s.</p>
               </div>
             </div>
 
@@ -362,8 +368,9 @@
               <div class="feat-body">
                 <p class="meta" data-i18n="feat.turathiyat.meta">Fullstack · Astro, Supabase, Node · 2026</p>
                 <h3><a href="projects/turathiyat/" data-project-open="project-turathiyat" data-track-event="project-open" data-track-event-project="Turathiyat">Turathiyat</a></h3>
-                <p class="feat-desc" data-i18n="feat.turathiyat.d">An Arabic catalogue, owner panel and marketplace sync for a Riyadh collectibles dealer.</p>
-                <p class="part" data-i18n-html="feat.turathiyat.part"><b>My part:</b> all of it, from the scraper to the deployment.</p>
+                <p class="feat-desc" data-i18n="feat.turathiyat.d">An Arabic catalogue and owner panel for a Riyadh collectibles dealer.</p>
+                <p class="result" data-i18n="result.turathiyat">175 items catalogued, 20 hours saved a month, 100+ clients</p>
+                <p class="part" data-i18n-html="feat.turathiyat.part"><b>My part:</b> all of it.</p>
               </div>
             </div>
             </div>
@@ -372,68 +379,75 @@
         </section>
 
         <section class="view-sec" aria-labelledby="home-offers">
-          <h2 class="sub-h" id="home-offers" data-i18n="home.offers">What I can take on</h2>
-          <ul class="offers-grid">
-            <li class="offer-tile">
+          <h2 class="sub-h" id="home-offers" data-i18n="home.offers">What do you need?</h2>
+          <ul class="doors">
+            <li class="door">
+              <div class="icon-box"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sparkles-outline"></use></svg></div>
+              <div>
+                <h3 id="home-door-ai" data-i18n="door.ai.t">Put AI to work</h3>
+                <p data-i18n="door.ai.d">Assistants, automation and digital transformation. Claude setup, courses and workshops too.</p>
+              </div>
+              <a class="door-link js-wa" href="mailto:anas.alhalabi.official@gmail.com" aria-labelledby="home-door-ai" data-wa-topic data-track-event="home-offer-whatsapp" data-track-event-service="ai"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg></a>
+            </li>
+            <li class="door">
               <div class="icon-box"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-phone-portrait-outline"></use></svg></div>
               <div>
-                <h3 data-i18n="offer.ios.t">An iOS app, owned end to end</h3>
-                <p data-i18n="offer.ios.d">Swift and SwiftUI, from architecture to the App Store and after.</p>
-                <p class="proof" data-i18n="offer.ios.p">Proof: My Karage, Karage Kash</p>
-                <a class="offer-cta js-wa" href="mailto:anas.alhalabi.official@gmail.com" data-wa-topic data-track-event="home-offer-whatsapp" data-track-event-service="ios"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg><span data-i18n="svc.cta">Tell me what you need</span></a>
+                <h3 id="home-door-build" data-i18n="door.build.t">Build my app or website</h3>
+                <p data-i18n="door.build.d">iOS, Android and web, in Arabic and English, from first screen to launch.</p>
               </div>
+              <a class="door-link js-wa" href="mailto:anas.alhalabi.official@gmail.com" aria-labelledby="home-door-build" data-wa-topic data-track-event="home-offer-whatsapp" data-track-event-service="build"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg></a>
             </li>
-            <li class="offer-tile">
-              <div class="icon-box"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-globe-outline"></use></svg></div>
-              <div>
-                <h3 data-i18n="offer.web.t">An Arabic-first web product</h3>
-                <p data-i18n="offer.web.d">With the backend it needs, real URLs per language and WhatsApp enquiries you can trace.</p>
-                <p class="proof" data-i18n="offer.web.p">Proof: Turathiyat, Howamesh, Alnajim</p>
-                <a class="offer-cta js-wa" href="mailto:anas.alhalabi.official@gmail.com" data-wa-topic data-track-event="home-offer-whatsapp" data-track-event-service="web"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg><span data-i18n="svc.cta">Tell me what you need</span></a>
-              </div>
-            </li>
-            <li class="offer-tile">
+            <li class="door">
               <div class="icon-box"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-refresh-outline"></use></svg></div>
               <div>
-                <h3 data-i18n="offer.rebuild.t">A rebuild of an app you already run</h3>
-                <p data-i18n="offer.rebuild.d">New structure, design and performance, without stopping the business on it.</p>
-                <p class="proof" data-i18n="offer.rebuild.p">Proof: Karage Kash, version two</p>
-                <a class="offer-cta js-wa" href="mailto:anas.alhalabi.official@gmail.com" data-wa-topic data-track-event="home-offer-whatsapp" data-track-event-service="rebuild"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg><span data-i18n="svc.cta">Tell me what you need</span></a>
+                <h3 id="home-door-improve" data-i18n="door.improve.t">Improve the app I have</h3>
+                <p data-i18n="door.improve.d">I take it over and improve it while your business keeps running.</p>
               </div>
+              <a class="door-link js-wa" href="mailto:anas.alhalabi.official@gmail.com" aria-labelledby="home-door-improve" data-wa-topic data-track-event="home-offer-whatsapp" data-track-event-service="improve"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg></a>
             </li>
-            <li class="offer-tile">
+            <li class="door">
               <div class="icon-box"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-people-outline"></use></svg></div>
               <div>
-                <h3 data-i18n="offer.team.t">A seat on your product team</h3>
-                <p data-i18n="offer.team.d">Owning one part of a larger product and supporting the rest.</p>
-                <p class="proof" data-i18n="offer.team.p">Proof: the ZATCA invoicing dashboard</p>
-                <a class="offer-cta js-wa" href="mailto:anas.alhalabi.official@gmail.com" data-wa-topic data-track-event="home-offer-whatsapp" data-track-event-service="team"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg><span data-i18n="svc.cta">Tell me what you need</span></a>
+                <h3 id="home-door-team" data-i18n="door.team.t">Join my team</h3>
+                <p data-i18n="door.team.d">One engineer who owns a part of your product and ships it.</p>
               </div>
+              <a class="door-link js-wa" href="mailto:anas.alhalabi.official@gmail.com" aria-labelledby="home-door-team" data-wa-topic data-track-event="home-offer-whatsapp" data-track-event-service="team"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg></a>
+            </li>
+            <li class="door">
+              <div class="icon-box"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-terminal-outline"></use></svg></div>
+              <div>
+                <h3 id="home-door-tool" data-i18n="door.tool.t">Make me a tool</h3>
+                <p data-i18n="door.tool.d">A small tool for the job that eats your day: a bot, an extension or a script.</p>
+              </div>
+              <a class="door-link js-wa" href="mailto:anas.alhalabi.official@gmail.com" aria-labelledby="home-door-tool" data-wa-topic data-track-event="home-offer-whatsapp" data-track-event-service="tool"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg></a>
             </li>
           </ul>
+          <div class="first-step">
+            <div>
+              <h3 data-i18n="step.t">Start small</h3>
+              <p data-i18n="step.d">A clear plan and a first version you can click, in 7 days.</p>
+            </div>
+            <a class="btn btn-secondary js-wa" href="mailto:anas.alhalabi.official@gmail.com" data-wa-topic data-track-event="first-step-whatsapp" data-track-event-page="home"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg><span data-i18n="step.cta">Start with this</span></a>
+          </div>
         </section>
 
         <section class="view-sec" aria-labelledby="home-recs">
           <h2 class="sub-h" id="home-recs" data-i18n="recs.title">What people say about working with me</h2>
           <ul class="recs">
+            <li class="rec-client"><figure class="rec">
+              <blockquote><p data-i18n="rec.turathiyat.short">I asked for a website to show my collectibles, and it was done exactly the way I wanted. Anas handled every change quickly and precisely.</p></blockquote>
+              <figcaption><img class="rec-photo is-logo" width="120" height="120" src="./assets/images/logo-turathiyat.webp" alt="" loading="lazy"><span class="rec-who"><b data-i18n="rec.turathiyat.name">Turathiyat</b><span data-i18n="rec.turathiyat.role">Collectibles dealer in Riyadh, and my client.</span></span></figcaption>
+            </figure></li>
             <li><figure class="rec">
               <blockquote><p data-i18n="rec.abumusa.short">I highly recommend Anas if you want your job to be done</p></blockquote>
               <figcaption><span class="rec-initials" aria-hidden="true">MA</span><span class="rec-who"><b>Mohammad Abu Musa</b><span data-i18n="rec.abumusa.role">Chief Technology Officer at Sfere.io. Managed my work directly.</span></span></figcaption>
             </figure></li>
             <li><figure class="rec">
-              <blockquote><p data-i18n="rec.bilal.short">He's a quick learner with a strong grasp of AI, consistently delivering high-quality results at an impressive pace.</p></blockquote>
-              <figcaption><span class="rec-initials" aria-hidden="true">BA</span><span class="rec-who"><b>Bilal Abdul Salam</b><span data-i18n="rec.bilal.role">Product designer at Karage. We worked on the same team.</span></span></figcaption>
-            </figure></li>
-            <li><figure class="rec">
               <blockquote><p data-i18n="rec.faisal.short">He never comes back to you with a problem and says 'I cannot fix it'.</p></blockquote>
               <figcaption><span class="rec-initials" aria-hidden="true">FA</span><span class="rec-who"><b>Faisal Alghannam</b><span data-i18n="rec.faisal.role">Customer enablement consultant at Beem. We worked on different teams.</span></span></figcaption>
             </figure></li>
-            <li><figure class="rec">
-              <blockquote><p data-i18n="rec.mohanned.short">Whenever I shared user stories or product requirements with him, he consistently translated them into well-implemented, high-quality solutions.</p></blockquote>
-              <figcaption><span class="rec-initials" aria-hidden="true">MA</span><span class="rec-who"><b>Mohanned Albosh</b><span data-i18n="rec.mohanned.role">Business analyst. We worked on different teams.</span></span></figcaption>
-            </figure></li>
           </ul>
-          <p class="recs-foot"><span data-i18n="recs.note">Copied word for word from LinkedIn.</span> <a href="https://www.linkedin.com/in/anas-al-halabi/details/recommendations/" target="_blank" rel="noopener" data-umami-event="recs-linkedin" data-umami-event-page="home"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-linkedin"></use></svg><span data-i18n="recs.more">Read them on LinkedIn</span></a></p>
+          <p class="recs-foot"><span data-i18n="recs.note">Turathiyat’s words are translated from Arabic. The other two are copied word for word from LinkedIn.</span> <a href="https://www.linkedin.com/in/anas-al-halabi/details/recommendations/" target="_blank" rel="noopener" data-umami-event="recs-linkedin" data-umami-event-page="home"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-linkedin"></use></svg><span data-i18n="recs.more">Read them on LinkedIn</span></a></p>
         </section>
 
         <p class="guide-line"><span data-i18n="guide.desc">Want to know how I communicate, handle feedback and make decisions?</span> <a href="working-with-me/" data-guide-link data-track-event="guide-link" data-i18n="guide.link">Read my guide to working with me</a></p>
@@ -452,7 +466,7 @@
           <p data-i18n="projects.intro">Apps, websites and tools I’ve shipped. Each card says what was mine.</p>
         </header>
 
-        <section class="projects">
+        <section class="projects is-folded" data-projects>
 
           <div class="filter-bar">
             <ul class="filter-list" aria-label="Filter projects" data-i18n-aria="filter.label">
@@ -466,7 +480,8 @@
           </div>
           <button class="technology-clear" type="button" data-tech-clear hidden><span data-tech-label></span> · <span data-i18n="filter.clear">Clear technology filter</span></button>
 
-          <!-- Proof order: public scale first, then whole systems, then the rest. -->
+          <!-- Owner's order (2026-12-23): the first six show, the rest open with the button under the list.
+               Personal portfolio sites come first there; Wanas Tea and 4service close it. -->
           <ul class="project-list">
 
             <li class="project-item card active" data-filter-item data-category="fullstack" data-technologies="[&quot;Claude API&quot;]">
@@ -485,6 +500,7 @@
               <div class="card-body">
                 <p class="meta" data-i18n="cat.jamaatna">Fullstack · Events · 2026</p>
                 <h3 class="project-title"><a href="projects/jamaatna/" data-project-open="project-jamaatna" data-track-event="project-open" data-track-event-project="Jamaatna">Jamaatna</a></h3>
+                <p class="result" data-i18n="result.jamaatna">5+ events, 1,000+ guests</p>
                 <p class="part" data-i18n="part.jamaatna">My own product. Invitations, RSVP, QR check-in.</p>
                 <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg>jamaatna.net</p>
               </div>
@@ -496,8 +512,9 @@
                 <img width="461" height="1000" src="./assets/images/mykarage-car.webp" alt="My Karage car detail page with VIN, mileage and history" loading="lazy" data-i18n-alt="image.19">
               </figure>
               <div class="card-body">
-                <p class="meta" data-i18n="cat.mykarage">iOS · 2022 to 2026 · 5,000+ users</p>
+                <p class="meta" data-i18n="cat.mykarage">iOS · 2022 to 2026</p>
                 <h3 class="project-title"><a href="projects/mykarage/" data-project-open="project-mykarage" data-track-event="project-open" data-track-event-project="My Karage">My Karage</a></h3>
+                <p class="result" data-i18n="result.mykarage">5,000+ users</p>
                 <p class="part" data-i18n="part.mykarage">Owned the iOS app. Backend by the ASP.NET team.</p>
                 <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-apple"></use></svg>App Store</p>
               </div>
@@ -508,6 +525,7 @@
               <div class="card-body">
                 <p class="meta" data-i18n="cat.turathiyat">Fullstack · 2026</p>
                 <h3 class="project-title"><a href="projects/turathiyat/" data-project-open="project-turathiyat" data-track-event="project-open" data-track-event-project="Turathiyat">Turathiyat</a></h3>
+                <p class="result" data-i18n="result.turathiyat">175 items catalogued, 20 hours saved a month, 100+ clients</p>
                 <p class="part" data-i18n="part.turathiyat">Built all of it. Catalogue, owner panel, marketplace sync.</p>
                 <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg>turathiyat.net</p>
               </div>
@@ -523,26 +541,6 @@
               </div>
             </li>
 
-            <li class="project-item card active" data-filter-item data-category="fullstack" data-technologies="[&quot;JavaScript&quot;,&quot;TypeScript&quot;,&quot;Netlify Functions&quot;,&quot;Netlify Blobs&quot;,&quot;SortableJS&quot;,&quot;QR&quot;,&quot;RTL&quot;,&quot;Google Analytics&quot;,&quot;Netlify&quot;]">
-              <figure class="thumb"><img width="1280" height="800" src="./assets/images/project-wanas.webp" alt="Wanas Tea menu in Arabic: the arched logo, opening hours and rating, call, directions and share buttons, search and the section chips" loading="lazy" data-i18n-alt="image.163"></figure>
-              <div class="card-body">
-                <p class="meta" data-i18n="cat.wanas">Fullstack · Client · 2026</p>
-                <h3 class="project-title"><a href="projects/wanas-tea/" data-project-open="project-wanas" data-track-event="project-open" data-track-event-project="Wanas Tea" data-i18n="title.wanas">Wanas Tea</a></h3>
-                <p class="part" data-i18n="part.wanas">Designed and built the menu and the owner’s admin.</p>
-                <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg>wanas-tea.netlify.app</p>
-              </div>
-            </li>
-
-            <li class="project-item card active" data-filter-item data-category="web" data-technologies="[&quot;Vue&quot;,&quot;Quasar&quot;,&quot;Tailwind CSS&quot;,&quot;JavaScript&quot;,&quot;OpenAPI&quot;,&quot;Vitest&quot;,&quot;Playwright&quot;,&quot;SonarCloud&quot;,&quot;Firebase Hosting&quot;]">
-              <figure class="thumb"><img width="1280" height="800" src="./assets/images/project-sfere.webp" alt="Sfere's public website: your audience is scattered everywhere, we bring it into one picture" loading="lazy" data-i18n-alt="image.70"></figure>
-              <div class="card-body">
-                <p class="meta" data-i18n="cat.sfere">Web · Client · 2026</p>
-                <h3 class="project-title"><a href="projects/sfere/" data-project-open="project-sfere" data-track-event="project-open" data-track-event-project="Sfere">Sfere</a></h3>
-                <p class="part" data-i18n="part.sfere">Built core dashboard screens and the UI kit, with a team.</p>
-                <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg>sfere.io</p>
-              </div>
-            </li>
-
             <li class="project-item card active" data-filter-item data-category="tools" data-technologies="[&quot;TypeScript&quot;,&quot;Node.js&quot;,&quot;MCP&quot;,&quot;OAuth2&quot;,&quot;Zod&quot;,&quot;Docker&quot;,&quot;npm&quot;,&quot;GitHub Actions&quot;]">
               <figure class="thumb"><img width="1280" height="800" src="./assets/images/project-sfere-cli.webp" alt="The real output of sfere --help in a terminal window: login, whoami, accounts, init, build, test, deploy, config and mcp" loading="lazy" data-i18n-alt="image.161"></figure>
               <div class="card-body">
@@ -550,46 +548,6 @@
                 <h3 class="project-title"><a href="projects/sfere-cli/" data-project-open="project-sferecli" data-track-event="project-open" data-track-event-project="Sfere CLI and MCP" data-i18n="title.sferecli">Sfere CLI &amp; MCP</a></h3>
                 <p class="part" data-i18n="part.sferecli">Wrote the MCP server and reworked the CLI it ships in.</p>
                 <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg>@sfere.io/cli</p>
-              </div>
-            </li>
-
-            <li class="project-item card active" data-filter-item data-category="web" data-technologies="[&quot;JavaScript&quot;,&quot;StPageFlip&quot;,&quot;Python&quot;,&quot;Pillow&quot;,&quot;RTL&quot;,&quot;PDF export&quot;,&quot;Netlify&quot;,&quot;Netlify Blobs&quot;]">
-              <figure class="thumb"><img width="1280" height="800" src="./assets/images/project-kidsstory.webp" alt="Marwah Stories Library: the shelf with two Arabic picture books in clay stop-motion" loading="lazy" data-i18n-alt="image.14"></figure>
-              <div class="card-body">
-                <p class="meta" data-i18n="cat.kidsstory">Web · Arabic reader · 2026</p>
-                <h3 class="project-title"><a href="projects/kidsstory/" data-project-open="project-kidsstory" data-track-event="project-open" data-track-event-project="Marwah Stories Library">Marwah Stories</a></h3>
-                <p class="part" data-i18n="part.kidsstory">Built the art workflow, reader, studio and print files. Two books, 40 pages each.</p>
-                <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-eye-outline"></use></svg><span data-i18n="foot.case">Case study</span></p>
-              </div>
-            </li>
-
-            <li class="project-item card active" data-filter-item data-category="web" data-technologies="[&quot;HTML&quot;,&quot;CSS&quot;,&quot;JavaScript&quot;,&quot;Node.js&quot;,&quot;RTL&quot;,&quot;Web fonts&quot;,&quot;SEO&quot;,&quot;Netlify&quot;]">
-              <figure class="thumb"><img width="1280" height="800" src="./assets/images/project-howamesh.webp" alt="Howamesh: bilingual Arabic/English landing page for a Saudi creative collective" loading="lazy" data-i18n-alt="image.15"></figure>
-              <div class="card-body">
-                <p class="meta" data-i18n="cat.howamesh">Web · Bilingual · 2026</p>
-                <h3 class="project-title"><a href="projects/howamesh/" data-project-open="project-howamesh" data-track-event="project-open" data-track-event-project="Howamesh">Howamesh</a></h3>
-                <p class="part" data-i18n="part.howamesh">Built it. The identity is the collective’s own.</p>
-                <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg>howamesh.co</p>
-              </div>
-            </li>
-
-            <li class="project-item card active" data-filter-item data-category="web" data-technologies="[&quot;Next.js&quot;,&quot;React&quot;,&quot;TypeScript&quot;,&quot;Tailwind CSS&quot;,&quot;Canvas&quot;,&quot;RTL&quot;,&quot;SEO&quot;,&quot;Cloudflare&quot;]">
-              <figure class="thumb"><img width="1280" height="800" src="./assets/images/project-alnajim.webp" alt="Alnajim: bilingual Arabic/English portfolio for a Saudi videographer, editor and colourist" loading="lazy" data-i18n-alt="image.56"></figure>
-              <div class="card-body">
-                <p class="meta" data-i18n="cat.alnajim">Web · Next.js · 2026</p>
-                <h3 class="project-title"><a href="projects/alnajim/" data-project-open="project-alnajim" data-track-event="project-open" data-track-event-project="Alnajim">Alnajim</a></h3>
-                <p class="part" data-i18n="part.alnajim">Built it. The identity is the filmmaker’s own.</p>
-                <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg>alnajims.com</p>
-              </div>
-            </li>
-
-            <li class="project-item card active" data-filter-item data-category="web" data-technologies="[&quot;Next.js&quot;,&quot;TypeScript&quot;,&quot;ASP.NET&quot;,&quot;OAuth2&quot;,&quot;ZATCA Phase 2&quot;]">
-              <figure class="thumb"><img width="1280" height="880" src="./assets/images/project-dashboard.webp" alt="Invoicing and reporting dashboard" loading="lazy" data-i18n-alt="image.9"></figure>
-              <div class="card-body">
-                <p class="meta" data-i18n="cat.dashboard">Web · ZATCA Phase 2 · 2025</p>
-                <h3 class="project-title"><a href="projects/dashboard/" data-project-open="project-dashboard" data-track-event="project-open" data-track-event-project="Dashboard" data-i18n="title.dashboard">Invoicing &amp; Reporting Dashboard</a></h3>
-                <p class="part" data-i18n="part.dashboard">Owned the invoicing UI. Supported the rest.</p>
-                <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-eye-outline"></use></svg><span data-i18n="note.private">Private company project</span></p>
               </div>
             </li>
 
@@ -613,13 +571,53 @@
               </div>
             </li>
 
-            <li class="project-item card active" data-filter-item data-category="web" data-technologies="[&quot;HTML&quot;,&quot;CSS&quot;,&quot;JavaScript&quot;,&quot;RTL&quot;,&quot;SEO&quot;,&quot;GitHub Pages&quot;]">
-              <figure class="thumb"><img width="1280" height="880" src="./assets/images/project-4service.webp" alt="4service.co car service center website" loading="lazy" data-i18n-alt="image.10"></figure>
+            <li class="project-item card active" data-filter-item data-category="web" data-technologies="[&quot;Next.js&quot;,&quot;React&quot;,&quot;TypeScript&quot;,&quot;Tailwind CSS&quot;,&quot;Canvas&quot;,&quot;RTL&quot;,&quot;SEO&quot;,&quot;Cloudflare&quot;]">
+              <figure class="thumb"><img width="1280" height="800" src="./assets/images/project-alnajim.webp" alt="Alnajim: bilingual Arabic/English portfolio for a Saudi videographer, editor and colourist" loading="lazy" data-i18n-alt="image.56"></figure>
               <div class="card-body">
-                <p class="meta" data-i18n="cat.4service">Web · Car-service center · 2025</p>
-                <h3 class="project-title"><a href="projects/4service/" data-project-open="project-4service" data-track-event="project-open" data-track-event-project="4service.co">4service.co</a></h3>
-                <p class="part" data-i18n="part.4service">Designed and built it. Arabic, WhatsApp contact.</p>
-                <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg>4service.co</p>
+                <p class="meta" data-i18n="cat.alnajim">Web · Next.js · 2026</p>
+                <h3 class="project-title"><a href="projects/alnajim/" data-project-open="project-alnajim" data-track-event="project-open" data-track-event-project="Alnajim">Alnajim</a></h3>
+                <p class="part" data-i18n="part.alnajim">Built it. The identity is the filmmaker’s own.</p>
+                <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg>alnajims.com</p>
+              </div>
+            </li>
+
+            <li class="project-item card active" data-filter-item data-category="web" data-technologies="[&quot;Vue&quot;,&quot;Quasar&quot;,&quot;Tailwind CSS&quot;,&quot;JavaScript&quot;,&quot;OpenAPI&quot;,&quot;Vitest&quot;,&quot;Playwright&quot;,&quot;SonarCloud&quot;,&quot;Firebase Hosting&quot;]">
+              <figure class="thumb"><img width="1280" height="800" src="./assets/images/project-sfere.webp" alt="Sfere's public website: your audience is scattered everywhere, we bring it into one picture" loading="lazy" data-i18n-alt="image.70"></figure>
+              <div class="card-body">
+                <p class="meta" data-i18n="cat.sfere">Web · Client · 2026</p>
+                <h3 class="project-title"><a href="projects/sfere/" data-project-open="project-sfere" data-track-event="project-open" data-track-event-project="Sfere">Sfere</a></h3>
+                <p class="part" data-i18n="part.sfere">Built core dashboard screens and the UI kit, with a team.</p>
+                <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg>sfere.io</p>
+              </div>
+            </li>
+
+            <li class="project-item card active" data-filter-item data-category="web" data-technologies="[&quot;Next.js&quot;,&quot;TypeScript&quot;,&quot;ASP.NET&quot;,&quot;OAuth2&quot;,&quot;ZATCA Phase 2&quot;]">
+              <figure class="thumb"><img width="1280" height="880" src="./assets/images/project-dashboard.webp" alt="Invoicing and reporting dashboard" loading="lazy" data-i18n-alt="image.9"></figure>
+              <div class="card-body">
+                <p class="meta" data-i18n="cat.dashboard">Web · ZATCA Phase 2 · 2025</p>
+                <h3 class="project-title"><a href="projects/dashboard/" data-project-open="project-dashboard" data-track-event="project-open" data-track-event-project="Dashboard" data-i18n="title.dashboard">Invoicing &amp; Reporting Dashboard</a></h3>
+                <p class="part" data-i18n="part.dashboard">Owned the invoicing UI. Supported the rest.</p>
+                <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-eye-outline"></use></svg><span data-i18n="note.private">Private company project</span></p>
+              </div>
+            </li>
+
+            <li class="project-item card active" data-filter-item data-category="web" data-technologies="[&quot;JavaScript&quot;,&quot;StPageFlip&quot;,&quot;Python&quot;,&quot;Pillow&quot;,&quot;RTL&quot;,&quot;PDF export&quot;,&quot;Netlify&quot;,&quot;Netlify Blobs&quot;]">
+              <figure class="thumb"><img width="1280" height="800" src="./assets/images/project-kidsstory.webp" alt="Marwah Stories Library: the shelf with two Arabic picture books in clay stop-motion" loading="lazy" data-i18n-alt="image.14"></figure>
+              <div class="card-body">
+                <p class="meta" data-i18n="cat.kidsstory">Web · Arabic reader · 2026</p>
+                <h3 class="project-title"><a href="projects/kidsstory/" data-project-open="project-kidsstory" data-track-event="project-open" data-track-event-project="Marwah Stories Library">Marwah Stories</a></h3>
+                <p class="part" data-i18n="part.kidsstory">Built the art workflow, reader, studio and print files. Two books, 40 pages each.</p>
+                <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-eye-outline"></use></svg><span data-i18n="foot.case">Case study</span></p>
+              </div>
+            </li>
+
+            <li class="project-item card active" data-filter-item data-category="web" data-technologies="[&quot;HTML&quot;,&quot;CSS&quot;,&quot;JavaScript&quot;,&quot;Node.js&quot;,&quot;RTL&quot;,&quot;Web fonts&quot;,&quot;SEO&quot;,&quot;Netlify&quot;]">
+              <figure class="thumb"><img width="1280" height="800" src="./assets/images/project-howamesh.webp" alt="Howamesh: bilingual Arabic/English landing page for a Saudi creative collective" loading="lazy" data-i18n-alt="image.15"></figure>
+              <div class="card-body">
+                <p class="meta" data-i18n="cat.howamesh">Web · Bilingual · 2026</p>
+                <h3 class="project-title"><a href="projects/howamesh/" data-project-open="project-howamesh" data-track-event="project-open" data-track-event-project="Howamesh">Howamesh</a></h3>
+                <p class="part" data-i18n="part.howamesh">Built it. The identity is the collective’s own.</p>
+                <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg>howamesh.co</p>
               </div>
             </li>
 
@@ -663,13 +661,35 @@
               </div>
             </li>
 
+            <li class="project-item card active" data-filter-item data-category="fullstack" data-technologies="[&quot;JavaScript&quot;,&quot;TypeScript&quot;,&quot;Netlify Functions&quot;,&quot;Netlify Blobs&quot;,&quot;SortableJS&quot;,&quot;QR&quot;,&quot;RTL&quot;,&quot;Google Analytics&quot;,&quot;Netlify&quot;]">
+              <figure class="thumb"><img width="1280" height="800" src="./assets/images/project-wanas.webp" alt="Wanas Tea menu in Arabic: the arched logo, opening hours and rating, call, directions and share buttons, search and the section chips" loading="lazy" data-i18n-alt="image.163"></figure>
+              <div class="card-body">
+                <p class="meta" data-i18n="cat.wanas">Fullstack · Client · 2026</p>
+                <h3 class="project-title"><a href="projects/wanas-tea/" data-project-open="project-wanas" data-track-event="project-open" data-track-event-project="Wanas Tea" data-i18n="title.wanas">Wanas Tea</a></h3>
+                <p class="part" data-i18n="part.wanas">Designed and built the menu and the owner’s admin.</p>
+                <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg>wanas-tea.netlify.app</p>
+              </div>
+            </li>
+
+            <li class="project-item card active" data-filter-item data-category="web" data-technologies="[&quot;HTML&quot;,&quot;CSS&quot;,&quot;JavaScript&quot;,&quot;RTL&quot;,&quot;SEO&quot;,&quot;GitHub Pages&quot;]">
+              <figure class="thumb"><img width="1280" height="880" src="./assets/images/project-4service.webp" alt="4service.co car service center website" loading="lazy" data-i18n-alt="image.10"></figure>
+              <div class="card-body">
+                <p class="meta" data-i18n="cat.4service">Web · Car-service center · 2025</p>
+                <h3 class="project-title"><a href="projects/4service/" data-project-open="project-4service" data-track-event="project-open" data-track-event-project="4service.co">4service.co</a></h3>
+                <p class="part" data-i18n="part.4service">Designed and built it. Arabic, WhatsApp contact.</p>
+                <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg>4service.co</p>
+              </div>
+            </li>
+
           </ul>
+          <button class="btn btn-secondary show-all" type="button" data-show-all data-umami-event="projects-show-all"><span data-i18n="projects.showAll">Show all projects</span> (19)</button>
 
         </section>
 
         <!-- More work: smaller projects without a case study. Not filter items. -->
         <section class="view-sec more-work" aria-labelledby="projects-more">
-          <h2 class="sub-h" id="projects-more" data-i18n="more.title">More work</h2>
+          <details class="archive-disc">
+          <summary data-track-event="more-work-toggle"><h2 class="sub-h" id="projects-more" data-i18n="more.title">More work</h2></summary>
           <p class="more-intro" data-i18n="more.intro">Smaller things I built, without a full case study.</p>
           <ul class="more-list">
             <li class="more-item">
@@ -701,6 +721,7 @@
               <p class="card-foot"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-git-branch-outline"></use></svg><span data-i18n="more.privaterepo">Private repo</span></p>
             </li>
           </ul>
+          </details>
         </section>
 
         <!-- Collapsed by default: offline projects open only on request. -->
@@ -732,7 +753,7 @@
       <article class="project-detail" data-page="project-mykarage" data-parent="projects" aria-labelledby="pd-mykarage-title" id="project-mykarage">
         <a class="pd-back" data-project-back data-track-event="project-back" href="projects/"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-back-outline"></use></svg><span data-i18n="pd.back">Back to projects</span></a>
         <header class="pd-head">
-          <p class="meta" data-i18n="cat.mykarage">iOS · 2022 to 2026 · 5,000+ users</p>
+          <p class="meta" data-i18n="cat.mykarage">iOS · 2022 to 2026</p>
           <h1 class="pd-title" id="pd-mykarage-title" data-pd-title tabindex="-1">My Karage</h1>
           <p class="pd-answer" data-i18n="pd.mykarage.answer">My Karage is a customer iOS app for car owners in Saudi Arabia: maintenance history, invoices, a garage network, offers, booking and payment. I owned the app end to end in Swift and SwiftUI, shipped it in 2022 and maintained it through 2026, as it grew to 5,000+ users.</p>
           <ul class="pd-chips" aria-label="Technologies used" data-i18n-aria="pd.tech">
@@ -743,11 +764,15 @@
           </div>
         </header>
         <dl class="facts">
+          <div class="fact-result"><dt data-i18n="fact.result">Result</dt><dd data-i18n="result.mykarage">5,000+ users</dd></div>
           <div><dt data-i18n="fact.part">My part</dt><dd data-i18n="pd.mykarage.fpart">The iOS app</dd></div>
           <div><dt data-i18n="fact.when">When</dt><dd data-i18n="pd.mykarage.fwhen">2022 to 2026</dd></div>
-          <div><dt data-i18n="fact.users">Users</dt><dd data-i18n="pd.mykarage.fusers">5,000+</dd></div>
           <div><dt data-i18n="fact.status">Status</dt><dd data-i18n="fact.appstore">On the App Store</dd></div>
         </dl>
+        <figure class="thumb phones pd-shots">
+          <img width="461" height="1000" src="./assets/images/mykarage-home.webp" alt="My Karage home screen with service categories and featured brands" loading="lazy" data-i18n-alt="image.16">
+          <img width="461" height="1000" src="./assets/images/mykarage-garage.webp" alt="My Karage garage profile with map and working hours" loading="lazy" data-i18n-alt="image.17">
+        </figure>
         <section class="pd-section">
           <h2 class="pd-section-title" data-i18n="pd.overview">Overview</h2>
           <p data-i18n="pd.mykarage.overview">A customer-facing iOS app for anyone who owns a car and wants to keep it maintained. It stores each car's maintenance history and invoices, maps a full network of relevant garages, surfaces offers, and handles booking and payments end to end. It grew to 5,000+ users.</p>
@@ -853,7 +878,7 @@
         <header class="pd-head">
           <p class="meta" data-i18n="cat.jamaatna">Fullstack · Events · 2026</p>
           <h1 class="pd-title" id="pd-jamaatna-title" data-pd-title tabindex="-1">Jamaatna · جمعتنا</h1>
-          <p class="pd-answer" data-i18n="pd.jamaatna.answer">Jamaatna is my own bilingual platform for weddings and events: digital invitations, one-tap RSVP, QR entry codes and a live attendance dashboard, in Arabic and English. I do all of it, from product design and code to localisation and marketing. It launched in 2026, and I rebranded it before version 1.0 went live in October.</p>
+          <p class="pd-answer" data-i18n="pd.jamaatna.answer">Jamaatna is my own platform for weddings and events: invitations, RSVP and QR check-in in one place, in Arabic and English. Version 1.0 has been live since October 2026.</p>
           <ul class="pd-chips" aria-label="Technologies used" data-i18n-aria="pd.tech">
             <li class="pd-chip">Next.js</li><li class="pd-chip">Supabase</li><li class="pd-chip">Node.js</li><li class="pd-chip">Realtime</li><li class="pd-chip">QR</li><li class="pd-chip">Netlify</li><li class="pd-chip">Cloudflare</li>
           </ul>
@@ -862,6 +887,7 @@
           </div>
         </header>
         <dl class="facts">
+          <div class="fact-result"><dt data-i18n="fact.result">Result</dt><dd data-i18n="result.jamaatna">5+ events, 1,000+ guests</dd></div>
           <div><dt data-i18n="fact.part">My part</dt><dd data-i18n="pd.jamaatna.fpart">All of it, my own product</dd></div>
           <div><dt data-i18n="fact.when">When</dt><dd>2026</dd></div>
           <div><dt data-i18n="fact.status">Status</dt><dd data-i18n="fact.live">Live</dd></div>
@@ -947,11 +973,11 @@
         <section class="pd-section">
           <h2 class="pd-section-title" data-i18n="pd.screens">Screens</h2>
           <div class="pd-gallery">
-            <figure><img width="312" height="1000" src="./assets/images/jamaatna-dashboard.webp" alt="Jamaatna host dashboard" loading="lazy" data-i18n-alt="image.25"><figcaption data-i18n="pd.jamaatna.s.dashboard">Host dashboard, brand one</figcaption></figure>
-            <figure><img width="267" height="1000" src="./assets/images/jamaatna-invitation.webp" alt="Jamaatna digital invitation with QR and countdown" loading="lazy" data-i18n-alt="image.26"><figcaption data-i18n="pd.jamaatna.s.invitation">Digital invitation, brand one</figcaption></figure>
-            <figure><img width="349" height="1000" src="./assets/images/jamaatna-create.webp" alt="Jamaatna create-an-event flow" loading="lazy" data-i18n-alt="image.27"><figcaption data-i18n="pd.jamaatna.s.create">Create an event, brand one</figcaption></figure>
-            <figure><img width="292" height="1000" src="./assets/images/jamaatna-guests.webp" alt="Jamaatna guest list" loading="lazy" data-i18n-alt="image.28"><figcaption data-i18n="pd.jamaatna.s.guests">Guest list, brand one</figcaption></figure>
-            <figure><img width="578" height="1000" src="./assets/images/jamaatna-checkin.webp" alt="Jamaatna QR check-in scanner" loading="lazy" data-i18n-alt="image.29"><figcaption data-i18n="pd.jamaatna.s.checkin">QR check-in, brand one</figcaption></figure>
+            <figure><img width="462" height="1000" src="./assets/images/jamaatna-v2-live.webp" alt="Jamaatna live dashboard: 24 invited, 17 accepted, 8 already inside" loading="lazy" data-i18n-alt="image.25"><figcaption data-i18n="pd.jamaatna.s.dashboard">Live dashboard</figcaption></figure>
+            <figure><img width="462" height="1000" src="./assets/images/jamaatna-v2-invitation.webp" alt="Jamaatna wedding invitation: the names above a rose arch" loading="lazy" data-i18n-alt="image.26"><figcaption data-i18n="pd.jamaatna.s.invitation">Digital invitation</figcaption></figure>
+            <figure><img width="462" height="1000" src="./assets/images/jamaatna-v2-create.webp" alt="Creating an event in Jamaatna: choosing the occasion" loading="lazy" data-i18n-alt="image.27"><figcaption data-i18n="pd.jamaatna.s.create">Create an event</figcaption></figure>
+            <figure><img width="462" height="1000" src="./assets/images/jamaatna-v2-guests.webp" alt="Jamaatna guest list with search and reply filters" loading="lazy" data-i18n-alt="image.28"><figcaption data-i18n="pd.jamaatna.s.guests">Guest list</figcaption></figure>
+            <figure><img width="462" height="1000" src="./assets/images/jamaatna-v2-checkin.webp" alt="Jamaatna check-in at the door: a sample guest is checked in after the QR scan" loading="lazy" data-i18n-alt="image.29"><figcaption data-i18n="pd.jamaatna.s.checkin">QR check-in</figcaption></figure>
           </div>
         </section>
       </article>
@@ -1239,7 +1265,7 @@
         <header class="pd-head">
           <p class="meta" data-i18n="feat.turathiyat.meta">Fullstack · Astro, Supabase, Node · 2026</p>
           <h1 class="pd-title" id="pd-turathiyat-title" data-pd-title tabindex="-1">Turathiyat</h1>
-          <p class="pd-answer" data-i18n="pd.turathiyat.answer">Turathiyat is a Riyadh dealer in rare banknotes, coins and stamps whose business lived inside a classifieds marketplace. I built the whole system: a scraper, an Arabic catalogue on the shop’s own domain, a phone-first owner panel, a marketplace sync and a lead form. Every buy button asks whether the visitor is buying or selling, then opens a WhatsApp message with the piece’s reference code.</p>
+          <p class="pd-answer" data-i18n="pd.turathiyat.answer">Turathiyat is a Riyadh dealer in rare banknotes, coins and stamps whose shop lived inside a classifieds marketplace. I gave it an Arabic catalogue on its own domain, an owner panel that runs from a phone, and WhatsApp enquiries tied to each piece.</p>
           <ul class="pd-chips" aria-label="Technologies used" data-i18n-aria="pd.tech">
             <li class="pd-chip">Astro</li><li class="pd-chip">Supabase</li><li class="pd-chip">TypeScript</li><li class="pd-chip">Node.js</li><li class="pd-chip">Sharp</li><li class="pd-chip">RTL</li><li class="pd-chip">SEO</li><li class="pd-chip">GEO</li><li class="pd-chip">JSON-LD</li><li class="pd-chip">Netlify</li>
           </ul>
@@ -1248,12 +1274,15 @@
           </div>
         </header>
         <dl class="facts">
+          <div class="fact-result"><dt data-i18n="fact.result">Result</dt><dd data-i18n="result.turathiyat">175 items catalogued, 20 hours saved a month, 100+ clients</dd></div>
           <div><dt data-i18n="fact.part">My part</dt><dd data-i18n="pd.turathiyat.fpart">All of it</dd></div>
           <div><dt data-i18n="fact.when">When</dt><dd>2026</dd></div>
-          <div><dt data-i18n="fact.pages">Pages</dt><dd data-i18n="pd.turathiyat.fpages">About 190</dd></div>
-          <div><dt data-i18n="fact.articles">Articles</dt><dd data-i18n="pd.turathiyat.farticles">27, all sourced</dd></div>
           <div><dt data-i18n="fact.status">Status</dt><dd data-i18n="fact.live">Live</dd></div>
         </dl>
+        <figure class="rec pd-quote">
+          <blockquote><p data-i18n="rec.turathiyat.q">An excellent service. I asked for a website to show my collectibles, and it was done exactly the way I wanted. Anas handled every change quickly and precisely, one after another. May God reward you: this effort deserves mention and thanks.</p></blockquote>
+          <figcaption><img class="rec-photo is-logo" width="120" height="120" src="./assets/images/logo-turathiyat.webp" alt="" loading="lazy"><span class="rec-who"><b data-i18n="rec.turathiyat.name">Turathiyat</b><span data-i18n="rec.turathiyat.case">The client, in their own words. Translated from Arabic.</span></span></figcaption>
+        </figure>
         <figure class="pd-hero"><img width="1280" height="800" src="./assets/images/project-turathiyat.webp" alt="Turathiyat homepage: Arabic RTL storefront for rare coins and banknotes" loading="lazy" data-i18n-alt="image.39"></figure>
         <section class="pd-section">
           <h2 class="pd-section-title" data-i18n="pd.overview">Overview</h2>
@@ -1670,6 +1699,7 @@
                 <video class="pd-film-video" width="720" height="1280" poster="./assets/images/tilda-film-poster.webp" muted playsinline loop controls preload="metadata" data-tilda-film aria-label="3D film: Tilda is built piece by piece from an empty screen, runs to my projects, gets poked, then appears on the Arabic home page of this site" data-i18n-aria="pd.tilda.filmAria">
                   <source src="./assets/video/tilda-film.mp4" type="video/mp4">
                 </video>
+                <button type="button" class="pd-film-sound" data-tilda-film-sound data-umami-event="tilda-film-sound" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-volume-high"></use></svg><span data-i18n="pd.tilda.filmSound">Turn on the sound</span></button>
               </div>
               <figcaption class="pd-film-text">
                 <p data-i18n="pd.tilda.film">A 35-second 3D film I made in code, told by Tilda herself: an empty screen gets a mind, a face and a voice, then arms and legs, then feelings, and lands on this site. It is in Saudi Arabic, with Arabic captions.</p>
@@ -2158,58 +2188,80 @@
 
         <header class="v-title">
           <h1 class="article-title" data-i18n="skills.title" tabindex="-1">Services</h1>
-          <p data-i18n="skills.intro">Pick whatever sounds closest to what you need. It opens a WhatsApp chat with me, and I read and answer every message myself.</p>
+          <p data-i18n="skills.intro">Pick the closest one. It opens WhatsApp, and you work with me directly.</p>
         </header>
 
         <section class="view-sec" aria-labelledby="svc-title">
-          <h2 class="sub-h" id="svc-title" data-i18n="svc.title">How I can help</h2>
-          <ul class="offers">
-            <li class="offer"><h3 data-i18n="svc.ios.t">An iOS app, new or taken over</h3><div><p data-i18n="svc.ios.d">Build one from the first screen through release, or take over an existing app and restructure it without stopping the business on it.</p><p class="proof" data-i18n="svc.ios.p">Proof: My Karage, Karage Kash and its version two.</p><a class="offer-cta js-wa" href="mailto:anas.alhalabi.official@gmail.com" data-wa-topic data-track-event="service-whatsapp" data-track-event-service="ios"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg><span data-i18n="svc.cta">Tell me what you need</span></a></div></li>
-            <li class="offer"><h3 data-i18n="svc.web.t">An Arabic-first website or web product</h3><div><p data-i18n="svc.web.d">Per-language URLs, search groundwork, and enquiries you can trace to a page.</p><p class="proof" data-i18n="svc.web.p">Proof: Turathiyat, Howamesh, Alnajim, 4service.co.</p><a class="offer-cta js-wa" href="mailto:anas.alhalabi.official@gmail.com" data-wa-topic data-track-event="service-whatsapp" data-track-event-service="web"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg><span data-i18n="svc.cta">Tell me what you need</span></a></div></li>
-            <li class="offer"><h3 data-i18n="svc.team.t">Join a product team</h3><div><p data-i18n="svc.team.d">Own one part of a larger product and support the rest.</p><p class="proof" data-i18n="svc.team.p">Proof: the invoicing dashboard.</p><a class="offer-cta js-wa" href="mailto:anas.alhalabi.official@gmail.com" data-wa-topic data-track-event="service-whatsapp" data-track-event-service="team"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg><span data-i18n="svc.cta">Tell me what you need</span></a></div></li>
-            <li class="offer"><h3 data-i18n="svc.digitize.t">Digital transformation, one process at a time</h3><div><p data-i18n="svc.digitize.d">Invoices, stock, approvals or bookings that live in spreadsheets, paper or chat: I map how the work runs today, then build the software that runs it, with AI where it earns its place.</p><p class="proof" data-i18n="svc.digitize.p">Proof: the ZATCA invoicing dashboard, the Turathiyat marketplace sync, and my invoice and task bots.</p><a class="offer-cta js-wa" href="mailto:anas.alhalabi.official@gmail.com" data-wa-topic data-track-event="service-whatsapp" data-track-event-service="digitize"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg><span data-i18n="svc.cta">Tell me what you need</span></a></div></li>
-            <li class="offer"><h3 data-i18n="svc.setup.t">Claude Code set up for you or your team</h3><div><p data-i18n="svc.setup.d">Installed and configured around how you work: permissions, hooks, skills, and MCP servers connected to your tools.</p><p class="proof" data-i18n="svc.setup.p">Proof: the Claude Code setup I work in every day, with its hooks, skills and MCP servers.</p><a class="offer-cta js-wa" href="mailto:anas.alhalabi.official@gmail.com" data-wa-topic data-track-event="service-whatsapp" data-track-event-service="setup"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg><span data-i18n="svc.cta">Tell me what you need</span></a></div></li>
-            <li class="offer"><h3 data-i18n="svc.instr.t">Instructions Claude follows</h3><div><p data-i18n="svc.instr.d">CLAUDE.md files, system prompts and skills written for your project, so Claude keeps your conventions without being reminded.</p><p class="proof" data-i18n="svc.instr.p">Proof: the project rules behind this site's build, tests and deploys.</p><a class="offer-cta js-wa" href="mailto:anas.alhalabi.official@gmail.com" data-wa-topic data-track-event="service-whatsapp" data-track-event-service="instr"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg><span data-i18n="svc.cta">Tell me what you need</span></a></div></li>
-            <li class="offer"><h3 data-i18n="svc.claude.t">Personal Claude courses</h3><div><p data-i18n="svc.claude.d">One-to-one sessions on using Claude, Claude Code and the Claude API in your own work, in Arabic or English.</p><p class="proof" data-i18n="svc.claude.p">Proof: Claude Certified Architect, Foundations (Anthropic).</p><a class="offer-cta js-wa" href="mailto:anas.alhalabi.official@gmail.com" data-wa-topic data-track-event="service-whatsapp" data-track-event-service="claude"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg><span data-i18n="svc.cta">Tell me what you need</span></a></div></li>
-            <li class="offer"><h3 data-i18n="svc.workshop.t">Claude workshops for teams</h3><div><p data-i18n="svc.workshop.d">Group sessions that take a team from first prompts to daily work with Claude and Claude Code, built around your own tasks.</p><p class="proof" data-i18n="svc.workshop.p">Proof: Claude Certified Architect, Foundations (Anthropic).</p><a class="offer-cta js-wa" href="mailto:anas.alhalabi.official@gmail.com" data-wa-topic data-track-event="service-whatsapp" data-track-event-service="workshop"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg><span data-i18n="svc.cta">Tell me what you need</span></a></div></li>
-            <li class="offer"><h3 data-i18n="svc.portfolio.t">A personal portfolio site</h3><div><p data-i18n="svc.portfolio.d">Designed, written and built around you, bilingual if you need it, on your own domain.</p><p class="proof" data-i18n="svc.portfolio.p">Proof: Salih Bawarith, Alnajim, and this site.</p><a class="offer-cta js-wa" href="mailto:anas.alhalabi.official@gmail.com" data-wa-topic data-track-event="service-whatsapp" data-track-event-service="portfolio"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg><span data-i18n="svc.cta">Tell me what you need</span></a></div></li>
-            <li class="offer"><h3 data-i18n="svc.tech.t">Tech help and automation</h3><div><p data-i18n="svc.tech.d">Setting up tools, automating repetitive work, and small utilities that save time every day.</p><p class="proof" data-i18n="svc.tech.p">Proof: Metals Prices on the Raycast Store, and my own Telegram bots for invoices and tasks.</p><a class="offer-cta js-wa" href="mailto:anas.alhalabi.official@gmail.com" data-wa-topic data-track-event="service-whatsapp" data-track-event-service="tech"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg><span data-i18n="svc.cta">Tell me what you need</span></a></div></li>
+          <h2 class="sub-h" id="svc-title" data-i18n="svc.title">What do you need?</h2>
+          <ul class="doors">
+            <li class="door">
+              <div class="icon-box"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sparkles-outline"></use></svg></div>
+              <div>
+                <h3 id="svc-door-ai" data-i18n="door.ai.t">Put AI to work</h3>
+                <p data-i18n="door.ai.d">Assistants, automation and digital transformation. Claude setup, courses and workshops too.</p>
+                <p class="proof" data-i18n="door.ai.p">Proof: Tilda, and my invoice and task bots.</p>
+              </div>
+              <a class="door-link js-wa" href="mailto:anas.alhalabi.official@gmail.com" aria-labelledby="svc-door-ai" data-wa-topic data-track-event="service-whatsapp" data-track-event-service="ai"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg></a>
+            </li>
+            <li class="door">
+              <div class="icon-box"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-phone-portrait-outline"></use></svg></div>
+              <div>
+                <h3 id="svc-door-build" data-i18n="door.build.t">Build my app or website</h3>
+                <p data-i18n="door.build.d">iOS, Android and web, in Arabic and English, from first screen to launch.</p>
+                <p class="proof" data-i18n="door.build.p">Proof: My Karage, Jamaatna, Turathiyat.</p>
+              </div>
+              <a class="door-link js-wa" href="mailto:anas.alhalabi.official@gmail.com" aria-labelledby="svc-door-build" data-wa-topic data-track-event="service-whatsapp" data-track-event-service="build"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg></a>
+            </li>
+            <li class="door">
+              <div class="icon-box"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-refresh-outline"></use></svg></div>
+              <div>
+                <h3 id="svc-door-improve" data-i18n="door.improve.t">Improve the app I have</h3>
+                <p data-i18n="door.improve.d">I take it over and improve it while your business keeps running.</p>
+                <p class="proof" data-i18n="door.improve.p">Proof: Karage Kash, version two.</p>
+              </div>
+              <a class="door-link js-wa" href="mailto:anas.alhalabi.official@gmail.com" aria-labelledby="svc-door-improve" data-wa-topic data-track-event="service-whatsapp" data-track-event-service="improve"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg></a>
+            </li>
+            <li class="door">
+              <div class="icon-box"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-people-outline"></use></svg></div>
+              <div>
+                <h3 id="svc-door-team" data-i18n="door.team.t">Join my team</h3>
+                <p data-i18n="door.team.d">One engineer who owns a part of your product and ships it.</p>
+                <p class="proof" data-i18n="door.team.p">Proof: the ZATCA invoicing dashboard.</p>
+              </div>
+              <a class="door-link js-wa" href="mailto:anas.alhalabi.official@gmail.com" aria-labelledby="svc-door-team" data-wa-topic data-track-event="service-whatsapp" data-track-event-service="team"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg></a>
+            </li>
+            <li class="door">
+              <div class="icon-box"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-terminal-outline"></use></svg></div>
+              <div>
+                <h3 id="svc-door-tool" data-i18n="door.tool.t">Make me a tool</h3>
+                <p data-i18n="door.tool.d">A small tool for the job that eats your day: a bot, an extension or a script.</p>
+                <p class="proof" data-i18n="door.tool.p">Proof: Metals Prices and Seedance Studio.</p>
+              </div>
+              <a class="door-link js-wa" href="mailto:anas.alhalabi.official@gmail.com" aria-labelledby="svc-door-tool" data-wa-topic data-track-event="service-whatsapp" data-track-event-service="tool"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg></a>
+            </li>
           </ul>
-          <p class="offers-unsure"><span data-i18n="svc.unsure">Not sure which one fits? Tell me what is slowing you down, in your own words.</span> <a class="js-wa" href="mailto:anas.alhalabi.official@gmail.com" data-wa-topic data-track-event="service-whatsapp" data-track-event-service="unsure" data-i18n="svc.unsure.cta">Message me on WhatsApp</a></p>
-        </section>
-
-        <section class="view-sec" aria-labelledby="skills-recs">
-          <h2 class="sub-h" id="skills-recs" data-i18n="recs.title">What people say about working with me</h2>
-          <ul class="recs">
-            <li><figure class="rec">
-              <blockquote><p data-i18n="rec.abumusa.q">One of the best developers I worked with, he gets the business needs, analyze the requirements and ask relevant questions, then he implement simple solutions to verify the understanding of the business before going on with the full implementation. I highly recommend Anas if you want your job to be done</p></blockquote>
-              <figcaption><span class="rec-initials" aria-hidden="true">MA</span><span class="rec-who"><b>Mohammad Abu Musa</b><span data-i18n="rec.abumusa.role">Chief Technology Officer at Sfere.io. Managed my work directly.</span></span></figcaption>
-            </figure></li>
-            <li><figure class="rec">
-              <blockquote><p data-i18n="rec.bilal.q">I had the pleasure of working with Anas, and he's one of the most talented people I've worked with. He's a quick learner with a strong grasp of AI, consistently delivering high-quality results at an impressive pace. His proactive, product-first mindset and drive for continuous improvement make a real impact. Beyond being an excellent developer, he's a great team player and an even better person to work with. I highly recommend him.</p></blockquote>
-              <figcaption><span class="rec-initials" aria-hidden="true">BA</span><span class="rec-who"><b>Bilal Abdul Salam</b><span data-i18n="rec.bilal.role">Product designer at Karage. We worked on the same team.</span></span></figcaption>
-            </figure></li>
-            <li><figure class="rec">
-              <blockquote><p data-i18n="rec.faisal.q">Anas is truly one of the best employees I have ever worked with, and his work was always highly appreciated. He is a great problem solver. He never comes back to you with a problem and says 'I cannot fix it'. Instead, he sees every problem as a challenge, looks for ways to solve it, and comes back to the project leader with good solutions. Anas has an amazing ability to understand requirements quickly. Also, he has a very high understanding of the Saudi culture and market needs.</p></blockquote>
-              <figcaption><span class="rec-initials" aria-hidden="true">FA</span><span class="rec-who"><b>Faisal Alghannam</b><span data-i18n="rec.faisal.role">Customer enablement consultant at Beem. We worked on different teams.</span></span></figcaption>
-            </figure></li>
-            <li><figure class="rec">
-              <blockquote><p data-i18n="rec.mohanned.q">I was always impressed by anas passion for technology and software development. He genuinely enjoys coding and is always eager to learn and improve. Whenever I shared user stories or product requirements with him, he consistently translated them into well-implemented, high-quality solutions. He pays attention to details, communicates effectively, and is a reliable software engineer who takes pride in his work.</p></blockquote>
-              <figcaption><span class="rec-initials" aria-hidden="true">MA</span><span class="rec-who"><b>Mohanned Albosh</b><span data-i18n="rec.mohanned.role">Business analyst. We worked on different teams.</span></span></figcaption>
-            </figure></li>
-          </ul>
-          <p class="recs-foot"><span data-i18n="recs.note">Copied word for word from LinkedIn.</span> <a href="https://www.linkedin.com/in/anas-al-halabi/details/recommendations/" target="_blank" rel="noopener" data-umami-event="recs-linkedin" data-umami-event-page="skills"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-linkedin"></use></svg><span data-i18n="recs.more">Read them on LinkedIn</span></a></p>
+          <p class="offers-unsure"><span data-i18n="svc.unsure">Not sure?</span> <a class="js-wa" href="mailto:anas.alhalabi.official@gmail.com" data-wa-topic data-track-event="service-whatsapp" data-track-event-service="unsure" data-i18n="svc.unsure.cta">Just tell me what is slowing you down</a></p>
+          <div class="first-step">
+            <div>
+              <h3 data-i18n="step.t">Start small</h3>
+              <p data-i18n="step.d">A clear plan and a first version you can click, in 7 days.</p>
+            </div>
+            <a class="btn btn-secondary js-wa" href="mailto:anas.alhalabi.official@gmail.com" data-wa-topic data-track-event="first-step-whatsapp" data-track-event-page="services"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logo-whatsapp"></use></svg><span data-i18n="step.cta">Start with this</span></a>
+          </div>
         </section>
 
         <section class="view-sec" aria-labelledby="tools-title">
           <h2 class="sub-h" id="tools-title" data-i18n="skills.tools">Tools</h2>
           <p class="muted" data-i18n="tools.hint">Tap a technology to see the projects that use it.</p>
           <dl class="tools">
-            <div><dt data-i18n="tool.apple">Apple</dt><dd><ul class="tool-list">
+            <div><dt data-i18n="tool.apple">iOS and Android</dt><dd><ul class="tool-list">
               <li><a href="projects/?tech=Swift" data-skill-tech="Swift">Swift</a></li>
               <li><a href="projects/?tech=SwiftUI" data-skill-tech="SwiftUI">SwiftUI</a></li>
               <li><a href="projects/?tech=iPadOS" data-skill-tech="iPadOS">iPadOS</a></li>
+              <li>Kotlin</li>
+              <li>React Native</li>
               <li data-i18n="tool.appstore">App Store release</li>
+              <li data-i18n="tool.googleplay">Google Play release</li>
             </ul></dd></div>
             <div><dt data-i18n="tool.web">Web</dt><dd><ul class="tool-list">
               <li><a href="projects/?tech=Next.js" data-skill-tech="Next.js">Next.js</a></li>
