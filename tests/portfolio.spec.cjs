@@ -56,6 +56,8 @@ test('Skills link to matching work and the filter survives a project visit', asy
   await expect(active(page)).toHaveAttribute('data-page', 'projects');
   await expect(page.locator('.project-item.active')).toHaveCount(2);
   await page.locator('.portfolio [data-project-open="project-mykarage"]').click();
+  await expect(active(page)).toHaveAttribute('data-page', 'project-mykarage');
+  await page.waitForLoadState('load');   // Escape pressed before script.js runs does nothing
   await page.keyboard.press('Escape');
   await expect(active(page)).toHaveAttribute('data-page', 'projects');
   await expect(page.locator('.project-item.active')).toHaveCount(2);
@@ -145,7 +147,7 @@ test('Same-tab links report analytics without Umami taking over the click', asyn
   // Umami's own [data-umami-event] handler cancels an anchor's click, waits for
   // its network request and only then restores the navigation — a ~700ms stall
   // per tap. Same-tab links must therefore carry data-track-event instead, which
-  // script.js reports on pointerdown while leaving the click completely native.
+  // script.js reports from the click while leaving it completely native.
   const blocked = [];
   for (const file of ['_site/index.html', '_site/portfolio-pricing/index.html', '_site/working-with-me/index.html']) {
     for (const anchor of parse(fs.readFileSync(file, 'utf8')).querySelectorAll('a[data-umami-event]')) {
@@ -584,10 +586,26 @@ test("Tilda's film plays muted on her page, opens full screen with sound, and sh
     v.play = () => Promise.resolve();
     document.addEventListener('tilda-film-sound', () => { window.__film.quiet++; });
   });
+  // The nudge on the film turns the voice on in place, and goes away while it is on.
+  const sound = page.locator('[data-tilda-film-sound]');
+  await expect(sound).toBeVisible();
+  await sound.click();
+  expect(await video.evaluate(v => v.muted)).toBe(false);
+  await expect(sound).toBeHidden();
+  expect(await page.evaluate(() => window.__film.fullscreen)).toBe(0);
+  await page.evaluate(() => { window.__film.quiet = 0; });
   await page.locator('[data-tilda-film-full]').click();
   expect(await page.evaluate(() => ({ ...window.__film, muted: document.querySelector('video[data-tilda-film]').muted }))).toEqual({ fullscreen: 1, quiet: 1, muted: false });
 
+  // The words beside the film keep a readable width on every laptop size.
+  for (const width of [1100, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect((await page.locator('.pd-film-text').boundingBox()).width).toBeGreaterThan(200);
+  }
+
   // From the home page, "What can you do?" offers the film; the chip walks there and points at it.
+  // She brings the visitor there, so it starts with its voice on.
+  await page.addInitScript(() => { HTMLMediaElement.prototype.play = () => Promise.resolve(); });
   await page.goto('/');
   await page.locator('.tilda-launcher').click();
   const panel = page.locator('.tilda-panel');
@@ -595,6 +613,20 @@ test("Tilda's film plays muted on her page, opens full screen with sound, and sh
   await panel.locator('.tilda-chip', { hasText: 'Show me your film' }).click();
   await expect(page).toHaveURL(/\/projects\/tilda\/$/);
   await expect(page.locator('.tilda-highlight [data-i18n="pd.tilda.filmT"]')).toHaveCount(1);
+  expect(await video.evaluate(v => v.muted)).toBe(false);
+  await expect(sound).toBeHidden();
+  // Where the browser refuses sound, it plays silently and the next tap on the page turns it on.
+  await page.addInitScript(() => {
+    let tapped = false;
+    addEventListener('click', () => { tapped = true; }, true);
+    HTMLMediaElement.prototype.play = function () { return this.muted || tapped ? Promise.resolve() : Promise.reject(new DOMException('no', 'NotAllowedError')); };
+  });
+  await page.goto('/projects/tilda/');
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent('tilda-film-play')));
+  await expect(sound).toBeVisible();
+  expect(await video.evaluate(v => v.muted)).toBe(true);
+  await page.locator('article.active .pd-answer').click();
+  await expect.poll(() => video.evaluate(v => v.muted)).toBe(false);
 });
 
 test('Talk, then walk: Tilda finishes her sentence before changing page, and the next page talks on', async ({ page }) => {
@@ -683,6 +715,8 @@ test('On a phone the page is hidden, held still and silent behind the open chat'
 test('On a phone Tilda hides behind the side of the screen while the page scrolls down, and a tap brings her out', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/projects/mykarage/');
+  // A long page: her hint bubble comes 40% of the way down, and she never hides while it is up.
+  await page.evaluate(() => document.querySelectorAll('.pd-fold').forEach(fold => { fold.open = true; }));
   await settle(page);
   const tilda = page.locator('.tilda');
   const launcher = page.locator('.tilda-launcher');
@@ -745,3 +779,88 @@ test('On a phone only Home opens with the full profile card', async ({ page }) =
     await expect(page.locator('.sidebar [data-lang-toggle]')).toBeVisible();
   }
 });
+
+test('A finger that scrolls over a card is not counted as a click, a tap is', async ({ browser }) => {
+  // data-track-event used to fire on pointerdown, so every scroll that started on a card
+  // counted as an open or a WhatsApp tap (174 reported project opens for 12 real ones).
+  const context = await browser.newContext({ baseURL: 'http://127.0.0.1:8765', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await context.route(/umami\.is|clarity\.ms|googletagmanager\.com|google-analytics\.com|posthog\.com|wa\.me/, route => route.abort());
+  const page = await context.newPage();
+  await page.addInitScript(() => { window.umami = { track: name => { const hits = JSON.parse(sessionStorage.getItem('hits') || '[]'); sessionStorage.setItem('hits', JSON.stringify([...hits, name])); } }; });
+  const hits = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('hits') || '[]').filter(name => !name.startsWith('guide-')));
+  await page.goto('/skills/'); await settle(page);
+  const door = page.locator('.door').nth(1);
+  const box = await door.boundingBox();
+  const touch = await context.newCDPSession(page);
+  const x = box.x + 80, y = box.y + box.height / 2;
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  for (let i = 1; i <= 8; i++) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - i * 20 }] });
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(50);
+  expect(await hits()).toEqual([]);
+  const link = door.locator('.door-link');
+  expect(decodeURIComponent(await link.getAttribute('href'))).toContain('"Build my app or website"');
+  await page.evaluate(() => document.addEventListener('click', e => e.preventDefault()));   // count the tap, stay on the page
+  await door.tap();
+  await expect.poll(hits).toEqual(['service-whatsapp']);
+  await context.close();
+});
+
+test('Projects shows six first, opens the rest on request, and Back keeps them open', async ({ page }) => {
+  await page.goto('/projects/'); await settle(page);
+  const shown = page.locator('.project-item:visible');
+  await expect(shown).toHaveCount(6);
+  await expect(shown.locator('.project-title')).toHaveText(['Tilda, my AI assistant', 'Jamaatna', 'My Karage', 'Turathiyat', 'Karage Kash', 'Sfere CLI & MCP']);
+  const button = page.locator('[data-show-all]');
+  expect(await button.textContent()).toContain('(' + await page.locator('.project-item').count() + ')');
+  // "More work" is folded too, and opens on its heading.
+  await expect(page.locator('.more-item').first()).toBeHidden();
+  await page.locator('.more-work summary').click();
+  await expect(page.locator('.more-item').first()).toBeVisible();
+  // A filter always shows every match, and going back to All folds again.
+  await page.locator('[data-filter="tools"]').click();
+  await expect(shown).toHaveCount(await page.locator('.project-item[data-category="tools"]').count());
+  await page.locator('[data-filter="all"]').click();
+  await expect(shown).toHaveCount(6);
+  await button.click();
+  await expect(shown).toHaveCount(19);
+  await expect(button).toBeHidden();
+  await expect(page.locator('.project-item').nth(6).locator('a')).toBeFocused();
+  await page.locator('.portfolio [data-project-open="project-wanas"]').click();
+  await expect(page).toHaveURL(/\/projects\/wanas-tea\/$/);
+  await page.goBack();
+  await expect(shown).toHaveCount(19);
+});
+
+test('A case study folds its sections, and Tilda opens the one she points at', async ({ page }) => {
+  await page.goto('/projects/jamaatna/'); await settle(page);
+  await expect(page.locator('.pd-fold')).toHaveCount(6);
+  await expect(page.locator('.pd-fold[open]')).toHaveCount(0);
+  await expect(page.locator('.facts [data-i18n="result.jamaatna"]')).toHaveText('5+ events, 1,000+ guests');
+  await page.locator('.pd-fold summary').first().click();
+  await expect(page.locator('[data-i18n="pd.jamaatna.overview"]')).toBeVisible();
+  await page.route('**/api/chat', route => route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: sse([
+    ['text', { t: 'Here is what shipped.' }], ['action', { type: 'show', page: 'project-jamaatna', anchor: 'key:pd.features' }], ['done', {}]]) }));
+  await page.locator('.tilda-launcher').click();
+  await page.locator('.tilda-input').fill('What shipped?');
+  await page.locator('.tilda-input').press('Enter');
+  await expect(page.locator('.pd-fold.tilda-highlight[open] [data-i18n="pd.features"]')).toHaveCount(1);
+});
+
+for (const lang of ['en', 'ar']) {
+  test(`WhatsApp is on the first screen of a small phone, with nothing over it (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    await page.goto('/' + routes.about[lang]); await settle(page);
+    await page.waitForTimeout(1500);   // past Tilda's first wave
+    const button = page.locator('[data-track-event="home-whatsapp"]');
+    const free = await button.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      return [[box.left + 8, box.top + 4], [box.right - 8, box.top + 4], [box.left + 8, box.bottom - 4], [box.right - 8, box.bottom - 4]]
+        .every(([x, y]) => el.contains(document.elementFromPoint(x, y)));
+    });
+    expect(free).toBe(true);
+    await expect(page.locator('.tilda-nudge')).toBeHidden();
+    await page.mouse.wheel(0, 700);
+    await expect(page.locator('.tilda-nudge')).toBeVisible({ timeout: 5000 });
+  });
+}

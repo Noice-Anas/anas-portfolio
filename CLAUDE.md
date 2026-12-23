@@ -522,7 +522,13 @@ README) — not part of this repo.
   leaves, skips autoplay for reduced motion and Save-Data, and its button
   (`[data-tilda-film-full]`, `pd.tilda.filmFull`) restarts it full screen with
   sound (`webkitEnterFullscreen` on iOS), mutes it again on exit and fires
-  `tilda-film-sound`, which makes Tilda stop talking. The page's Escape handler
+  `tilda-film-sound`, which makes Tilda stop talking. **Sound nudge (owner,
+  2026-12-23):** while the film is silent, `[data-tilda-film-sound]` ("Turn on the sound")
+  sits on it and plays it from the start with its voice; after one pass it goes back to the
+  silent loop. When Tilda leads a visitor there (`pointAt()` fires `tilda-film-play`) it
+  starts with sound by itself, unless they switched her voice off. Chrome carries the tap
+  across the page change; where a browser refuses, it plays silently and the next tap on
+  the page turns the sound on. The page's Escape handler
   ignores Escape while anything is full screen. **Tilda guides to it:** on this page
   her nudge is `nudgeFilm` and tapping it points at the film; "What can you do?",
   "Just looking around" and the end of the tour offer a "Show me your film" chip
@@ -647,7 +653,13 @@ Source of truth for the look: `ignored/branding-research/brand-review.html` and
   (meta line, h1, `.pd-answer` answer-first summary `pd.<slug>.answer`, `.pd-chip`
   tags, external links), `dl.facts` tiles (`fact.*` labels, `pd.<slug>.f*`
   values), `.pd-hero`, then Overview / My role / What shipped / extra sections /
-  "Worth a closer look", with notes `pd.<slug>.n.*`, then Screens.
+  "Worth a closer look", with notes `pd.<slug>.n.*`, then Screens. **It opens as a
+  30-second read (owner, 2026-12-23):** `foldCaseStudy()` in `build-site.js` turns
+  every `section.pd-section` into a closed `details.pd-fold`; write plain sections in
+  `index.html`. The text stays in the HTML (search, Tilda, no JS). With no main
+  picture (`.pd-hero`, or `.thumb.phones.pd-shots` for phone screens) Screens stays open. A project with a real number gets a `.fact-result` tile first
+  (`result.<slug>`, also on its card). Numbers come from the owner, never guessed; he
+  gave none for Karage Kash. Keep new `pd.<slug>.answer` texts under about 45 words.
 - **Primary actions.** For people: **WhatsApp** (`.js-wa`, built at runtime from
   `phoneParts`, see **Phone number**); for bots: **email** (the static `mailto:`
   fallback href and `email` on the JSON-LD Person).
@@ -655,31 +667,31 @@ Source of truth for the look: `ignored/branding-research/brand-review.html` and
   links to Credly; the full entry is the first Resume credential. The old large
   home-page card is gone.
 
-## Services → WhatsApp, and LinkedIn recommendations (2026-11-11)
+## Five doors → WhatsApp, and what people say (2026-12-23)
 
-- **Every service is a WhatsApp link.** Each Services row (`.offer`) and each
-  Home tile (`.offer-tile`) ends with an `a.offer-cta.js-wa[data-wa-topic]`
-  ("Tell me what you need", `svc.cta`) whose `::after` is stretched over the
-  card, so the whole card is the tap target (focus ring via `:has()`, like
-  `.feat`). `assemblePhone()` reads the card's own `<h3>` and pre-fills
-  `Hi Anas, I am reaching out from your site about "<title>". Here is what I
-  need:` (Arabic version in the IIFE), so the chat already says which service.
-  A `.js-wa` without `data-wa-topic` keeps the generic greeting. Analytics:
-  `data-track-event="service-whatsapp"` / `"home-offer-whatsapp"` plus
-  `data-track-event-service=<key>`. **Adding a service = the `<li>` with an
-  `<h3>` and this link**; nothing else to wire. The owner wanted these to feel
-  personal, not like marketplace "gigs": no prices, no packages, plain
-  first-person copy (`skills.intro`, `svc.unsure`).
-- **Recommendations** (`recs.*`, `rec.<person>.*`): a 2×2 `ul.recs` of
-  `figure.rec` (blockquote + initials + role) on **Home (short excerpts,
-  `.short`) and Services (full text, `.q`)**, markup duplicated in both
-  articles because each route ships only its own article. English quotes are
-  **verbatim from LinkedIn, grammar slips included** (owner's choice; the note
-  says "Copied word for word"). Arabic pages show **translations**, and their
-  note says so. Faisal's text is cut at the end of LinkedIn's collapsed preview.
-  Mohanned's recommendation is shown even though it is switched off on LinkedIn
-  (owner's choice). No photos: initials only. To add one, copy a card in both
-  sections and add `rec.<person>.short/.q/.role` to `en` and `ar`.
+From the owner's answers to `ignored/portfolio-research/portfolio-ideas.html` (research
+on 32 sites plus his analytics). He wants **fewer words**.
+
+- **Five doors, not ten services** (`ul.doors > li.door`, keys `door.<key>.t/.d/.p`:
+  `ai`, `build`, `improve`, `team`, `tool`), on Home (no proof line) and Services.
+  Each says what the client needs; the old ten live inside them, so put a new service in
+  the door it fits. `a.door-link.js-wa[data-wa-topic]` is an icon stretched over the
+  card, named by the heading (`aria-labelledby`). `assemblePhone()` reads the card's
+  `<h3>` into the WhatsApp message. Events: `home-offer-whatsapp` / `service-whatsapp`
+  with `data-track-event-service=<key>`. No prices, no packages.
+- **`.first-step`** ("Start small", a plan and a clickable first version in **7 days**):
+  the owner chose days only, no price. Event `first-step-whatsapp`.
+- **`about.direct`** ("You work with me directly.") is the only promise. He dropped code
+  ownership and payment terms.
+- **Quotes** (`rec.*`), Home only: the client first (`.rec-client`, Turathiyat, sent on
+  WhatsApp 2026-12-23), then two from LinkedIn. Arabic shows the client's words **exactly
+  as he wrote them, spelling included**; English is a translation and says so. LinkedIn
+  quotes are the reverse: verbatim English, translated Arabic. His full message is on
+  his case study (`.pd-quote`). Turathiyat shows
+  its logo (`.rec-photo.is-logo`); the two people show initials. Their LinkedIn photos wait
+  in `ignored/people/` until the owner has their permission: don't add them before he says so.
+- **Rejected, don't propose again unasked:** a plain "programmer" line under the title,
+  Arabic pages for search phrases, prices on services.
 
 ## Phone number (anti-scrape)
 
@@ -876,9 +888,11 @@ property. Umami tagging is split in two, and
   shift-click and middle-click from that path, so new-tab links are safe, and
   `<button>`s were never affected.
 - **`data-track-event` (+ optional `data-track-event-*` props) — every same-tab
-  link.** Umami never sees this attribute. `script.js` reports it from a
-  `pointerdown` (and Enter/Space `keydown`) listener, which fires *before* the
-  browser starts the navigation and leaves the click itself completely native.
+  link.** Umami never sees this attribute. `script.js` reports it from a capture-phase
+  `click` listener that never touches the click (the requests outlive the page). **Never
+  `pointerdown`:** a finger that lands on a card to scroll fires it too. Until 2026-12-23
+  phones reported 174 project opens for 12 real ones, and 44 WhatsApp taps for 1, so
+  **don't compare click numbers across that date**.
   The two standalone pages (`/portfolio-pricing/`, `/working-with-me/`) carry the
   same ~15-line tracker at the end of their own inline `<script>`.
 - **Adding a tagged link:** new tab → `data-umami-event`; same tab → 
@@ -889,7 +903,9 @@ property. Umami tagging is split in two, and
 
 `npm test` = `npm run build` + **Playwright** (`playwright.config.cjs`,
 `tests/portfolio.spec.cjs`), which serves **`_site/`** on `127.0.0.1:8765` and
-runs 42 tests (the last 4 are the phone UX ones; the 14 before them are Tilda's: her film (muted inline autoplay attributes, the
+runs 47 tests (the last 5 are the 2026-12-23 ones: a scroll is not a click, the six-first
+projects list, folded case studies, WhatsApp free on a small phone's first screen in EN and AR; the 4 before
+those are the phone UX ones; the 14 before them are Tilda's: her film (muted inline autoplay attributes, the
 full-screen button stubbed, the film chip walking from Home to it and pointing), intents and point-after-navigation, a
 streamed answer with a rejected bogus action, an answer that starts on one page
 and is finished by the next (`/api/chat/result` mocked), the tour fallback when the
@@ -948,7 +964,8 @@ on the project page, is no longer covered by a test.
 ## More work: small projects without a case study (2026-12-01)
 
 - The Projects view has a third block between the filtered grid and the Archive:
-  `section.more-work` (`more.*` keys), always open. Each `li.more-item` is the
+  `section.more-work` (`more.*` keys), folded like the Archive since 2026-12-23
+  (`details.archive-disc`). Each `li.more-item` is the
   archive tile plus a one-line description: meta, `<h3>` title, description,
   "My part" line, foot. Only an item with a public live link makes its title an
   `<a target="_blank">` (stretched over the tile, so it uses `data-umami-event=
@@ -1112,7 +1129,7 @@ on the project page, is no longer covered by a test.
   `data-website-id`). The lang toggle (a `<button>`) keeps `data-umami-event`;
   the same-tab links (`wwm-brand-home`, `wwm-cta-portfolio`, `wwm-cta-contact`,
   footer links) use **`data-track-event`** and the page's own inline
-  `pointerdown` tracker — see **Analytics** for why. OG card reuses the site's
+  `click` tracker — see **Analytics** for why. OG card reuses the site's
   main `og-image.jpg` (no dedicated card). Deployment: `build-site.js` copies
   `working-with-me/` verbatim (including `i18n.js` and the generated
   `index-ar.html`), so no CI change is needed.
@@ -1131,8 +1148,7 @@ on the project page, is no longer covered by a test.
   sets `<html lang/dir>`, and persists to `localStorage`.
 - The globe + "AR"/"EN" link (`[data-lang-toggle]`) flips languages. It sits in
   `.card-controls` next to the sun/moon theme toggle, in the profile card's top
-  corner on desktop and at the end of the "Contact details" row at or below 1000px
-  (in the corner it would squeeze the name on phones). Brand names
+  corner at every width. Brand names
   (Swift, Next.js, Karage, …) are intentionally left out of the dict so they stay Latin.
 - **Language-matched assets.** `applyLang` also swaps the Resume tab's CV download to
   the language's PDF: the `.cv-download` link carries `data-cv-en` / `data-cv-ar`, and
@@ -1292,11 +1308,12 @@ screenshots (`project-*.webp`, `mykarage-*`, `jamaatna-*`, `saleh-*`,
 **one exception:** `project-telegram-bots.webp` is a mock-up with sample data
 (the bots have no UI and their real chats hold personal finances), labelled as
 such in its alt and in a Limit note. Jamaatna's brand history keeps the
-**first brand** as `jamaatna-v1-home.webp`, `jamaatna-logo-v1.webp` and the
-older `jamaatna-dashboard/invitation/create/guests/checkin.webp` (captioned
-"brand one"); `project-jamaatna.webp`, `jamaatna-v2-*` and
-`jamaatna-logo-v2.webp` are the current Pomegranate & Ivory brand, captured
-from jamaatna.net. The Sfere case study covers **only the dashboard** and lists features only, with
+**first brand** as `jamaatna-v1-home.webp` and `jamaatna-logo-v1.webp`; everything else
+shows the current Pomegranate & Ivory brand. Its five Screens (`jamaatna-v2-live`,
+`-invitation`, `-create`, `-guests`, `-checkin`, 462x1000) were shot on 2026-12-23 from
+the **local** Jamaatna stack and its sample wedding, never production: scripts in
+`ignored/jamaatna-shots/` (they move the sample date, add a door scanner for a real
+check-in, then undo both; phone numbers are masked). The Sfere case study covers **only the dashboard** and lists features only, with
 **no client internals** (no former name, no architecture details, no bug stories),
 by the owner's choice. Its image is the public sfere.io page, since the app needs a sign-in.
 **Sfere CLI & MCP** (`/projects/sfere-cli/`, added 2026-12-01) is a separate case
@@ -1310,9 +1327,11 @@ captions say so. Re-render them if the command list or tool count (14) changes. 
 hosted MCP went **public in Claude's connector directory** (claude.ai/directory/sfere)
 on 2026-12-08: the case study links it as its filled primary button. Its `.launch-flag`
 chip was **removed on 2026-12-17** (owner: "do not highlight MCP project anymore"); only
-Tilda carries a `.launch-flag` now. Don't feature this project again unasked. **Project
-order (owner, 2026-12-17): Jamaatna sits second**, after Tilda, in the Projects grid and
-in Home's "Selected work" ("not the first, but not in the middle"). In Arabic it is always
+Tilda carries a `.launch-flag` now. **Project order (owner,
+2026-12-23):** Tilda, Jamaatna, My Karage, Turathiyat, Karage Kash, Sfere CLI & MCP; these
+six show, and "Show all projects" opens the rest (`[data-projects].is-folded`,
+`foldedProjectCount`, `history.state.allProjects`): personal portfolio sites first, Wanas Tea
+and 4service last. A filter shows every match. Update the button's count when adding a project. In Arabic it is always
 "Claude Connectors", in Latin script. Never link or mention the
 separate "Sfere Staging" connector. The
 **Wanas Tea** admin screenshots (`wanas-admin*.webp`) come from its local

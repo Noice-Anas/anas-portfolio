@@ -638,7 +638,7 @@
       ? document.querySelector('[data-project-open="' + esc + '"]')
       : document.querySelector('[data-i18n="' + esc + '"], [data-i18n-html="' + esc + '"]');
     if (!node) return null;
-    return node.closest('.pd-section, details, .timeline-item, .feat, .project-item, .more-item, .offer, .offer-tile, li, section.view-sec, figure') || node;
+    return node.closest('.pd-section, details, .timeline-item, .feat, .project-item, .more-item, .door, li, section.view-sec, figure') || node;
   }
   /* A scroll the guide makes herself (to the section she points at, or back to where
      the page was when the phone chat closes) is not the visitor reading on: she does
@@ -689,6 +689,11 @@
   function pointAt(anchor, gesture) {
     var target = resolveTarget(anchor);
     if (!target) return;
+    if (window.portfolioReveal) window.portfolioReveal(target);   // it may sit in a folded part
+    // She brought the visitor to her film: it starts with its voice on (owner, 2026-12-23;
+    // script.js tildaFilm), at once, while the visitor's tap still counts. A visitor who
+    // switched her voice off keeps it silent, with the film's own sound button.
+    if (target.querySelector('[data-tilda-film]') && voicePref() !== 'off') document.dispatchEvent(new CustomEvent('tilda-film-play'));
     clearHighlight();
     scrollToTarget(target, reduced ? 'auto' : 'smooth');
     var done = false;
@@ -925,8 +930,20 @@
     var shift = box.left < edge ? edge - box.left : Math.min(0, window.innerWidth - edge - box.right);
     if (shift) { nudge.style.translate = shift + 'px 0'; nudge.style.bottom = launcher.offsetHeight + 4 + 'px'; }
   }
+  /* On a phone's first screen her bubble sat on the WhatsApp button, and on Services on
+     the cards that open it (owner, 2026-12-23), so on those two she only waves; she speaks once the visitor has scrolled past it. */
+  function coversFirstScreen() { return phone.matches && (currentPage === 'about' || currentPage === 'skills') && window.scrollY < 240; }
   function sayHello() {
     if (state.open || !nudge.hidden) return;
+    if (coversFirstScreen()) {
+      var onScroll = function () {
+        if (coversFirstScreen()) return;
+        window.removeEventListener('scroll', onScroll);
+        setTimeout(sayHello, 900);
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      return;
+    }
     stopWalking(); peek(false, 'bubble');
     nudgeText.textContent = TXT.salam;
     nudge.hidden = false; salamShowing = true; placeNudge();
@@ -934,6 +951,7 @@
     salamTimer = setTimeout(function () { if (salamShowing && !state.open) hideNudge(); }, 6000);
   }
   function maybeNudge() {
+    if (coversFirstScreen()) { nudgeTimer = setTimeout(maybeNudge, 3000); return; }
     if (salamShowing || (miniBody && miniBody.moving)) { nudgeTimer = setTimeout(maybeNudge, 3000); return; }   // let the hello bubble finish first
     try { if (sessionStorage.getItem('tilda-nudged') || state.open || state.greeted) return; sessionStorage.setItem('tilda-nudged', '1'); } catch (e) { return; }
     stopWalking();

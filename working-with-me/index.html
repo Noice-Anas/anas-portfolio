@@ -465,17 +465,13 @@ html.wwm-anim .wwm-reveal.is-in { opacity: 1; transform: none; }
   /* Same-tab links carry data-track-event, not data-umami-event: Umami's own
    * handler cancels an anchor's click, waits for its tracking request, and only
    * then restores the navigation, which stalls every tap behind a round-trip.
-   * Reporting on pointerdown keeps the click native and the page instant. */
+   * Reporting from the click, without touching it, keeps the page instant; never use
+   * pointerdown, which also fires when a finger lands on a link to scroll. */
   function trackLink(el) {
     if (!window.siteTrack && (!window.umami || typeof window.umami.track !== 'function')) return;
     (window.siteTrack ? window.siteTrack(el.getAttribute('data-track-event')) : window.umami.track(el.getAttribute('data-track-event')));
   }
-  document.addEventListener('pointerdown', function (e) {
-    var el = e.target.closest && e.target.closest('[data-track-event]');
-    if (el) trackLink(el);
-  }, true);
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
+  document.addEventListener('click', function (e) {
     var el = e.target.closest && e.target.closest('[data-track-event]');
     if (el) trackLink(el);
   }, true);

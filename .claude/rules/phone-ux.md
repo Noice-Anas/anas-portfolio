@@ -34,15 +34,16 @@ paths:
 
 - **Only Home has the full profile card.** Every other page gets one slim row (photo, both
   names, AR/EN), by CSS on `html:not([data-page-default="about"])`.
-- **Projects** (`@container (max-width: 34rem)`): the first three shown are full cards,
-  the rest are **two small cards a row** with the whole picture, the type and the title
-  (owner's choice from a mock, 2026-12-17; 5.6 screens at 390px instead of 11). It uses
-  `:nth-child(of .active)`, so it holds while filtering, inside `@supports`, so older
-  browsers keep full cards. Small cards hide `.part`, `.card-foot` and `.launch-flag`
-  (they are on the case study). An earlier try the same day, rows with a 6.5rem cropped
-  thumbnail beside the text, was removed: the owner found it "very chunky" and the
-  cropped pictures "very ugly". **Never crop a project thumbnail into a strip.**
-  Screenshots: `ignored/phone-review/`. Filters stay on one line and scroll sideways if needed.
+- **WhatsApp is on Home's first screen, even at 390x664** (owner, 2026-12-23). The card holds
+  name, title and certificate only (`.status`, contact details and their button are hidden at
+  or below 1000px; Contact has them). A test checks that nothing covers the button.
+- **Tilda's bubbles wait on Home and Services**: `coversFirstScreen()` in guide.js holds the
+  salam and the page hint until the visitor has scrolled 240px. She still waves.
+- **Projects** (`@container (max-width: 34rem)`): one row per project, so six fit on a screen
+  (owner's choice from a mock, 2026-12-23; it replaced three full cards plus two small ones a
+  row). The picture sits beside the text **at its own shape: never crop a project thumbnail
+  into a strip**, the owner found that "very ugly". Rows show type, title and result; "My
+  part" is on the case study. Filters stay on one line and scroll sideways if needed.
 - **Tilda hides behind the side of the screen and peeks** while the page scrolls down
   (owner, 2026-12-17; it replaced ducking behind the tab bar the same day). `peek()` in
   guide.js sends her to the nearer wall (`.is-peeking`, `--tilda-peek-x/-lean/-ms`): the
