@@ -768,6 +768,7 @@
       if (errorCode && !msg.text) {
         msg.text = errorCode === 'rate_limited' ? TXT.errBusy : errorCode === 'refused' ? TXT.errRefused : TXT.errDown;
         msg.local = true;
+        msg.whatsapp = '';   // every dead end offers WhatsApp too
         msg.chips = [{ label: TXT.tourStart, kind: 'tour', value: 0 }];
         tilda.play('oops');
       } else if (errorCode === 'refused') {

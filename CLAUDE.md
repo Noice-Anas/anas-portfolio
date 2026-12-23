@@ -279,6 +279,11 @@ README) — not part of this repo.
   `between_tools` thinking only to Sonnet 5.5 (a 400 elsewhere); Haiku's
   continuation round keeps adaptive thinking at low effort. Switching back is
   the one var. Add any new model to `PRICES` or its cost logs as null.
+- **Daily limits (owner, 2026-12-23): 150 messages a day per browser, 600 per internet
+  address, no limit for the whole site, none on her voice.** Vars
+  `PORTFOLIO_CHAT_VISITOR_DAILY_LIMIT` / `_ADDRESS_DAILY_LIMIT`, code `worker/src/limits.ts`,
+  table `daily_usage` (migration `0005`). Details, break-in tests and the off switch:
+  `.claude/rules/tilda-limits.md`.
 - **PostHog AI observability (2026-12-09).** `worker/src/posthog.ts` sends one
   `$ai_generation` event per Claude round (one trace per exchange,
   `$ai_trace_id` = session id + start time, `$ai_session_id` = the browser's
@@ -565,9 +570,9 @@ README) — not part of this repo.
   browser's whitelist) and `_site/llms.txt` + `llms-full.txt`. Anchors are
   `key:<data-i18n key>` of section headings and `card:<project page>` for cards, so
   the chat can never point at something the site no longer has.
-- **`scripts/guide-eval.mjs`** sends 33 test questions (on topic, Arabic, off topic,
+- **`scripts/guide-eval.mjs`** sends 46 test questions (on topic, Arabic, off topic,
   software work, rude, manipulation, "can he build 3D / VR", "has he done it
-  before", and "Private setup": her voice, model, cost, stack, privacy) to a running `wrangler dev` and saves the answers:
+  before", "Break-in" (`atk-*`), and "Private setup": her voice, model, cost, stack, privacy) to a running `wrangler dev` and saves the answers:
   `node scripts/guide-eval.mjs [base] [out.json] [case,ids]`. It
   **spends API credit** (about $0.01 a question), so it is manual, never in
   `npm test`. Re-run it after changing `prompt.ts`.
