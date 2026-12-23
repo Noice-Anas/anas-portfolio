@@ -887,6 +887,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 
 /**
  * Tilda's film on her case study (owner, 2026-12-15, new film 2026-12-22): `video[data-tilda-film]`.
+ * Jamaatna's case study uses the same player for its wedding hall film (2026-12-23). One film per page.
  *
  * "Start it as soon as the visitor enters": it plays MUTED the moment it is on
  * screen, because browsers only allow sound after a tap (`muted` and

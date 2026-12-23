@@ -875,23 +875,44 @@
       <!-- Detail · Jamaatna -->
       <article class="project-detail" data-page="project-jamaatna" data-parent="projects" aria-labelledby="pd-jamaatna-title" id="project-jamaatna">
         <a class="pd-back" data-project-back data-track-event="project-back" href="projects/"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-back-outline"></use></svg><span data-i18n="pd.back">Back to projects</span></a>
-        <header class="pd-head">
-          <p class="meta" data-i18n="cat.jamaatna">Fullstack · Events · 2026</p>
-          <h1 class="pd-title" id="pd-jamaatna-title" data-pd-title tabindex="-1">Jamaatna · جمعتنا</h1>
-          <p class="pd-answer" data-i18n="pd.jamaatna.answer">Jamaatna is my own platform for weddings and events: invitations, RSVP and QR check-in in one place, in Arabic and English. Version 1.0 has been live since October 2026.</p>
-          <ul class="pd-chips" aria-label="Technologies used" data-i18n-aria="pd.tech">
-            <li class="pd-chip">Next.js</li><li class="pd-chip">Supabase</li><li class="pd-chip">Node.js</li><li class="pd-chip">Realtime</li><li class="pd-chip">QR</li><li class="pd-chip">Netlify</li><li class="pd-chip">Cloudflare</li>
-          </ul>
-          <div class="pd-links">
-            <a href="https://jamaatna.net" target="_blank" rel="noopener" data-umami-event="project-link" data-umami-event-project="Jamaatna" data-umami-event-kind="live"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg><span>jamaatna.net</span></a>
+        <!-- Wide panels: the film stands beside the title and facts, as on Tilda's page. -->
+        <div class="pd-top">
+          <div class="pd-top-main">
+            <header class="pd-head">
+              <p class="meta" data-i18n="cat.jamaatna">Fullstack · Events · 2026</p>
+              <h1 class="pd-title" id="pd-jamaatna-title" data-pd-title tabindex="-1">Jamaatna · جمعتنا</h1>
+              <p class="pd-answer" data-i18n="pd.jamaatna.answer">Jamaatna is my own platform for weddings and events: invitations, RSVP and QR check-in in one place, in Arabic and English. Version 1.0 has been live since October 2026.</p>
+              <ul class="pd-chips" aria-label="Technologies used" data-i18n-aria="pd.tech">
+                <li class="pd-chip">Next.js</li><li class="pd-chip">Supabase</li><li class="pd-chip">Node.js</li><li class="pd-chip">Realtime</li><li class="pd-chip">QR</li><li class="pd-chip">Netlify</li><li class="pd-chip">Cloudflare</li>
+              </ul>
+              <div class="pd-links">
+                <a href="https://jamaatna.net" target="_blank" rel="noopener" data-umami-event="project-link" data-umami-event-project="Jamaatna" data-umami-event-kind="live"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg><span>jamaatna.net</span></a>
+              </div>
+            </header>
+            <dl class="facts">
+              <div class="fact-result"><dt data-i18n="fact.result">Result</dt><dd data-i18n="result.jamaatna">5+ events, 1,000+ guests</dd></div>
+              <div><dt data-i18n="fact.part">My part</dt><dd data-i18n="pd.jamaatna.fpart">All of it, my own product</dd></div>
+              <div><dt data-i18n="fact.when">When</dt><dd>2026</dd></div>
+              <div><dt data-i18n="fact.status">Status</dt><dd data-i18n="fact.live">Live</dd></div>
+            </dl>
           </div>
-        </header>
-        <dl class="facts">
-          <div class="fact-result"><dt data-i18n="fact.result">Result</dt><dd data-i18n="result.jamaatna">5+ events, 1,000+ guests</dd></div>
-          <div><dt data-i18n="fact.part">My part</dt><dd data-i18n="pd.jamaatna.fpart">All of it, my own product</dd></div>
-          <div><dt data-i18n="fact.when">When</dt><dd>2026</dd></div>
-          <div><dt data-i18n="fact.status">Status</dt><dd data-i18n="fact.live">Live</dd></div>
-        </dl>
+          <!-- The wedding hall film (owner, 2026-12-23), in the same player as Tilda's: script.js (tildaFilm) drives any video[data-tilda-film]. -->
+          <section class="pd-section pd-film-section">
+            <h2 class="pd-section-title" data-i18n="pd.jamaatna.filmT">See a guest arrive, in 20 seconds</h2>
+            <figure class="pd-film">
+              <div class="pd-film-frame">
+                <video class="pd-film-video" width="720" height="1280" poster="./assets/images/jamaatna-film-poster.webp" muted playsinline loop controls preload="metadata" data-tilda-film aria-label="3D film: a wedding invitation on a phone, a guest seen from behind walking to the hall doors, her QR code scanned at the entrance, the doors opening on the hall, and the live attendance count going up" data-i18n-aria="pd.jamaatna.filmAria">
+                  <source src="./assets/video/jamaatna-film.mp4" type="video/mp4">
+                </video>
+                <button type="button" class="pd-film-sound is-top" data-tilda-film-sound data-umami-event="jamaatna-film-sound" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-volume-high"></use></svg><span data-i18n="pd.tilda.filmSound">Turn on the sound</span></button>
+              </div>
+              <figcaption class="pd-film-text">
+                <p data-i18n="pd.jamaatna.film">A 20-second 3D film I made in code: a guest gets her invitation on her phone, one scan at the door checks her in, and the live count goes up. The names and numbers are samples. It is in Saudi Arabic, with Arabic captions.</p>
+                <button type="button" class="pd-film-full" data-tilda-film-full data-umami-event="jamaatna-film-fullscreen"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-expand-outline"></use></svg><span data-i18n="pd.tilda.filmFull">Watch full screen with sound</span></button>
+              </figcaption>
+            </figure>
+          </section>
+        </div>
         <figure class="pd-hero"><img width="1280" height="880" src="./assets/images/project-jamaatna.webp" alt="Jamaatna's home page in the Pomegranate and Ivory brand: all your occasions, gathered in one place" loading="lazy" data-i18n-alt="image.24"></figure>
         <section class="pd-section">
           <h2 class="pd-section-title" data-i18n="pd.overview">Overview</h2>
