@@ -7,6 +7,7 @@
 import { handleChat, handleChatResult, purgeOldChats, type ChatEnv } from './chat';
 import { handleVoiceFile, type VoiceEnv } from './voice';
 import { purgeOldReplies } from './replycache';
+import { purgeOldUsage } from './limits';
 import { ANALYTICS_PROXY_PREFIX, handleAnalyticsProxy } from './analytics-proxy';
 import { serveVideoWithRanges } from './video-range';
 
@@ -42,5 +43,6 @@ export default {
   async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     ctx.waitUntil(purgeOldChats(env));
     ctx.waitUntil(purgeOldReplies(env));
+    ctx.waitUntil(purgeOldUsage(env));
   },
 } satisfies ExportedHandler<Env>;

@@ -37,6 +37,11 @@
     "PORTFOLIO_CHAT_MODEL": "claude-haiku-5-5",
     "PORTFOLIO_CHAT_ENABLED": "true",
     "PORTFOLIO_CHAT_ALLOWED_ORIGINS": "",
+    // Messages a day (worker/src/limits.ts), starting again at midnight in Riyadh: per
+    // browser, and per internet address (higher: an office or a mobile network shares one).
+    // No limit for the whole site and none on her voice (owner, 2026-12-23).
+    "PORTFOLIO_CHAT_VISITOR_DAILY_LIMIT": "150",
+    "PORTFOLIO_CHAT_ADDRESS_DAILY_LIMIT": "600",
     "PORTFOLIO_CHAT_POSTHOG_KEY": "phc_woXYvnyddX72uTyzPhesftPShBB5sAssaxELHHAa7n9r",
     "PORTFOLIO_CHAT_POSTHOG_HOST": "https://eu.i.posthog.com",
     "PORTFOLIO_CHAT_POSTHOG_CONTENT": "true",
@@ -54,8 +59,7 @@
   },
   // At most 8 chat messages per visitor IP per minute, per Cloudflare location.
   "ratelimits": [
-    { "name": "CHAT_RATE_LIMITER", "namespace_id": "4801", "simple": { "limit": 8, "period": 60 } },
-    { "name": "VOICE_RATE_LIMITER", "namespace_id": "4802", "simple": { "limit": 10, "period": 60 } }
+    { "name": "CHAT_RATE_LIMITER", "namespace_id": "4801", "simple": { "limit": 8, "period": 60 } }
   ],
   // Tilda's chat log (one row per question and answer, per anonymous visitor).
   // Created on Cloudflare 2026-12-10 (region WEUR). After adding a migration, apply it to

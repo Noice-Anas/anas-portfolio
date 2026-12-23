@@ -6,6 +6,10 @@
  * disabled, rate_limited, bad_request, refused, unavailable. On any of them the
  * guide falls back to the scripted tour, so a visitor never hits a dead end.
  *
+ * Daily limits (limits.ts): each message is counted per browser and per internet
+ * address before anything is spent. Past a limit, or when the counter fails, Tilda
+ * answers with a fixed kind line and a WhatsApp button: no model call, no voice.
+ *
  * Every exchange (question, answer, actions, tokens, cost, timing) is saved to
  * D1 (CHAT_DB) under the anonymous visitor and session ids the browser sends,
  * for the owner's usage reports (scripts/guide-report.mjs). No IP is stored;
@@ -30,9 +34,10 @@ import { TOOLS, runTool, type Action } from './tools';
 import { PAGE_KEYS } from '../generated/knowledge';
 import { captureGeneration, posthogContentEnabled, type PostHogEnv, type PostHogMessage } from './posthog';
 import { SentenceSplitter, VoicePipeline, voiceAvailable, voiceSignature, type VoiceEnv, type VoiceItem } from './voice';
+import { countMessage, limitReply, type LimitsEnv } from './limits';
 import { findReply, replyKey, saveReply, type ReplyCacheEnv } from './replycache';
 
-export interface ChatEnv extends PostHogEnv, VoiceEnv, ReplyCacheEnv {
+export interface ChatEnv extends PostHogEnv, VoiceEnv, ReplyCacheEnv, LimitsEnv {
   PORTFOLIO_CHAT_ANTHROPIC_API_KEY?: string;
   PORTFOLIO_CHAT_MODEL?: string;
   PORTFOLIO_CHAT_ENABLED?: string;
@@ -180,10 +185,12 @@ export async function handleChat(request: Request, env: ChatEnv, ctx: ExecutionC
   if (!originAllowed(request, env)) return json(403, { error: 'forbidden' });
   if (env.PORTFOLIO_CHAT_ENABLED === 'false' || !env.PORTFOLIO_CHAT_ANTHROPIC_API_KEY) return json(503, { error: 'disabled' });
 
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
   if (env.CHAT_RATE_LIMITER) {
-    const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-    const { success } = await env.CHAT_RATE_LIMITER.limit({ key: 'chat:' + ip });
-    if (!success) return json(429, { error: 'rate_limited' });
+    let withinRate = true;
+    try { withinRate = (await env.CHAT_RATE_LIMITER.limit({ key: 'chat:' + ip })).success; }
+    catch (error) { console.log(JSON.stringify({ chat: 'rate-limiter-failed', message: String((error as Error).message).slice(0, 200) })); }   // the daily count below still holds
+    if (!withinRate) return json(429, { error: 'rate_limited' });
   }
 
   let parsed: Parsed | null;
@@ -191,6 +198,7 @@ export async function handleChat(request: Request, env: ChatEnv, ctx: ExecutionC
   if (!parsed) return json(400, { error: 'bad_request' });
   const p = parsed;
   const country = ((request as unknown as { cf?: { country?: string } }).cf?.country) || null;
+  const limit = await countMessage(env, p.visitorId, ip);
 
   const { readable, writable } = new TransformStream();
   const writer = writable.getWriter();
@@ -204,13 +212,27 @@ export async function handleChat(request: Request, env: ChatEnv, ctx: ExecutionC
     writer.write(encoder.encode('event: ' + event + '\ndata: ' + JSON.stringify(data) + '\n\n')).catch(() => { clientGone = true; });
   };
 
+  const responseHeaders = { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
+  if (limit !== 'allowed') {
+    ctx.waitUntil((async () => {
+      const answer = limitReply(limit, p.messages[p.messages.length - 1].text, p.lang);
+      const actions: Action[] = [{ type: 'whatsapp', message: '' }, { type: 'mood', mood: 'sorry' }];
+      send('text', { t: answer });
+      for (const action of actions) send('action', action);
+      send('done', {});
+      writer.close().catch(() => { /* visitor left */ });
+      await saveExchange(env, p, country, { answer, actions, error: limit, model: 'none', input: 0, output: 0, cacheRead: 0, cacheWrite: 0,
+        firstWordMs: 0, totalMs: 0, clientLeft: clientGone, cached: false, voiceKeys: [], voiceChars: 0 });
+    })());
+    return new Response(readable, { headers: responseHeaders });
+  }
+
   // Her voice for this answer (the browser asks when her speaker is on), and the saved reply, if any.
   const chatModel = env.PORTFOLIO_CHAT_MODEL || 'claude-haiku-5-5';
   const pipeline = p.voice && voiceAvailable(env) ? new VoicePipeline(env, send) : null;
   const splitter = new SentenceSplitter();
   const cacheKey = await replyKey(chatModel, p.page, p.lang, p.messages);
   const saved = await findReply(env, cacheKey);
-  const responseHeaders = { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
   if (saved) {
     // A saved reply: the same words, moves and (when it was spoken before) the same audio, with no model call.
     ctx.waitUntil((async () => {

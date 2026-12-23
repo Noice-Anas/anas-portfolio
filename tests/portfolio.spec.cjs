@@ -376,6 +376,7 @@ test('Tilda falls back to the free tour when the chat is unavailable', async ({ 
   await page.locator('.tilda-input').press('Enter');
   const last = page.locator('.tilda-msg.is-bot').last();
   await expect(last.locator('.tilda-bubble')).toContainText('quick tour');
+  await expect(last.locator('.tilda-action.is-wa')).toHaveAttribute('href', /^https:\/\/wa\.me\/966\d+\?text=/);   // never a dead end
   await last.locator('.tilda-chip').click();
   await expect(page.locator('.tilda-highlight')).toHaveCount(1);
 });
