@@ -570,16 +570,16 @@ test('Tilda talks while she writes when spoken to, and her speaker button turns 
   expect(result.violations.map(v => v.id)).toEqual([]);
 });
 
-test("Jamaatna's film uses the same player in both languages: silent at first, sound on tap", async ({ page }) => {
+for (const project of ['jamaatna', 'turathiyat']) test(`The ${project} film uses the same player in both languages: silent at first, sound on tap`, async ({ page }) => {
   await page.addInitScript(() => { HTMLMediaElement.prototype.play = () => Promise.resolve(); });
-  for (const url of ['/projects/jamaatna/', '/projects/jamaatna/index-ar.html']) {
+  for (const url of [`/projects/${project}/`, `/projects/${project}/index-ar.html`]) {
     await page.goto(url);
     const video = page.locator('video[data-tilda-film]');
     await expect(video).toHaveCount(1);
     await expect(video).toHaveAttribute('muted', '');
     await expect(video).toHaveAttribute('playsinline', '');
-    await expect(video).toHaveAttribute('poster', /jamaatna-film-poster\.webp$/);
-    await expect(video.locator('source')).toHaveAttribute('src', /jamaatna-film\.mp4$/);
+    await expect(video).toHaveAttribute('poster', new RegExp(`${project}-film-poster\\.webp$`));
+    await expect(video.locator('source')).toHaveAttribute('src', new RegExp(`${project}-film\\.mp4$`));
     // The film and its poster are really there, and its own shape is the one the page reserves.
     await expect.poll(() => video.evaluate(v => [v.videoWidth, v.videoHeight].join('x'))).toBe('720x1280');
     const sound = page.locator('[data-tilda-film-sound]');

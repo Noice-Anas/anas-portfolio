@@ -1283,23 +1283,45 @@
       <!-- Detail · Turathiyat -->
       <article class="project-detail" data-page="project-turathiyat" data-parent="projects" aria-labelledby="pd-turathiyat-title" id="project-turathiyat">
         <a class="pd-back" data-project-back data-track-event="project-back" href="projects/"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-back-outline"></use></svg><span data-i18n="pd.back">Back to projects</span></a>
-        <header class="pd-head">
-          <p class="meta" data-i18n="feat.turathiyat.meta">Fullstack · Astro, Supabase, Node · 2026</p>
-          <h1 class="pd-title" id="pd-turathiyat-title" data-pd-title tabindex="-1">Turathiyat</h1>
-          <p class="pd-answer" data-i18n="pd.turathiyat.answer">Turathiyat is a Riyadh dealer in rare banknotes, coins and stamps whose shop lived inside a classifieds marketplace. I gave it an Arabic catalogue on its own domain, an owner panel that runs from a phone, and WhatsApp enquiries tied to each piece.</p>
-          <ul class="pd-chips" aria-label="Technologies used" data-i18n-aria="pd.tech">
-            <li class="pd-chip">Astro</li><li class="pd-chip">Supabase</li><li class="pd-chip">TypeScript</li><li class="pd-chip">Node.js</li><li class="pd-chip">Sharp</li><li class="pd-chip">RTL</li><li class="pd-chip">SEO</li><li class="pd-chip">GEO</li><li class="pd-chip">JSON-LD</li><li class="pd-chip">Netlify</li>
-          </ul>
-          <div class="pd-links">
-            <a href="https://turathiyat.net" target="_blank" rel="noopener" data-umami-event="project-link" data-umami-event-project="Turathiyat" data-umami-event-kind="live"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg><span>turathiyat.net</span></a>
+        <!-- Wide panels: the film stands beside the title and facts, as on Tilda's page. -->
+        <div class="pd-top">
+          <div class="pd-top-main">
+            <header class="pd-head">
+              <p class="meta" data-i18n="feat.turathiyat.meta">Fullstack · Astro, Supabase, Node · 2026</p>
+              <h1 class="pd-title" id="pd-turathiyat-title" data-pd-title tabindex="-1">Turathiyat</h1>
+              <p class="pd-answer" data-i18n="pd.turathiyat.answer">Turathiyat is a Riyadh dealer in rare banknotes, coins and stamps whose shop lived inside a classifieds marketplace. I gave it an Arabic catalogue on its own domain, an owner panel that runs from a phone, and WhatsApp enquiries tied to each piece.</p>
+              <ul class="pd-chips" aria-label="Technologies used" data-i18n-aria="pd.tech">
+                <li class="pd-chip">Astro</li><li class="pd-chip">Supabase</li><li class="pd-chip">TypeScript</li><li class="pd-chip">Node.js</li><li class="pd-chip">Sharp</li><li class="pd-chip">RTL</li><li class="pd-chip">SEO</li><li class="pd-chip">GEO</li><li class="pd-chip">JSON-LD</li><li class="pd-chip">Netlify</li>
+              </ul>
+              <div class="pd-links">
+                <a href="https://turathiyat.net" target="_blank" rel="noopener" data-umami-event="project-link" data-umami-event-project="Turathiyat" data-umami-event-kind="live"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-open-outline"></use></svg><span>turathiyat.net</span></a>
+              </div>
+            </header>
+            <dl class="facts">
+              <div class="fact-result"><dt data-i18n="fact.result">Result</dt><dd data-i18n="result.turathiyat">175 items catalogued, 20 hours saved a month, 100+ clients</dd></div>
+              <div><dt data-i18n="fact.part">My part</dt><dd data-i18n="pd.turathiyat.fpart">All of it</dd></div>
+              <div><dt data-i18n="fact.when">When</dt><dd>2026</dd></div>
+              <div><dt data-i18n="fact.status">Status</dt><dd data-i18n="fact.live">Live</dd></div>
+            </dl>
           </div>
-        </header>
-        <dl class="facts">
-          <div class="fact-result"><dt data-i18n="fact.result">Result</dt><dd data-i18n="result.turathiyat">175 items catalogued, 20 hours saved a month, 100+ clients</dd></div>
-          <div><dt data-i18n="fact.part">My part</dt><dd data-i18n="pd.turathiyat.fpart">All of it</dd></div>
-          <div><dt data-i18n="fact.when">When</dt><dd>2026</dd></div>
-          <div><dt data-i18n="fact.status">Status</dt><dd data-i18n="fact.live">Live</dd></div>
-        </dl>
+          <!-- The hobby of kings film (owner, 2026-12-24), in the same player as Tilda's: script.js (tildaFilm). The drums' licence (CC BY) requires the credit line. -->
+          <section class="pd-section pd-film-section">
+            <h2 class="pd-section-title" data-i18n="pd.turathiyat.filmT">See the hobby of kings, in 23 seconds</h2>
+            <figure class="pd-film">
+              <div class="pd-film-frame">
+                <video class="pd-film-video" width="720" height="1280" poster="./assets/images/turathiyat-film-poster.webp" muted playsinline loop controls preload="metadata" data-tilda-film aria-label="Paper-collage film: kings seen from behind around a pile of old coins, banknotes sliding into a collector's album, a note passing from hand to hand between 1956 and 1999, and the Turathiyat logo with its address, turathiyat.net" data-i18n-aria="pd.turathiyat.filmAria">
+                  <source src="./assets/video/turathiyat-film.mp4" type="video/mp4">
+                </video>
+                <button type="button" class="pd-film-sound is-top" data-tilda-film-sound data-umami-event="turathiyat-film-sound" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-volume-high"></use></svg><span data-i18n="pd.tilda.filmSound">Turn on the sound</span></button>
+              </div>
+              <figcaption class="pd-film-text">
+                <p data-i18n="pd.turathiyat.film">A 23-second paper-collage film I made for the shop: kings who collected coins, a banknote passed from hand to hand, and an album where a collection starts with one note. It is in Saudi Arabic, with Arabic captions.</p>
+                <button type="button" class="pd-film-full" data-tilda-film-full data-umami-event="turathiyat-film-fullscreen"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-expand-outline"></use></svg><span data-i18n="pd.tilda.filmFull">Watch full screen with sound</span></button>
+                <p class="pd-film-credit" data-i18n-html="pd.turathiyat.filmCredit">Drums: <a href="https://freesound.org/people/ultradust/sounds/167375" target="_blank" rel="noopener">Frame Drum Loop 2</a> by ultradust, edited, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+              </figcaption>
+            </figure>
+          </section>
+        </div>
         <figure class="rec pd-quote">
           <blockquote><p data-i18n="rec.turathiyat.q">An excellent service. I asked for a website to show my collectibles, and it was done exactly the way I wanted. Anas handled every change quickly and precisely, one after another. May God reward you: this effort deserves mention and thanks.</p></blockquote>
           <figcaption><img class="rec-photo is-logo" width="120" height="120" src="./assets/images/logo-turathiyat.webp" alt="" loading="lazy"><span class="rec-who"><b data-i18n="rec.turathiyat.name">Turathiyat</b><span data-i18n="rec.turathiyat.case">The client, in their own words. Translated from Arabic.</span></span></figcaption>
