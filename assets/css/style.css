@@ -856,7 +856,7 @@ html:not(.has-js) .show-all, .projects:not(.is-folded) .show-all { display: none
   font: inherit; font-size: var(--t-small); font-weight: 600; cursor: pointer; box-shadow: var(--float);
   animation: filmSoundPulse 2.4s var(--ease-out) infinite;
 }
-/* Jamaatna's captions sit where the button would be, so there it goes to the top. */
+/* Jamaatna's and Turathiyat's captions sit where the button would be, so there it goes to the top. */
 .pd-film-sound.is-top { top: var(--s-4); bottom: auto; }
 .pd-film-sound[hidden] { display: none; }
 .pd-film-sound .icon { font-size: 20px; }
@@ -869,6 +869,8 @@ html:not(.has-js) .show-all, .projects:not(.is-folded) .show-all { display: none
 }
 @media (prefers-reduced-motion: reduce) { .pd-film-sound { animation: none; } }
 .pd-film-text { display: grid; gap: var(--s-4); justify-items: start; }
+.pd-film .pd-film-text p.pd-film-credit { font-size: var(--t-label); color: var(--ink-2); }
+.pd-film-credit a { display: inline; text-decoration: underline; }
 .pd-film-full {
   display: inline-flex;
   align-items: center;

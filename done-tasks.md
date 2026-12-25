@@ -3,6 +3,11 @@
 General work log for this repo, newest first. One dated section per session
 that finished something; see **Work log** in `CLAUDE.md` for the format.
 
+## 2026-12-24
+
+- **Turathiyat's film is on its project page, like Tilda's and Jamaatna's.** Owner's request. "The hobby of kings", a 23-second paper-collage film in Saudi Arabic: same player (silent at first, a sound button at the top, full screen with sound), beside the title on wide screens, text in both languages, `assets/video/turathiyat-film.mp4` (720x1280, 7.8 MB, from the 25.7 MB v5). A small credit line for the drum loop, because its licence (CC BY 4.0) requires it. Checked: 49 browser tests (five failed only when run with 5 workers at once, and passed on a rerun with 2), screenshots in both languages on wide and phone sizes. Committed and pushed to `main`; not released.
+- **The Jamaatna film's working files moved into the Jamaatna project** (`~/Desktop/jamaatna/ignored/arrival-film/`, git-ignored), at the owner's request; `CLAUDE.md` points there now. All 19,268 files checked after the move. Committed with the film above.
+
 ## 2026-12-23
 
 - **Jamaatna's film is on its project page, like Tilda's on hers.** Owner's request. A 20-second 3D film in Saudi Arabic: a guest's invitation, one scan at the door, the live count going up. Same player as Tilda's (silent at first, a sound button, full screen with sound), beside the title on wide screens, text in both languages, `assets/video/jamaatna-film.mp4` (4.4 MB). The sound button sits at the top, clear of the captions. Checked: the suite (48 tests; an unrelated Tilda chat test slipped once on timing, then passed 8 of 8), and screenshots in both languages and on a phone size. Released the same day.

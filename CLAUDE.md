@@ -908,7 +908,7 @@ property. Umami tagging is split in two, and
 
 `npm test` = `npm run build` + **Playwright** (`playwright.config.cjs`,
 `tests/portfolio.spec.cjs`), which serves **`_site/`** on `127.0.0.1:8765` and
-runs 48 tests (one checks Jamaatna's film in both languages; the last 5 are the 2026-12-23 ones: a scroll is not a click, the six-first
+runs 49 tests (two check Jamaatna's and Turathiyat's films in both languages; the last 5 are the 2026-12-23 ones: a scroll is not a click, the six-first
 projects list, folded case studies, WhatsApp free on a small phone's first screen in EN and AR; the 4 before
 those are the phone UX ones; the 14 before them are Tilda's: her film (muted inline autoplay attributes, the
 full-screen button stubbed, the film chip walking from Home to it and pointing), intents and point-after-navigation, a
@@ -1318,8 +1318,11 @@ shows the current Pomegranate & Ivory brand. **Its film (owner, 2026-12-23)** si
 the title like Tilda's and uses the same player (`video[data-tilda-film]`, one per page; keys
 `pd.jamaatna.film*`): `assets/video/jamaatna-film.mp4` (20.2 s, 720x1280, 30 fps, CRF 23, 4.4 MB)
 and `jamaatna-film-poster.webp`, its opening frame. Full-size master and source:
-`~/Desktop/jamaatna-arrival-film/` (`final-blender-v2.mp4`). Women only, from behind, no faces;
-names and counts are samples. Its five Screens (`jamaatna-v2-live`,
+`~/Desktop/jamaatna/ignored/arrival-film/` (`final-blender-v2.mp4`). Women only, from behind, no faces;
+names and counts are samples. **Turathiyat's film (owner, 2026-12-24)** works the same way
+(keys `pd.turathiyat.film*`): `turathiyat-film.mp4` (23 s, 720x1280, 30 fps, CRF 23, 7.8 MB) and
+`turathiyat-film-poster.webp`; source in `~/Desktop/Projects/turathiyat/ignored/videos/2026-12-24-hobby-of-kings/`
+(`-v5.mp4`). Keep its `.pd-film-credit` line: the drum loop is CC BY 4.0. Jamaatna's five Screens (`jamaatna-v2-live`,
 `-invitation`, `-create`, `-guests`, `-checkin`, 462x1000) were shot on 2026-12-23 from
 the **local** Jamaatna stack and its sample wedding, never production: scripts in
 `ignored/jamaatna-shots/` (they move the sample date, add a door scanner for a real
