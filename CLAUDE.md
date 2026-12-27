@@ -909,7 +909,7 @@ property. Umami tagging is split in two, and
 `npm test` = `npm run build` + **Playwright** (`playwright.config.cjs`,
 `tests/portfolio.spec.cjs`), which serves **`_site/`** on `127.0.0.1:8765` and
 runs 52 tests (two check Jamaatna's and Turathiyat's films in both languages; the last 3 check that the
-profile photo does nothing when clicked, EN and AR, and that the pricing page opens by its URL; the 5 before
+profile photo leads to Home, EN and AR, and that the pricing page opens by its URL; the 5 before
 those are the 2026-12-23 ones: a scroll is not a click, the six-first
 projects list, folded case studies, WhatsApp free on a small phone's first screen in EN and AR; the 4 before
 those are the phone UX ones; the 14 before them are Tilda's: her film (muted inline autoplay attributes, the
@@ -998,8 +998,10 @@ on the project page, is no longer covered by a test.
   `sitemap.xml`).
 - **No link inside the site (owner, 2026-12-27):** the page opens only by its direct
   URL, `https://noiceanas.com/portfolio-pricing/`, which the owner sends to clients. The
-  profile photo used to open it and a likely employer landed there by accident, so the
-  photo does nothing when clicked (a test checks this). Don't add a link back unasked.
+  profile photo used to open it and a likely employer landed there by accident. Don't add
+  a link back unasked. **The photo now leads to Home** in the page's language: it is an
+  ordinary `[data-nav-link]` (`.avatar-link`, event `photo-home`), so `build-site.js` sets
+  its href and `?formal` survives it.
 - **It inherits the site's design system** — do not hardcode colours/fonts here.
   The page `<link>`s `../assets/css/style.css`, so it gets the `:root` tokens, the
   self-hosted `@font-face` (IBM Plex Sans Arabic), `::selection`,

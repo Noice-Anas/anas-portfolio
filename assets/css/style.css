@@ -254,6 +254,7 @@ main {
 .sidebar-info { display: grid; gap: var(--s-4); justify-items: start; position: relative; }
 
 .avatar-box { position: relative; }
+.avatar-link { display: block; }   /* the photo leads to Home */
 .avatar-box img {
   width: 76px;
   height: 76px;
