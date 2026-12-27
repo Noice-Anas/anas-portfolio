@@ -889,3 +889,29 @@ for (const lang of ['en', 'ar']) {
     await expect(page.locator('.tilda-nudge')).toBeVisible({ timeout: 5000 });
   });
 }
+
+for (const lang of ['en', 'ar']) {
+  test(`The profile photo leads to Home in the same language (${lang})`, async ({ page }) => {
+    const homeURL = new URL(routes.about[lang], 'http://127.0.0.1:8765/').href;
+    for (const key of ['projects', 'project-saleh', 'about']) {
+      await page.goto('/' + routes[key][lang]); await settle(page);
+      await page.locator('.avatar-box img').click();
+      await page.waitForTimeout(500);   // long enough for a navigation to start and commit
+      expect(page.url()).toBe(homeURL);
+      await expect(active(page)).toHaveAttribute('data-page', 'about');
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    }
+    await page.goto('/' + routes.projects[lang] + '?formal'); await settle(page);
+    await page.locator('.avatar-box img').click();
+    await expect(active(page)).toHaveAttribute('data-page', 'about');
+    await expect(page).toHaveURL(/formal/);
+  });
+}
+
+test('The pricing page still opens by its direct URL and stays out of search', async ({ page }) => {
+  const response = await page.goto('/portfolio-pricing/');
+  expect(response.status()).toBe(200);
+  await expect(page).toHaveURL(/\/portfolio-pricing\/$/);
+  await expect(page.locator('h1')).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+});

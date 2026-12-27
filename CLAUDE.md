@@ -908,7 +908,9 @@ property. Umami tagging is split in two, and
 
 `npm test` = `npm run build` + **Playwright** (`playwright.config.cjs`,
 `tests/portfolio.spec.cjs`), which serves **`_site/`** on `127.0.0.1:8765` and
-runs 49 tests (two check Jamaatna's and Turathiyat's films in both languages; the last 5 are the 2026-12-23 ones: a scroll is not a click, the six-first
+runs 52 tests (two check Jamaatna's and Turathiyat's films in both languages; the last 3 check that the
+profile photo leads to Home, EN and AR, and that the pricing page opens by its URL; the 5 before
+those are the 2026-12-23 ones: a scroll is not a click, the six-first
 projects list, folded case studies, WhatsApp free on a small phone's first screen in EN and AR; the 4 before
 those are the phone UX ones; the 14 before them are Tilda's: her film (muted inline autoplay attributes, the
 full-screen button stubbed, the film chip walking from Home to it and pointing), intents and point-after-navigation, a
@@ -994,11 +996,12 @@ on the project page, is no longer covered by a test.
   tiers + maintenance + add-ons + "what I need from you" + special-request) and
   **`noindex`** (a "hidden" page shared by URL / referral link; keep it out of
   `sitemap.xml`).
-- **Hidden entry point:** the only in-site link is an easter-egg — clicking the
-  sidebar **avatar** (`.avatar-box img`) navigates to `portfolio-pricing/`. It's a
-  JS-only handler at the end of `script.js` (`avatarPricingEntry` IIFE, next to
-  `assemblePhone`) with no href/cursor/affordance, and binds the image only (not the
-  language toggle, which sits beside the theme toggle in `.card-controls`). There is no footer/nav link.
+- **No link inside the site (owner, 2026-12-27):** the page opens only by its direct
+  URL, `https://noiceanas.com/portfolio-pricing/`, which the owner sends to clients. The
+  profile photo used to open it and a likely employer landed there by accident. Don't add
+  a link back unasked. **The photo now leads to Home** in the page's language: it is an
+  ordinary `[data-nav-link]` (`.avatar-link`, event `photo-home`), so `build-site.js` sets
+  its href and `?formal` survives it.
 - **It inherits the site's design system** — do not hardcode colours/fonts here.
   The page `<link>`s `../assets/css/style.css`, so it gets the `:root` tokens, the
   self-hosted `@font-face` (IBM Plex Sans Arabic), `::selection`,
@@ -1125,7 +1128,7 @@ on the project page, is no longer covered by a test.
   cards are `<div class="wwm-card">`, **not** `<article>` (which the SPA reset hides).
   All page classes are namespaced **`wwm-`** and the lang toggle is **`.wwm-lang-toggle`**
   (the site already owns `.lang-toggle`). Section icons are **emoji** (no icon assets).
-- **In-site entry point (unlike pricing's easter-egg):** the `.guide-line` at the foot
+- **In-site entry point (unlike the pricing page, which has none):** the `.guide-line` at the foot
   of the Home view (`guide.desc` + the `[data-guide-link]` link `guide.link`, EN+AR in
   `i18n-data.js`); `build-site.js` points its href at the page language's edition. Because it's a translated string in
   the shared dict, **`npm run build` bakes it into `index-ar.html` too** — so adding/
@@ -1250,7 +1253,7 @@ on the project page, is no longer covered by a test.
 - **What it is.** Every screenshot inside a **project detail** — the `.pd-hero`
   image and each `.pd-gallery` image — is previewable. Clicking (or Enter/Space on)
   one opens a full-screen overlay you page through. It's the `imageLightbox()` IIFE at
-  the end of `script.js` (next to `assemblePhone` / `avatarPricingEntry`), with styles
+  the end of `script.js` (next to `assemblePhone`), with styles
   under the `#LIGHTBOX` block in `style.css`. Card thumbnails are **not** lightboxed —
   they already navigate to the detail page.
 - **Grouping.** Per `.project-detail`, the hero + gallery images form **one** group in
