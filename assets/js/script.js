@@ -647,25 +647,6 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 
 /**
  * -----------------------------------------------------------------------------
- * HIDDEN ENTRY — avatar → portfolio-pricing page
- * -----------------------------------------------------------------------------
- * Clicking the avatar ("the head") quietly navigates to the unlisted
- * /portfolio-pricing/ sales sheet. Deliberately undiscoverable: no href, no
- * pointer cursor, no affordance — only the avatar IMAGE inside .avatar-box
- * triggers it. Null-guarded. Relative path so it
- * resolves under both the apex domain and the github.io/anas-portfolio base.
- */
-(function avatarPricingEntry() {
-  const avatar = document.querySelector('.avatar-box img');
-  if (!avatar) return;
-  avatar.addEventListener('click', () => {
-    window.location.href = 'portfolio-pricing/';
-  });
-})();
-
-
-/**
- * -----------------------------------------------------------------------------
  * SCREENSHOT LIGHTBOX — full-screen preview with swipe / arrow navigation
  * -----------------------------------------------------------------------------
  * Every screenshot inside a project detail (the .pd-hero image and each

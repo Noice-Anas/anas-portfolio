@@ -889,3 +889,24 @@ for (const lang of ['en', 'ar']) {
     await expect(page.locator('.tilda-nudge')).toBeVisible({ timeout: 5000 });
   });
 }
+
+for (const lang of ['en', 'ar']) {
+  test(`Clicking the profile photo does nothing (${lang})`, async ({ page }) => {
+    for (const key of ['about', 'projects']) {
+      await page.goto('/' + routes[key][lang]); await settle(page);
+      const urlBeforeClick = page.url();
+      await page.locator('.avatar-box img').click();
+      await page.waitForTimeout(500);   // long enough for a navigation to start and commit
+      expect(page.url()).toBe(urlBeforeClick);
+      await expect(active(page)).toHaveAttribute('data-page', key);
+    }
+  });
+}
+
+test('The pricing page still opens by its direct URL and stays out of search', async ({ page }) => {
+  const response = await page.goto('/portfolio-pricing/');
+  expect(response.status()).toBe(200);
+  await expect(page).toHaveURL(/\/portfolio-pricing\/$/);
+  await expect(page.locator('h1')).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+});
