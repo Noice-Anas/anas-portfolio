@@ -963,6 +963,12 @@ on the project page, is no longer covered by a test.
   `details.archive-disc` whose `<summary>` holds the "Archive" `<h2>` (with a
   vermilion chevron that mirrors in RTL); the intro and list show only when a
   visitor opens it. The summary carries `data-track-event="archive-toggle"`.
+- **SkinMeleo** (`/projects/skinmeleo/`, 2026-12-30) is in the Archive too: a graduation
+  project of a university team the owner **mentored** (app, backend and AI model), never
+  "built". Never name the students, the team or the university. It got as far as
+  TestFlight, so its foot says that; the archive intro stays as it is (owner). Its screens
+  are crops of the design file, with the name on Home blurred. Don't quote
+  accuracy figures for the model.
 - Checking for dead links and stale screenshots: compare each live site with its
   `project-*.webp` and the case-study copy. On 2026-12-01 this found drift that
   no local repo showed (Sfere's public page, the Raycast store name, 4service
@@ -1311,7 +1317,7 @@ on the project page, is no longer covered by a test.
 Content, images and links are real and the deploy URL is final (Cloudflare,
 above). The profile photo (`my-avatar.webp`), project thumbnails and app
 screenshots (`project-*.webp`, `mykarage-*`, `jamaatna-*`, `saleh-*`,
-`turathiyat-*`, `kidsstory-*`, `howamesh-*`, `alnajim-*`, `seedance-*`, `wanas-*`, `ibraheem-*`, `sferecli-*`, `tilda-*`, `4service-mobile.webp`) and the social-share card
+`turathiyat-*`, `skinmeleo-*`, `kidsstory-*`, `howamesh-*`, `alnajim-*`, `seedance-*`, `wanas-*`, `ibraheem-*`, `sferecli-*`, `tilda-*`, `4service-mobile.webp`) and the social-share card
 (`og-image.jpg`, 1200×630) are all real image assets;
 **one exception:** `project-telegram-bots.webp` is a mock-up with sample data
 (the bots have no UI and their real chats hold personal finances), labelled as
