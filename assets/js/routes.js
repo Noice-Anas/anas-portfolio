@@ -12,6 +12,7 @@
     'project-karagekash': 'projects/karage-kash/',
     'project-jamaatna': 'projects/jamaatna/',
     'project-myvenue': 'projects/myvenue/',
+    'project-skinmeleo': 'projects/skinmeleo/',
     'project-dashboard': 'projects/dashboard/',
     'project-4service': 'projects/4service/',
     'project-saleh': 'projects/saleh/',

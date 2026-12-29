@@ -3,9 +3,18 @@
 General work log for this repo, newest first. One dated section per session
 that finished something; see **Work log** in `CLAUDE.md` for the format.
 
+## 2026-12-30
+
+- **SkinMeleo is in the Archive, with its own project page, in English and Arabic.** Owner's request. It says he mentored a university team on their graduation project (app, backend, AI model), with no names, and that it was tested on TestFlight. Four screens cropped from the design file, the name on Home blurred. Checked: both languages by eye on a wide screen, layout at 390px, and all 52 browser tests. Committed, and released through a pull request to `live-deploy`.
+
+## 2026-12-27
+
+- **The profile photo leads to Home, not the pricing page.** A likely employer landed on `/portfolio-pricing/` by accident, so the hidden link is gone. The photo is now an ordinary Home link in the page's language (event `photo-home`), with the same size and position. The pricing page is unchanged and opens only by its direct URL. Checked: 52 browser tests (three new), then real clicks on the live site from five pages in both languages. Committed and released as v1.0.37 (pull request #50).
+- **Running the tests four at a time fails with the plain Python test server, not because of the site.** Its queue holds 5 connections, so pages lose scripts and random tests fail (9 did). With a queue of 256 the same 52 tests passed in 40 seconds instead of 2.4 minutes. The repo's own test setup was not changed.
+
 ## 2026-12-24
 
-- **Turathiyat's film is on its project page, like Tilda's and Jamaatna's.** Owner's request. "The hobby of kings", a 23-second paper-collage film in Saudi Arabic: same player (silent at first, a sound button at the top, full screen with sound), beside the title on wide screens, text in both languages, `assets/video/turathiyat-film.mp4` (720x1280, 7.8 MB, from the 25.7 MB v5). A small credit line for the drum loop, because its licence (CC BY 4.0) requires it. Checked: 49 browser tests (five failed only when run with 5 workers at once, and passed on a rerun with 2), screenshots in both languages on wide and phone sizes. Committed and pushed to `main`; not released.
+- **Turathiyat's film is on its project page, like Tilda's and Jamaatna's.** Owner's request. "The hobby of kings", a 23-second paper-collage film in Saudi Arabic: same player (silent at first, a sound button at the top, full screen with sound), beside the title on wide screens, text in both languages, `assets/video/turathiyat-film.mp4` (720x1280, 7.8 MB, from the 25.7 MB v5). A small credit line for the drum loop, because its licence (CC BY 4.0) requires it. Checked: 49 browser tests (five failed only when run with 5 workers at once, and passed on a rerun with 2), screenshots in both languages on wide and phone sizes. Released 2026-12-25 as v1.0.36 and checked live in both languages.
 - **The Jamaatna film's working files moved into the Jamaatna project** (`~/Desktop/jamaatna/ignored/arrival-film/`, git-ignored), at the owner's request; `CLAUDE.md` points there now. All 19,268 files checked after the move. Committed with the film above.
 
 ## 2026-12-23
