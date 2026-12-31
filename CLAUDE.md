@@ -1317,7 +1317,7 @@ on the project page, is no longer covered by a test.
 Content, images and links are real and the deploy URL is final (Cloudflare,
 above). The profile photo (`my-avatar.webp`), project thumbnails and app
 screenshots (`project-*.webp`, `mykarage-*`, `jamaatna-*`, `saleh-*`,
-`turathiyat-*`, `skinmeleo-*`, `kidsstory-*`, `howamesh-*`, `alnajim-*`, `seedance-*`, `wanas-*`, `ibraheem-*`, `sferecli-*`, `tilda-*`, `4service-mobile.webp`) and the social-share card
+`turathiyat-*`, `skinmeleo-*`, `kidsstory-*`, `howamesh-*`, `alnajim-*`, `seedance-*`, `wanas-*`, `ibraheem-*`, `alqifari-*`, `sferecli-*`, `tilda-*`, `4service-mobile.webp`) and the social-share card
 (`og-image.jpg`, 1200×630) are all real image assets;
 **one exception:** `project-telegram-bots.webp` is a mock-up with sample data
 (the bots have no UI and their real chats hold personal finances), labelled as

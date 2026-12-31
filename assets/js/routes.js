@@ -20,6 +20,7 @@
     'project-turathiyat': 'projects/turathiyat/',
     'project-kidsstory': 'projects/kidsstory/',
     'project-howamesh': 'projects/howamesh/',
+    'project-alqifari': 'projects/alqifari/',
     'project-alnajim': 'projects/alnajim/',
     'project-sfere': 'projects/sfere/',
     'project-easyocr': 'projects/easy-ocr/',

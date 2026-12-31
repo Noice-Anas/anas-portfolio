@@ -3,6 +3,10 @@
 General work log for this repo, newest first. One dated section per session
 that finished something; see **Work log** in `CLAUDE.md` for the format.
 
+## 2026-12-31
+
+- Added Mohammed AlQifari's portfolio as a project (`/projects/alqifari/`, EN and AR: card, case study, 6 images), first among the personal portfolio sites, at the owner's request. Built from the live site and its source; the "My Heaven" location and company names are left out. `npm test`: 52 passed.
+
 ## 2026-12-30
 
 - **SkinMeleo is in the Archive, with its own project page, in English and Arabic.** Owner's request. It says he mentored a university team on their graduation project (app, backend, AI model), with no names, and that it was tested on TestFlight. Four screens cropped from the design file, the name on Home blurred. Checked: both languages by eye on a wide screen, layout at 390px, and all 52 browser tests. Committed, and released through a pull request to `live-deploy`.
